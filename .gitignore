@@ -60,3 +60,4 @@ public/*.pdf
 
 # fuente confidencial del portafolio Rentasa (deck interno, no se versiona)
 docs/rentasa/
+.neon
