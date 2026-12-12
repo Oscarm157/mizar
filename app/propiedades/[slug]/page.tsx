@@ -157,13 +157,18 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               </div>
 
               {specs.length > 0 && (
-                <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {specs.map((s) => (
-                    <div key={s.label} className="rounded-2xl bg-surface p-4">
-                      <dt className="flex items-center gap-1.5 text-[0.78rem] text-ink">
-                        <s.icon className="h-4 w-4 text-violet" /> {s.label}
+                <dl className="mt-8 grid grid-cols-2 border-y border-line sm:flex sm:divide-x sm:divide-line">
+                  {specs.map((s, i) => (
+                    <div
+                      key={s.label}
+                      className={`py-4 sm:flex-1 sm:px-5 sm:first:pl-0 ${i % 2 === 1 ? "pl-4" : ""} ${
+                        i >= 2 ? "border-t border-line sm:border-t-0" : ""
+                      }`}
+                    >
+                      <dt className="flex items-center gap-1.5 text-[0.8rem] text-ink">
+                        <s.icon className="h-4 w-4" /> {s.label}
                       </dt>
-                      <dd className="mt-1 text-[1.1rem] font-semibold text-navy">{s.value}</dd>
+                      <dd className="mt-1 text-[1.15rem] font-semibold text-navy">{s.value}</dd>
                     </div>
                   ))}
                 </dl>

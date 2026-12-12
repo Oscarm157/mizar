@@ -61,7 +61,7 @@ export default async function Footer() {
         </div>
 
         <div>
-          <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-lavender">Propiedades</p>
+          <p className="text-[0.95rem] font-semibold text-white">Propiedades</p>
           <ul className="mt-4 space-y-2.5 text-[0.92rem] text-white/75">
             <li><Link className="hover:text-white" href="/top">Propiedades TOP</Link></li>
             {CATEGORIAS.map((c) => (
@@ -74,7 +74,7 @@ export default async function Footer() {
         </div>
 
         <div>
-          <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-lavender">Por estado</p>
+          <p className="text-[0.95rem] font-semibold text-white">Por estado</p>
           <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[0.88rem] text-white/75 lg:grid-cols-1">
             {estados.slice(0, 10).map((e) => (
               <li key={e.slug}>
@@ -86,7 +86,7 @@ export default async function Footer() {
         </div>
 
         <div>
-          <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-lavender">Contacto</p>
+          <p className="text-[0.95rem] font-semibold text-white">Contacto</p>
           <ul className="mt-4 space-y-3.5 text-[0.92rem] text-white/80">
             <li>
               <a href={contact.tel} className="flex items-start gap-3 hover:text-white">

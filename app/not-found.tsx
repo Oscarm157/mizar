@@ -58,7 +58,7 @@ export default function NotFound() {
 
         <Reveal immediate variant="up" delay={0.15} className="mt-14">
           <div className="border-t border-white/10 pt-6">
-            <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-white/40">
+            <p className="text-[0.9rem] font-semibold text-white/60">
               Secciones
             </p>
             <nav className="mt-4 flex flex-wrap gap-x-7 gap-y-3">

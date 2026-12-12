@@ -270,12 +270,14 @@ export default function ChatWidget() {
         <button
           type="button"
           onClick={() => s.openChat()}
-          className="fixed bottom-6 right-6 z-[85] hidden items-center gap-2.5 rounded-full bg-navy py-3 pl-3 pr-5 text-[0.9rem] font-semibold text-white shadow-card-float transition-transform hover:scale-[1.03] md:flex"
+          aria-label="Pregúntale a un asesor"
+          className="fixed bottom-6 right-6 z-[85] hidden items-center gap-2.5 rounded-full bg-navy p-1.5 text-[0.9rem] font-semibold text-white shadow-card-float transition-transform hover:scale-[1.03] md:flex 2xl:py-3 2xl:pl-3 2xl:pr-5"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent 2xl:h-9 2xl:w-9">
             <MessageCircle className="h-5 w-5" />
           </span>
-          Pregúntale a un asesor
+          {/* El texto solo cabe sin tapar contenido en pantallas muy anchas. */}
+          <span className="hidden 2xl:inline">Pregúntale a un asesor</span>
         </button>
       )}
     </>
