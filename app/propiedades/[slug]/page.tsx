@@ -1,0 +1,369 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  Bath,
+  BedDouble,
+  Car,
+  Check,
+  ChevronRight,
+  FileText,
+  Gavel,
+  Home as HomeIcon,
+  MapPin,
+  MessageCircle,
+  Ruler,
+} from "lucide-react";
+import Navbar from "@/components/site/Navbar";
+import Footer from "@/components/site/Footer";
+import Gallery, { type GalleryItem } from "@/components/propiedad-detalle/Gallery";
+import LocationMap from "@/components/propiedad-detalle/LocationMap";
+import Calculadora from "@/components/site/Calculadora";
+import LeadForm from "@/components/site/LeadForm";
+import PropertyRail from "@/components/site/PropertyRail";
+import SectionHead from "@/components/site/SectionHead";
+import { ChatButton } from "@/components/site/HeroActions";
+import {
+  categoriaInfo,
+  formatM2,
+  formatMoney,
+  monthlyPayment,
+  priceLabel,
+  tipoLabel,
+  totalPrice,
+} from "@/components/propiedades/data";
+import { getProperties, getPropertyBySlug, getPropertySlugs } from "@/lib/properties";
+import { stateName } from "@/lib/mexicoStates";
+import { getContact } from "@/lib/site-contact";
+import { SITE } from "@/lib/site";
+
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  const slugs = await getPropertySlugs().catch(() => []);
+  return slugs.map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const p = await getPropertyBySlug(slug).catch(() => null);
+  if (!p) return {};
+  const place = `${p.city}, ${stateName(p.estado)}`;
+  const desc =
+    p.description?.slice(0, 155) ??
+    `${tipoLabel[p.tipo]} en ${place}. ${priceLabel(p)}. ${categoriaInfo[p.categoria].tagline}`;
+  return {
+    title: `${p.title} · ${place}`,
+    description: desc,
+    alternates: { canonical: `/propiedades/${p.slug}` },
+    openGraph: { images: p.image.startsWith("/") || p.image.startsWith("http") ? [p.image] : undefined },
+  };
+}
+
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const p = await getPropertyBySlug(slug).catch(() => null);
+  if (!p || p.status !== "published") notFound();
+
+  const [related, contact] = await Promise.all([
+    getProperties({ categoria: p.categoria, limit: 9 }).catch(() => []),
+    getContact(),
+  ]);
+  const others = related.filter((r) => r.id !== p.id).slice(0, 8);
+
+  const cat = categoriaInfo[p.categoria];
+  const estado = stateName(p.estado);
+  const place = [p.zona, p.city, estado].filter(Boolean).join(", ");
+  const total = totalPrice(p);
+  const mensual = monthlyPayment(p);
+  const isCesion = p.categoria === "cesion";
+  const calcular = p.financiamiento && (p.precioM2 || total);
+
+  const gallery: GalleryItem[] = (p.photos?.length ? p.photos : [{ src: p.image }]).map((ph, i) => ({
+    src: ph.src,
+    alt: `${p.title}, ${p.city} (foto ${i + 1})`,
+    caption: ph.caption,
+  }));
+
+  const specs = [
+    p.terrenoM2 && { icon: Ruler, label: "Terreno", value: formatM2(p.terrenoM2)! },
+    p.construccionM2 && { icon: HomeIcon, label: "Construcción", value: formatM2(p.construccionM2)! },
+    p.recamaras && { icon: BedDouble, label: "Recámaras", value: String(p.recamaras) },
+    p.banos && { icon: Bath, label: "Baños", value: p.banos },
+    p.estacionamientos && { icon: Car, label: "Estacionamientos", value: String(p.estacionamientos) },
+    p.manzana && { icon: MapPin, label: "Manzana / lote", value: [p.manzana, p.lote].filter(Boolean).join(" / ") },
+  ].filter(Boolean) as { icon: typeof Ruler; label: string; value: string }[];
+
+  const wa = contact.wa(`Hola, me interesa "${p.title}" (${SITE.url}/propiedades/${p.slug})`);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: p.title,
+    url: `${SITE.url}/propiedades/${p.slug}`,
+    image: gallery.map((g) => (g.src.startsWith("http") ? g.src : `${SITE.url}${g.src}`)),
+    address: { "@type": "PostalAddress", addressLocality: p.city, addressRegion: estado, addressCountry: "MX" },
+    ...(total ? { offers: { "@type": "Offer", price: total, priceCurrency: p.moneda } } : {}),
+  };
+
+  return (
+    <>
+      <Navbar />
+      <main className="pt-16 lg:pt-[4.5rem]" data-chat-context={p.title}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <div className="container-x">
+          <nav aria-label="Migas" className="flex flex-wrap items-center gap-1 py-4 text-[0.8rem] text-ink">
+            <Link href="/" className="hover:text-navy">
+              Inicio
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <Link href={cat.href} className="hover:text-navy">
+              {cat.label}
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <span className="line-clamp-1 text-navy">{p.title}</span>
+          </nav>
+
+          <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-10">
+            {/* ---------- Columna principal ---------- */}
+            <div className="min-w-0">
+              <Gallery gallery={gallery} />
+
+              <div className="mt-6">
+                <div className="flex flex-wrap gap-2">
+                  <span className="rounded-full bg-brand-light px-3 py-1 text-[0.75rem] font-semibold text-navy">
+                    {cat.short}
+                  </span>
+                  <span className="rounded-full bg-surface px-3 py-1 text-[0.75rem] font-medium text-ink">
+                    {tipoLabel[p.tipo]}
+                  </span>
+                  {p.financiamiento && (
+                    <span className="rounded-full bg-accent-light px-3 py-1 text-[0.75rem] font-semibold text-accent-dark">
+                      Financiamiento directo
+                    </span>
+                  )}
+                </div>
+                <h1 className="mt-3 text-balance font-display text-[1.8rem] font-bold leading-tight tracking-tight text-navy sm:text-[2.4rem]">
+                  {p.title}
+                </h1>
+                <p className="mt-2 flex items-center gap-1.5 text-ink">
+                  <MapPin className="h-4 w-4 shrink-0 text-violet" /> {place}
+                </p>
+              </div>
+
+              {/* Precio en móvil (en escritorio vive en la columna lateral) */}
+              <div className="mt-6 lg:hidden">
+                <PriceBox p={p} total={total} mensual={mensual} wa={wa} />
+              </div>
+
+              {specs.length > 0 && (
+                <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {specs.map((s) => (
+                    <div key={s.label} className="rounded-2xl bg-surface p-4">
+                      <dt className="flex items-center gap-1.5 text-[0.78rem] text-ink">
+                        <s.icon className="h-4 w-4 text-violet" /> {s.label}
+                      </dt>
+                      <dd className="mt-1 text-[1.1rem] font-semibold text-navy">{s.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+
+              {isCesion && p.etapaLegal && (
+                <div className="mt-6 flex gap-3 rounded-2xl border border-violet/20 bg-brand-light/60 p-4">
+                  <Gavel className="mt-0.5 h-5 w-5 shrink-0 text-violet" />
+                  <div>
+                    <p className="font-semibold text-navy">{p.etapaLegal}</p>
+                    <p className="mt-1 text-[0.88rem] leading-relaxed text-ink">
+                      Cesión de derechos: operación de contado. El inmueble puede estar habitado, por lo que no
+                      siempre es posible verlo por dentro. Un asesor te explica el expediente.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {p.description && (
+                <section className="mt-10">
+                  <h2 className="text-[1.3rem] font-bold text-navy">Descripción</h2>
+                  <div className="mt-3 space-y-3 text-[1rem] leading-relaxed text-ink">
+                    {p.description.split(/\n{2,}/).map((para, i) => (
+                      <p key={i}>{para}</p>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {p.features && p.features.length > 0 && (
+                <section className="mt-10">
+                  <h2 className="text-[1.3rem] font-bold text-navy">Lo que incluye</h2>
+                  <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {p.features.map((f) => (
+                      <li key={f} className="flex items-start gap-2.5 text-navy">
+                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent text-white">
+                          <Check className="h-3.5 w-3.5" />
+                        </span>
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {p.brochureUrl && (
+                <a
+                  href={p.brochureUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-outline mt-8"
+                >
+                  <FileText className="h-4 w-4" /> {p.brochureName || "Descargar ficha"}
+                </a>
+              )}
+
+              {p.videoUrl && (
+                <section className="mt-10">
+                  <h2 className="text-[1.3rem] font-bold text-navy">Video</h2>
+                  <div className="mt-4 aspect-video overflow-hidden rounded-2xl bg-surface">
+                    <iframe
+                      src={p.videoUrl}
+                      title={`Video de ${p.title}`}
+                      className="h-full w-full"
+                      loading="lazy"
+                      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  </div>
+                </section>
+              )}
+
+              <section className="mt-12">
+                <LocationMap
+                  title={p.title}
+                  query={place}
+                  mapQuery={p.mapUrl ? undefined : `${place}, México`}
+                  connectivity={[]}
+                />
+              </section>
+            </div>
+
+            {/* ---------- Columna lateral (escritorio) ---------- */}
+            <aside className="hidden lg:block">
+              <div className="sticky top-24 space-y-4">
+                <PriceBox p={p} total={total} mensual={mensual} wa={wa} />
+                <div className="rounded-3xl border border-line bg-white p-5">
+                  <p className="mb-3 font-semibold text-navy">Recibe la ficha completa</p>
+                  <LeadForm compact interes={cat.label} propiedad={p.title} propertyId={p.id} />
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        {calcular && (
+          <section id="calculadora" className="mt-14 scroll-mt-20 bg-canvas py-14 sm:py-20">
+            <div className="container-x">
+              <SectionHead
+                eyebrow="Calculadora"
+                title="Arma tu plan de pagos"
+                sub="Ajusta los metros, el enganche y el plazo. Te enviamos la corrida exacta."
+              />
+              <Calculadora
+                defaults={{
+                  m2: p.terrenoM2 ?? 160,
+                  precioM2: p.precioM2 ?? (total && p.terrenoM2 ? Math.round(total / p.terrenoM2) : 250),
+                  moneda: p.moneda,
+                  enganchePct: p.enganchePct ?? 10,
+                  plazoMeses: p.plazoMeses ?? 120,
+                  plusvaliaPct: p.plusvaliaPct ?? 8,
+                  titulo: p.title,
+                  precioFijo: p.precioM2 ? undefined : total,
+                }}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* Formulario en móvil */}
+        <section className="container-x mt-12 lg:hidden">
+          <div className="rounded-3xl border border-line bg-white p-5">
+            <p className="mb-3 text-[1.1rem] font-semibold text-navy">Recibe la ficha completa</p>
+            <LeadForm interes={cat.label} propiedad={p.title} propertyId={p.id} />
+          </div>
+        </section>
+
+        {others.length > 0 && (
+          <section className="py-14 sm:py-20">
+            <div className="container-x">
+              <SectionHead
+                eyebrow="También te puede interesar"
+                title={`Más ${cat.label.toLowerCase()}`}
+                action={
+                  <Link href={cat.href} className="btn-outline">
+                    Ver todas
+                  </Link>
+                }
+              />
+              <PropertyRail items={others} />
+            </div>
+          </section>
+        )}
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function PriceBox({
+  p,
+  total,
+  mensual,
+  wa,
+}: {
+  p: NonNullable<Awaited<ReturnType<typeof getPropertyBySlug>>>;
+  total?: number;
+  mensual?: number;
+  wa: string;
+}) {
+  return (
+    <div className="rounded-3xl bg-navy p-6 text-white">
+      {p.valorEstimado && total && p.valorEstimado > total ? (
+        <p className="text-[0.85rem] text-white/60">
+          Valor estimado <span className="line-through">{formatMoney(p.valorEstimado, p.moneda)}</span>
+          {p.descuentoPct ? (
+            <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[0.75rem] font-bold text-white no-underline">
+              -{p.descuentoPct}%
+            </span>
+          ) : null}
+        </p>
+      ) : null}
+      <p className="mt-1 font-display text-[2rem] font-bold leading-tight">{priceLabel(p)}</p>
+      {p.precioM2 && (
+        <p className="text-[0.88rem] text-white/70">{formatMoney(p.precioM2, p.moneda)} por m²</p>
+      )}
+      {mensual && (
+        <div className="mt-4 rounded-2xl bg-white/10 p-4">
+          <p className="text-[0.8rem] text-white/70">
+            {p.enganchePct ?? 10}% de enganche y {p.plazoMeses} mensualidades de
+          </p>
+          <p className="font-display text-[1.6rem] font-bold text-accent">
+            {formatMoney(Math.round(mensual), p.moneda)}
+          </p>
+          <a href="#calculadora" className="text-[0.82rem] font-semibold text-lavender underline-offset-4 hover:underline">
+            Calcular con otros números
+          </a>
+        </div>
+      )}
+      <div className="mt-5 grid gap-2.5">
+        <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-accent w-full">
+          Escribir por WhatsApp
+        </a>
+        <ChatButton
+          prompt={`Quiero más información de ${p.title}`}
+          className="btn w-full bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20"
+        >
+          <MessageCircle className="h-4 w-4" /> Preguntar al asesor
+        </ChatButton>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,285 @@
+@import "tailwindcss";
+
+@theme {
+  /* Mizar Credit. Navy del logo nuevo como primario, naranja como acento de
+     conversión, y el violeta del sitio anterior como color de apoyo (degradados,
+     pastillas) para que se reconozca la marca. */
+  --color-brand: #011f5b;
+  --color-brand-dark: #00153f;
+  --color-brand-light: #eef1fb;
+  --color-navy: #011f5b;
+  --color-ink: #55607a;
+  --color-line: #e3e7f0;
+  --color-surface: #f4f6fb;
+  --color-violet: #5560cc;
+  --color-violet-dark: #353d92;
+  --color-lavender: #b8c3ff;
+  /* Naranja del logo nuevo: CTA principal de cada pantalla. */
+  --color-accent: #dc7437;
+  --color-accent-dark: #c2602a;
+  --color-accent-light: #fdf0e8;
+  --color-canvas: #eceff6;
+  --color-track: #dfe3ee;
+  --color-bar-muted: #9aa2b8;
+  --color-ink-900: #00133a;
+
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card-sm: 0 10px 30px -18px rgba(1, 31, 91, 0.28);
+  --shadow-card: 0 18px 50px -28px rgba(1, 31, 91, 0.42);
+  --shadow-card-float: 0 30px 60px -28px rgba(1, 31, 91, 0.5);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Anillo de foco accesible y discreto. Varios controles usan outline-none, */
+/* así que el foco por teclado se hace visible con el color de marca. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Marquee continuo (tira de logos). La pista lleva 2 copias; -50% = loop sin costura. */
+@keyframes mizar-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Barra indeterminada de la pantalla de mantenimiento: viaja de un lado a otro. */
+@keyframes mizar-progress {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(220%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="mizar-progress"] { animation: none !important; }
+}
+.animate-marquee {
+  animation: mizar-marquee 30s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-navy);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Headings use the display face for real typographic hierarchy */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+/* Centered content container used across sections */
+.container-v {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* Contenedor del sitio público: 20px de margen en móvil (las tiras con
+   scroll horizontal usan -mx-5/px-5 para llegar al borde). */
+.container-x {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 640px) {
+  .container-x { padding-inline: 2rem; }
+}
+
+/* Vertical rhythm scale */
+.section {
+  padding-block: 5rem;
+}
+.section-sm {
+  padding-block: 3rem;
+}
+.section-lg {
+  padding-block: 7rem;
+}
+
+@layer components {
+  /* Card del panel admin: borde + sombra de asiento para que se despegue del
+     canvas y se vea dónde empieza y termina cada sección, también con sol. */
+  .panel-card {
+    @apply rounded-2xl border border-line bg-white;
+    box-shadow: 0 1px 2px rgba(16, 32, 58, 0.05), 0 12px 26px -16px rgba(16, 32, 58, 0.18);
+  }
+
+  /* Cabecera de sección con fuerza: chip de icono + título legible. Reemplaza
+     los eyebrows diminutos que no anclaban nada. */
+  .section-head {
+    @apply mb-4 flex items-center gap-2.5 border-b border-line pb-3.5;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--color-brand);
+  }
+
+  /* cursor-pointer explícito: Tailwind v4 ya no lo aplica por defecto a button. */
+  .btn-primary {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-[0.95rem] font-semibold text-white transition-colors;
+    box-shadow: var(--shadow-card-sm);
+  }
+  .btn-primary:disabled {
+    cursor: not-allowed;
+  }
+  .btn-primary:hover {
+    @apply bg-brand-dark;
+  }
+
+  /* CTA de acento: naranja Mizar Credit. Solo la acción de conversión
+     principal de cada pantalla. */
+  .btn-accent {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 text-[0.95rem] font-semibold text-white transition-colors;
+    background: var(--color-accent);
+    box-shadow: var(--shadow-card-sm);
+  }
+  .btn-accent:hover {
+    background: var(--color-accent-dark);
+  }
+
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 text-[0.95rem] font-semibold transition-colors;
+  }
+  .btn-outline {
+    @apply inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-navy/15 bg-white px-5 py-2.5 text-[0.92rem] font-semibold text-navy transition-colors hover:border-navy/40;
+  }
+
+  .btn-secondary {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white px-5 py-3 text-[0.95rem] font-semibold text-navy transition-colors;
+  }
+  .btn-secondary:hover {
+    @apply bg-surface;
+  }
+
+  /* Inputs del CRM */
+  .vt-input {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-[13.5px] text-navy outline-none transition-colors placeholder:text-ink/40;
+  }
+  .vt-input:focus {
+    @apply border-brand ring-2 ring-brand/20;
+  }
+  .vt-textarea {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-[13.5px] text-navy outline-none transition-colors placeholder:text-ink/40 resize-y;
+  }
+  .vt-textarea:focus {
+    @apply border-brand ring-2 ring-brand/20;
+  }
+
+  /* Botón ghost pequeño (acciones de tabla/header) */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-surface hover:text-navy;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-[13px];
+  }
+
+  /* Zona de drag & drop (cover image, PDF) */
+  .vt-dropzone {
+    @apply rounded-xl border-2 border-dashed border-line bg-surface/50 transition-colors;
+  }
+  .vt-dropzone:hover,
+  .vt-dropzone[data-over] {
+    @apply border-brand bg-brand-light;
+  }
+
+  /* Vista previa de Markdown en el admin */
+  .vt-prose h2 { @apply mt-7 text-[18px] font-semibold tracking-tight text-navy first:mt-0; }
+  .vt-prose h3 { @apply mt-6 text-[15px] font-semibold text-navy; }
+  .vt-prose p { @apply mt-3.5 text-[13.5px] leading-relaxed text-ink first:mt-0; }
+  .vt-prose ul { @apply mt-3.5 list-disc pl-5 space-y-2; }
+  .vt-prose ol { @apply mt-3.5 list-decimal pl-5 space-y-2; }
+  .vt-prose li { @apply text-[13.5px] leading-relaxed text-ink pl-1; }
+  .vt-prose a { @apply text-brand underline underline-offset-2 hover:text-brand-dark; }
+  .vt-prose strong { @apply font-semibold text-navy; }
+  .vt-prose em { @apply italic text-ink; }
+  .vt-prose code { @apply tabular-nums rounded border border-line bg-surface px-1.5 py-0.5 text-[12px] text-ink; }
+  .vt-prose blockquote { @apply mt-4 border-l-2 border-brand pl-4 text-[13.5px] italic text-ink/70; }
+  .vt-prose hr { @apply my-6 border-line; }
+
+  /* Artículo de blog público (escala editorial, no la preview compacta de arriba) */
+  .article-prose h2 { @apply mt-12 font-display text-[1.6rem] font-bold tracking-tight text-navy first:mt-0 sm:text-[1.9rem]; }
+  .article-prose h3 { @apply mt-8 font-display text-[1.25rem] font-bold tracking-tight text-navy; }
+  .article-prose p { @apply mt-5 text-[1.05rem] leading-[1.85] text-ink first:mt-0; }
+  .article-prose ul { @apply mt-5 list-disc space-y-3 pl-6 marker:text-brand; }
+  .article-prose ol { @apply mt-5 list-decimal space-y-3 pl-6 marker:font-semibold marker:text-brand; }
+  .article-prose li { @apply text-[1.02rem] leading-[1.75] text-ink pl-1.5; }
+  .article-prose li > p { @apply mt-0; }
+  .article-prose a { @apply font-medium text-brand underline underline-offset-2 hover:text-brand-dark; }
+  .article-prose strong { @apply font-semibold text-navy; }
+  .article-prose em { @apply italic text-ink; }
+  .article-prose img { @apply my-9 w-full rounded-2xl border border-line shadow-[0_25px_60px_-30px_rgba(10,16,32,0.45)]; }
+  .article-prose blockquote {
+    @apply relative not-italic my-10 rounded-2xl border-0 bg-brand-light/60 px-7 pb-6 pt-9 text-ink;
+  }
+  .article-prose blockquote::before {
+    content: "Dato clave";
+    @apply absolute left-7 top-5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-accent;
+  }
+  .article-prose blockquote p {
+    @apply mt-0 font-display text-[1.35rem] font-extrabold leading-tight tracking-tight text-navy first:mt-0 sm:text-[1.6rem];
+  }
+
+  /* Sección "Fuentes": último h2 del artículo, tratamiento discreto de apéndice */
+  .article-prose h2:last-of-type {
+    @apply mt-16 border-t border-line pt-8 text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-ink/55;
+  }
+  .article-prose h2:last-of-type + ul {
+    @apply mt-4 list-none space-y-2 pl-0;
+  }
+  .article-prose h2:last-of-type + ul li {
+    @apply pl-0 text-[0.86rem] leading-relaxed text-ink/70;
+  }
+  .article-prose h2:last-of-type + ul a {
+    @apply font-normal text-ink/70 underline-offset-2 hover:text-brand;
+  }
+  .article-prose hr { @apply my-10 border-line; }
+}
+
+/* ---------- Sitio público Mizar ---------- */
+.bg-mizar-gradient {
+  background: radial-gradient(120% 120% at 100% 0%, #5560cc 0%, #2a3a9c 38%, #011f5b 75%);
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+@media (max-width: 767px) {
+  /* Espacio para la barra de acciones fija en móvil */
+  body { padding-bottom: 4.5rem; }
+}
+
+/* Los hijos de un grid no deben crecer más que su columna: evita que un
+   carrusel horizontal (overflow-x-auto) ensanche la página en móvil. */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+}

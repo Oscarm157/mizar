@@ -1,0 +1,184 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard,
+  Users2,
+  Building2,
+  Newspaper,
+  UserCog,
+  LogOut,
+  ExternalLink,
+  Menu,
+  X,
+  MessageSquare, MapPin } from "lucide-react";
+import { Pencil } from "lucide-react";
+import Logo from "@/components/Logo";
+import { enterEditMode } from "@/app/admin/actions";
+
+type Item = { href: string; label: string; icon: typeof Users2 };
+
+const roleLabels: Record<string, string> = {
+  admin: "Administrador",
+  agent: "Agente",
+  viewer: "Lector",
+};
+
+function isActive(pathname: string, href: string) {
+  if (href === "/admin") return pathname === "/admin";
+  return pathname === href || pathname.startsWith(href + "/");
+}
+
+export function AppSidebar({
+  user,
+  showDashboard,
+  showBlog,
+  showUsers,
+  showFeedback,
+  overdueCount = 0,
+  logoutAction,
+}: {
+  user: { name: string; role: string };
+  showDashboard: boolean;
+  showBlog: boolean;
+  showUsers: boolean;
+  showFeedback: boolean;
+  overdueCount?: number;
+  logoutAction: () => void;
+}) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  const items: Item[] = [];
+  if (showDashboard) items.push({ href: "/admin", label: "Dashboard", icon: LayoutDashboard });
+  items.push({ href: "/admin/leads", label: "Leads", icon: Users2 });
+  items.push({ href: "/admin/propiedades", label: "Propiedades", icon: Building2 });
+  if (showUsers) items.push({ href: "/admin/estados", label: "Estados", icon: MapPin });
+  if (showBlog) items.push({ href: "/admin/blog", label: "Blog", icon: Newspaper });
+  if (showUsers) items.push({ href: "/admin/usuarios", label: "Usuarios", icon: UserCog });
+  if (showFeedback) items.push({ href: "/admin/feedback", label: "Comentarios del sitio", icon: MessageSquare });
+
+  const panel = (
+    <div className="flex h-full flex-col bg-navy text-white">
+      <div className="flex items-center justify-between px-5 pt-5 pb-4">
+        <Link href="/admin" aria-label="Mizar" onClick={() => setOpen(false)}>
+          <Logo dark />
+        </Link>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="grid h-9 w-9 place-items-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
+          aria-label="Cerrar menú"
+        >
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      <nav className="flex-1 space-y-1 px-3 py-2">
+        {items.map(({ href, label, icon: Icon }) => {
+          const active = isActive(pathname, href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.9rem] font-medium transition-colors ${
+                active
+                  ? "bg-brand text-white"
+                  : "text-white/65 hover:bg-white/8 hover:text-white"
+              }`}
+            >
+              <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
+              {label}
+              {href === "/admin/leads" && overdueCount > 0 && (
+                <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-[#be123c] px-1.5 text-[10.5px] font-semibold tabular-nums text-white">
+                  {overdueCount > 99 ? "99+" : overdueCount}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="border-t border-white/10 px-3 py-3">
+        <Link
+          href="/"
+          className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.85rem] font-medium text-white/55 transition-colors hover:bg-white/8 hover:text-white"
+        >
+          <ExternalLink className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
+          Ver sitio
+        </Link>
+
+        <form action={enterEditMode}>
+          <button
+            type="submit"
+            className="mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[0.85rem] font-medium text-white/55 transition-colors hover:bg-white/8 hover:text-white"
+          >
+            <Pencil className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
+            Editar sitio
+          </button>
+        </form>
+
+        <div className="mt-1 flex items-center gap-3 rounded-lg bg-white/5 px-3 py-2.5">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-[0.8rem] font-semibold text-white">
+            {user.name.slice(0, 1).toUpperCase()}
+          </span>
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate text-[0.85rem] font-semibold text-white">
+              {user.name}
+            </span>
+            <span className="block text-[0.72rem] text-white/55">
+              {roleLabels[user.role] ?? user.role}
+            </span>
+          </span>
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              aria-label="Cerrar sesión"
+              className="grid h-9 w-9 place-items-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <LogOut className="h-[18px] w-[18px]" strokeWidth={1.9} />
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Top bar móvil */}
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-white px-4 lg:hidden">
+        <Link href="/admin" aria-label="Mizar">
+          <Logo />
+        </Link>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="grid h-9 w-9 place-items-center rounded-lg text-navy transition-colors hover:bg-surface"
+          aria-label="Abrir menú"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+      </header>
+
+      {/* Sidebar fijo desktop */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">{panel}</aside>
+
+      {/* Drawer móvil */}
+      {open && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <button
+            type="button"
+            aria-label="Cerrar menú"
+            onClick={() => setOpen(false)}
+            className="absolute inset-0 bg-navy/50 backdrop-blur-sm"
+          />
+          <div className="absolute inset-y-0 left-0 w-64 shadow-xl">{panel}</div>
+        </div>
+      )}
+    </>
+  );
+}

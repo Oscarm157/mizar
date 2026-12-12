@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#011F5B"/>
+      <stop offset="1" stop-color="#3A4BB5"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#g)"/>
+  <g fill="none" stroke="#B8C3FF" stroke-opacity=".22" stroke-width="2">
+    <path d="M-50 760 C 250 620 420 700 640 560 S 1100 380 1650 470"/>
+    <path d="M-50 820 C 250 690 430 760 650 630 S 1110 460 1650 540"/>
+    <path d="M-50 880 C 260 760 440 820 660 700 S 1120 540 1650 610"/>
+    <path d="M-50 700 C 240 550 410 640 630 490 S 1090 300 1650 400"/>
+    <path d="M-50 640 C 230 480 400 580 620 420 S 1080 220 1650 330"/>
+  </g>
+  <g fill="#DC7437">
+    <rect x="1180" y="300" width="70" height="50" rx="6" opacity=".9"/>
+    <rect x="1260" y="300" width="70" height="50" rx="6" opacity=".7"/>
+    <rect x="1180" y="360" width="70" height="50" rx="6" opacity=".7"/>
+    <rect x="1260" y="360" width="70" height="50" rx="6" opacity=".5"/>
+  </g>
+  <text x="120" y="210" fill="#fff" font-family="Poppins, Arial, sans-serif" font-size="44" font-weight="600" opacity=".85">Foto en camino</text>
+</svg>

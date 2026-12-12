@@ -1,0 +1,230 @@
+"use client";
+
+import { Suspense, useMemo } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { MessageCircle, SlidersHorizontal, X } from "lucide-react";
+import PropertyCard from "./PropertyCard";
+import {
+  monthlyPayment,
+  tipoLabel,
+  totalPrice,
+  type Property,
+  type TipoInmueble,
+} from "@/components/propiedades/data";
+import { stateName } from "@/lib/mexicoStates";
+import { openChat, openLead } from "@/lib/ui-events";
+
+type Orden = "recomendadas" | "precio-asc" | "precio-desc" | "descuento" | "mensualidad";
+
+const ORDENES: { value: Orden; label: string }[] = [
+  { value: "recomendadas", label: "Recomendadas" },
+  { value: "precio-asc", label: "Menor precio" },
+  { value: "precio-desc", label: "Mayor precio" },
+  { value: "descuento", label: "Mayor descuento" },
+  { value: "mensualidad", label: "Menor mensualidad" },
+];
+
+/**
+ * Listado filtrable. Los filtros viven en la URL (?estado=&tipo=&orden=) para que
+ * los anuncios, el Finder y el chat puedan mandar a un filtro exacto y para que
+ * el botón atrás del celular funcione como se espera.
+ */
+export default function Explorer(props: { items: Property[]; label: string }) {
+  return (
+    <Suspense fallback={<Grid items={props.items} />}>
+      <ExplorerInner {...props} />
+    </Suspense>
+  );
+}
+
+function ExplorerInner({ items, label }: { items: Property[]; label: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const estado = params.get("estado") ?? "";
+  const tipo = (params.get("tipo") ?? "") as TipoInmueble | "";
+  const orden = (params.get("orden") ?? "recomendadas") as Orden;
+
+  function set(key: string, value: string) {
+    const next = new URLSearchParams(params.toString());
+    if (value) next.set(key, value);
+    else next.delete(key);
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }
+
+  const estadosDisponibles = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const p of items) m.set(p.estado, (m.get(p.estado) ?? 0) + 1);
+    return [...m.entries()]
+      .map(([slug, n]) => ({ slug, n, name: stateName(slug) }))
+      .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  }, [items]);
+
+  const tiposDisponibles = useMemo(() => {
+    const set = new Set(items.map((p) => p.tipo));
+    return [...set];
+  }, [items]);
+
+  const hasDescuento = items.some((p) => p.descuentoPct);
+  const hasMensualidad = items.some((p) => monthlyPayment(p));
+  const ordenes = ORDENES.filter(
+    (o) => (o.value !== "descuento" || hasDescuento) && (o.value !== "mensualidad" || hasMensualidad)
+  );
+
+  const filtered = useMemo(() => {
+    const out = items.filter((p) => (!estado || p.estado === estado) && (!tipo || p.tipo === tipo));
+    const price = (p: Property) => totalPrice(p) ?? Number.POSITIVE_INFINITY;
+    switch (orden) {
+      case "precio-asc":
+        return [...out].sort((a, b) => price(a) - price(b));
+      case "precio-desc":
+        return [...out].sort((a, b) => (totalPrice(b) ?? 0) - (totalPrice(a) ?? 0));
+      case "descuento":
+        return [...out].sort((a, b) => (b.descuentoPct ?? 0) - (a.descuentoPct ?? 0));
+      case "mensualidad":
+        return [...out].sort(
+          (a, b) => (monthlyPayment(a) ?? Number.POSITIVE_INFINITY) - (monthlyPayment(b) ?? Number.POSITIVE_INFINITY)
+        );
+      default:
+        return out;
+    }
+  }, [items, estado, tipo, orden]);
+
+  const activeFilters = Boolean(estado || tipo);
+
+  return (
+    <div>
+      {/* Barra de filtros: chips de estado con scroll horizontal (pulgar) */}
+      <div className="sticky top-16 z-20 -mx-5 border-b border-line bg-white/90 px-5 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-4 lg:top-[4.5rem]">
+        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+          <SlidersHorizontal className="h-4 w-4 shrink-0 text-ink" aria-hidden />
+          <Chip active={!estado} onClick={() => set("estado", "")}>
+            Todo México <span className="opacity-60">{items.length}</span>
+          </Chip>
+          {estadosDisponibles.map((e) => (
+            <Chip key={e.slug} active={estado === e.slug} onClick={() => set("estado", estado === e.slug ? "" : e.slug)}>
+              {e.name} <span className="opacity-60">{e.n}</span>
+            </Chip>
+          ))}
+        </div>
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          {tiposDisponibles.length > 1 && (
+            <select
+              aria-label="Tipo de inmueble"
+              value={tipo}
+              onChange={(e) => set("tipo", e.target.value)}
+              className="h-10 rounded-full border border-line bg-white px-4 text-[0.9rem] font-medium text-navy"
+            >
+              <option value="">Todos los tipos</option>
+              {tiposDisponibles.map((t) => (
+                <option key={t} value={t}>
+                  {tipoLabel[t]}
+                </option>
+              ))}
+            </select>
+          )}
+          {ordenes.length > 1 && (
+            <select
+              aria-label="Ordenar"
+              value={orden}
+              onChange={(e) => set("orden", e.target.value === "recomendadas" ? "" : e.target.value)}
+              className="h-10 rounded-full border border-line bg-white px-4 text-[0.9rem] font-medium text-navy"
+            >
+              {ordenes.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          )}
+          <p className="ml-auto text-[0.85rem] text-ink" aria-live="polite">
+            <strong className="text-navy">{filtered.length}</strong>{" "}
+            {filtered.length === 1 ? "resultado" : "resultados"}
+          </p>
+          {activeFilters && (
+            <button
+              type="button"
+              onClick={() => router.replace(pathname, { scroll: false })}
+              className="inline-flex h-10 items-center gap-1 rounded-full px-3 text-[0.85rem] font-medium text-accent hover:bg-accent-light"
+            >
+              <X className="h-4 w-4" /> Limpiar
+            </button>
+          )}
+        </div>
+      </div>
+
+      {filtered.length > 0 ? (
+        <Grid items={filtered} />
+      ) : (
+        <div className="mt-8 rounded-3xl bg-surface p-8 text-center">
+          <p className="text-[1.15rem] font-semibold text-navy">
+            Aún no tenemos {label.toLowerCase()} publicadas{estado ? ` en ${stateName(estado)}` : ""}.
+          </p>
+          <p className="mx-auto mt-2 max-w-md text-ink">
+            Hay inventario que todavía no subimos. Déjanos tus datos y te avisamos primero.
+          </p>
+          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <button
+              type="button"
+              className="btn-accent"
+              onClick={() =>
+                openLead({
+                  title: "Avísame cuando haya opciones",
+                  interes: label,
+                  mensaje: estado ? `Busco ${label.toLowerCase()} en ${stateName(estado)}` : undefined,
+                })
+              }
+            >
+              Avísame primero
+            </button>
+            <button
+              type="button"
+              className="btn-outline"
+              onClick={() =>
+                openChat(
+                  estado ? `Busco ${label.toLowerCase()} en ${stateName(estado)}` : `Busco ${label.toLowerCase()}`
+                )
+              }
+            >
+              <MessageCircle className="h-4 w-4" /> Preguntar al asesor
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Grid({ items }: { items: Property[] }) {
+  return (
+    <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((p, i) => (
+        <PropertyCard key={p.id} p={p} priority={i < 2} />
+      ))}
+    </div>
+  );
+}
+
+function Chip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[0.85rem] font-medium transition-colors ${
+        active ? "bg-navy text-white" : "bg-surface text-navy hover:bg-brand-light"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
