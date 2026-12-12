@@ -24,8 +24,8 @@ export default async function AdminLogin({
       {/* Panel visual: momento dark cinematográfico. Oculto en móvil. */}
       <aside className="relative hidden overflow-hidden bg-ink-900 lg:flex lg:flex-col">
         <Image
-          src="/img/contacto/office.jpg"
-          alt="Edificio corporativo de Mizar al atardecer, con las oficinas iluminadas."
+          src="/img/marca/casa-ejemplo.webp"
+          alt="Casa del catálogo de Mizar."
           fill
           priority
           sizes="(min-width: 1024px) 50vw, 0px"
