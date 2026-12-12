@@ -18,6 +18,18 @@ import {
 } from "@/lib/schema";
 import type { Categoria, Property, PropertyPhoto, TipoInmueble } from "@/components/propiedades/data";
 import { STATES } from "@/lib/mexicoStates";
+import demo from "@/data/catalogo-demo.json";
+
+// Modo demostración: sin DATABASE_URL (p. ej. un preview de diseño en Vercel)
+// el sitio lee el catálogo exportado en data/catalogo-demo.json y el admin no
+// puede guardar. Se regenera con scripts/export-demo.ts.
+export const DEMO_MODE = !process.env.DATABASE_URL;
+const demoProperties = demo.properties as unknown as Property[];
+const demoEstados = demo.estados as unknown as Estado[];
+
+function assertDb(): void {
+  if (DEMO_MODE) throw new Error("Modo demostración: no hay base de datos conectada, no se puede guardar.");
+}
 
 export type PropertyFilter = {
   categoria?: Categoria;
@@ -182,6 +194,16 @@ function photoValues(propertyId: string, photos: PropertyPhoto[] | undefined) {
 const DEFAULT_ORDER = [desc(properties.destacado), asc(properties.sort), desc(properties.createdAt)];
 
 export async function getProperties(opts: PropertyFilter = {}): Promise<Property[]> {
+  if (DEMO_MODE) {
+    const out = demoProperties.filter(
+      (p) =>
+        (!opts.categoria || p.categoria === opts.categoria) &&
+        (!opts.tipo || p.tipo === opts.tipo) &&
+        (!opts.estado || p.estado === opts.estado) &&
+        (opts.destacado === undefined || Boolean(p.destacado) === opts.destacado)
+    );
+    return opts.limit ? out.slice(0, opts.limit) : out;
+  }
   const conds: SQL[] = [eq(properties.status, "published")];
   if (opts.categoria) conds.push(eq(properties.categoria, opts.categoria));
   if (opts.tipo) conds.push(eq(properties.tipo, opts.tipo));
@@ -194,6 +216,7 @@ export async function getProperties(opts: PropertyFilter = {}): Promise<Property
 }
 
 export async function getAllProperties(): Promise<Property[]> {
+  if (DEMO_MODE) return demoProperties;
   const rows = await db.select().from(properties).orderBy(...DEFAULT_ORDER);
   return assemble(rows);
 }
@@ -203,6 +226,7 @@ export async function getFeaturedProperties(limit = 12): Promise<Property[]> {
 }
 
 export async function getPropertyBySlug(slug: string): Promise<Property | null> {
+  if (DEMO_MODE) return demoProperties.find((p) => p.slug === slug) ?? null;
   const rows = await db
     .select()
     .from(properties)
@@ -214,6 +238,7 @@ export async function getPropertyBySlug(slug: string): Promise<Property | null> 
 }
 
 export async function getPropertySlugs(): Promise<string[]> {
+  if (DEMO_MODE) return demoProperties.map((p) => p.slug);
   const rows = await db
     .select({ slug: properties.slug })
     .from(properties)
@@ -223,6 +248,11 @@ export async function getPropertySlugs(): Promise<string[]> {
 
 /** Conteo publicado por categoría, para pestañas y chips. */
 export async function getCategoriaCounts(): Promise<Record<string, number>> {
+  if (DEMO_MODE) {
+    const out: Record<string, number> = {};
+    for (const p of demoProperties) out[p.categoria] = (out[p.categoria] ?? 0) + 1;
+    return out;
+  }
   const rows = await db
     .select({ categoria: properties.categoria, total: sql<number>`count(*)::int` })
     .from(properties)
@@ -232,6 +262,7 @@ export async function getCategoriaCounts(): Promise<Record<string, number>> {
 }
 
 async function getById(id: string): Promise<Property | null> {
+  if (DEMO_MODE) return demoProperties.find((p) => p.id === id) ?? null;
   const rows = await db.select().from(properties).where(eq(properties.id, id)).limit(1);
   if (rows.length === 0) return null;
   const [prop] = await assemble(rows);
@@ -251,6 +282,7 @@ async function uniquePropertySlug(base: string, ignoreId?: string): Promise<stri
 }
 
 export async function createProperty(data: PropertyDraft): Promise<Property> {
+  assertDb();
   const id = crypto.randomUUID();
   const photos = photoValues(id, data.photos);
   const slug = await uniquePropertySlug(data.slug);
@@ -268,6 +300,7 @@ export async function createProperty(data: PropertyDraft): Promise<Property> {
 }
 
 export async function updateProperty(id: string, data: PropertyDraft): Promise<Property | null> {
+  assertDb();
   const photos = photoValues(id, data.photos);
   const slug = await uniquePropertySlug(data.slug, id);
   const upd = db
@@ -284,10 +317,12 @@ export async function updateProperty(id: string, data: PropertyDraft): Promise<P
 }
 
 export async function deleteProperty(id: string): Promise<void> {
+  assertDb();
   await db.delete(properties).where(eq(properties.id, id));
 }
 
 export async function setDestacado(id: string, value: boolean): Promise<void> {
+  assertDb();
   await db.update(properties).set({ destacado: value, updatedAt: new Date() }).where(eq(properties.id, id));
 }
 
@@ -317,6 +352,7 @@ function rowToEstado(r: EstadoRow): Estado {
 
 /** Los 32 estados (los que no tengan fila salen inactivos con contador 0). */
 export async function getEstados(): Promise<Estado[]> {
+  if (DEMO_MODE) return demoEstados;
   let rows: EstadoRow[] = [];
   try {
     rows = await db.select().from(estados);
@@ -338,6 +374,7 @@ export async function getEstado(slug: string): Promise<Estado | null> {
 }
 
 export async function saveEstado(e: Estado): Promise<void> {
+  assertDb();
   await db
     .insert(estados)
     .values({ ...e, image: e.image ?? null, intro: e.intro ?? null, updatedAt: new Date() })
@@ -356,6 +393,14 @@ export async function saveEstado(e: Estado): Promise<void> {
 
 /** Conteo publicado categoria → estado → n (Finder y filtros). */
 export async function getCategoriaEstadoCounts(): Promise<Record<string, Record<string, number>>> {
+  if (DEMO_MODE) {
+    const out: Record<string, Record<string, number>> = {};
+    for (const p of demoProperties) {
+      const m = (out[p.categoria] ??= {});
+      m[p.estado] = (m[p.estado] ?? 0) + 1;
+    }
+    return out;
+  }
   const rows = await db
     .select({ categoria: properties.categoria, estado: properties.estado, total: sql<number>`count(*)::int` })
     .from(properties)
@@ -370,6 +415,7 @@ export async function getCategoriaEstadoCounts(): Promise<Record<string, Record<
 
 /** Usuarios activos del CRM que pueden ser asesores de una propiedad. */
 export async function getAdvisorOptions(): Promise<{ id: string; name: string; phone?: string }[]> {
+  if (DEMO_MODE) return [];
   const rows = await db
     .select({ id: users.id, name: users.name, phone: users.phone, role: users.role })
     .from(users)
