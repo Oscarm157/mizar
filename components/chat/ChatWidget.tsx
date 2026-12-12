@@ -6,6 +6,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { X, ArrowUp, MessageCircle, RotateCcw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { LogoMark } from "@/components/Logo";
+import { waLink } from "@/lib/contact";
+import { openLead } from "@/lib/ui-events";
 import { useChatStore, type Qualification } from "./useChatStore";
 
 const STEPS: { key: keyof Qualification; label: string }[] = [
@@ -200,6 +202,28 @@ export default function ChatWidget() {
                       </ReactMarkdown>
                     ) : (
                       i === s.messages.length - 1 && <Typing />
+                    )}
+                    {m.fallback && (
+                      <div className="mt-3 grid gap-2">
+                        <a
+                          href={waLink()}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-xl bg-[#25D366] px-4 py-2.5 text-center text-[0.88rem] font-semibold text-white"
+                        >
+                          Escribir por WhatsApp
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            s.closeChat();
+                            openLead({ title: "Te contactamos hoy mismo" });
+                          }}
+                          className="rounded-xl border border-navy/20 bg-white px-4 py-2.5 text-[0.88rem] font-semibold text-navy"
+                        >
+                          Dejar mis datos
+                        </button>
+                      </div>
                     )}
                   </div>
                 )

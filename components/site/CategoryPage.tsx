@@ -52,7 +52,7 @@ export default function CategoryPage({
           <div className="mt-6 flex flex-wrap gap-3">
             <ChatButton
               prompt={`Hola, me interesan ${label.toLowerCase()}`}
-              className="btn bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/20"
+              className="btn text-white ring-1 ring-white/40 hover:bg-white hover:text-navy"
             >
               <MessageCircle className="h-4 w-4" /> Pregúntale al asesor
             </ChatButton>

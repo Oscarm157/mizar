@@ -359,7 +359,7 @@ function PriceBox({
         </a>
         <ChatButton
           prompt={`Quiero más información de ${p.title}`}
-          className="btn w-full bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20"
+          className="btn w-full text-white ring-1 ring-white/40 hover:bg-white hover:text-navy"
         >
           <MessageCircle className="h-4 w-4" /> Preguntar al asesor
         </ChatButton>

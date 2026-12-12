@@ -240,6 +240,12 @@ export default async function Home() {
             </div>
 
             <div className="mt-14 sm:mt-20">
+              <h3 className="font-display text-[1.5rem] font-bold tracking-tight text-navy sm:text-[1.9rem]">
+                Arma tu plan de pagos
+              </h3>
+              <p className="mb-6 mt-2 text-[0.98rem] text-ink">
+                Mueve el tamaño, el enganche y el plazo. Te mandamos la corrida exacta por WhatsApp.
+              </p>
               <Calculadora defaults={{ ...v, plusvaliaPct: venados?.plusvaliaPct ?? 8, titulo: "Los Venados" }} />
               <p className="mt-4 text-[0.8rem] text-ink">
                 Lotes comerciales de la manzana 1 a 350 USD/m². Precios sujetos a disponibilidad.

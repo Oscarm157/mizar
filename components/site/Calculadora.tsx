@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Calculator, TrendingUp } from "lucide-react";
+import { TrendingUp } from "lucide-react";
 import { formatMoney, type Moneda } from "@/components/propiedades/data";
 import { openLead } from "@/lib/ui-events";
 import { trackEvent } from "@/lib/analytics";
@@ -105,10 +105,6 @@ export default function Calculadora({
   return (
     <div className={`grid gap-6 ${compact ? "" : "lg:grid-cols-[1fr_1.05fr] lg:gap-10"}`}>
       <div className="space-y-6 rounded-3xl border border-line bg-white p-5 sm:p-7">
-        <p className="flex items-center gap-2 text-[0.95rem] font-semibold text-navy">
-          <Calculator className="h-5 w-5 text-accent" />
-          Arma tu plan de pagos
-        </p>
         {!fijo && (
           <>
             <Slider label="Tamaño del lote" value={m2} min={90} max={1000} step={10} onChange={touch(setM2)} display={`${m2} m²`} />

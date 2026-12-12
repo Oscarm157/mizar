@@ -12,22 +12,7 @@ const quickLinks = [
 
 export default function NotFound() {
   return (
-    <main className="relative flex min-h-screen flex-col overflow-hidden bg-mizar-gradient text-white">
-      {/* Glow de marca y retícula sutil para dar profundidad al fondo oscuro */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-brand/25 blur-[120px]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.04]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
-          backgroundSize: "64px 64px",
-        }}
-      />
-
+    <main className="relative flex min-h-screen flex-col overflow-hidden bg-navy text-white">
       <header className="relative z-10">
         <div className="container-v py-6">
           <Link href="/" aria-label="Mizar, ir al inicio">
@@ -38,9 +23,8 @@ export default function NotFound() {
 
       <div className="container-v relative z-10 flex flex-1 flex-col justify-center py-16">
         <Reveal immediate variant="blur" className="max-w-2xl">
-          <span className="eyebrow text-brand-light/80">Error 404</span>
           <p
-            className="mt-5 font-bold leading-[0.85] tracking-tight text-white"
+            className="font-bold leading-[0.85] tracking-tight text-white"
             style={{
               fontFamily: "var(--font-display)",
               fontSize: "clamp(5.5rem, 22vw, 13rem)",

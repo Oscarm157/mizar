@@ -24,7 +24,7 @@ export default function EstadosGrid({ estados, limit }: { estados: Estado[]; lim
               className="object-cover opacity-80 transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
-            <div className="absolute inset-0 bg-mizar-gradient" />
+            <div className="absolute inset-0 bg-navy" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-ink-900/90 via-ink-900/30 to-transparent" />
           <ArrowUpRight className="absolute right-4 top-4 h-5 w-5 opacity-0 transition-opacity group-hover:opacity-100" />
@@ -33,7 +33,7 @@ export default function EstadosGrid({ estados, limit }: { estados: Estado[]; lim
             <p className="mt-1 text-[0.8rem] text-white/80">
               {e.contador > 0 ? (
                 <>
-                  <span className="text-[1.1rem] font-bold text-lavender">{e.contador}</span>{" "}
+                  <span className="text-[1.1rem] font-bold text-white">{e.contador}</span>{" "}
                   {e.contador === 1 ? "propiedad" : "propiedades"}
                 </>
               ) : (

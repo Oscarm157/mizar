@@ -9,7 +9,13 @@ import { trackEvent } from "@/lib/analytics";
 // un ChatGPT de la empresa y, mientras platica, va calificando al visitante y
 // pidiendo sus datos. Al tener nombre + un contacto, guarda el lead en el CRM.
 
-export type Message = { id: string; role: "user" | "assistant"; content: string };
+export type Message = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  /** El asistente no respondió: la burbuja ofrece WhatsApp y el formulario. */
+  fallback?: boolean;
+};
 export type LeadInfo = { name?: string; email?: string; phone?: string };
 export type Qualification = {
   perfil?: string;
@@ -199,7 +205,14 @@ export const useChatStore = create<ChatState>()(
               ...s.messages.filter((m) => m.id !== assistantId),
               ...(nudge
                 ? []
-                : [{ id: uid(), role: "assistant" as const, content: "Tuvimos un problema de conexión. Intenta de nuevo o escríbenos por WhatsApp." }]),
+                : [
+                    {
+                      id: uid(),
+                      role: "assistant" as const,
+                      content: "En este momento no puedo responderte por aquí. Escríbenos por WhatsApp o déjanos tus datos y un asesor te contacta hoy mismo.",
+                      fallback: true,
+                    },
+                  ]),
             ],
           }));
         }
