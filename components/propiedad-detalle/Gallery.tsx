@@ -55,10 +55,12 @@ export default function Gallery({ gallery }: { gallery: GalleryItem[] }) {
             priority
           />
 
-          <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[0.74rem] font-semibold text-navy shadow-sm">
-            <Camera className="h-3.5 w-3.5 text-brand" />
-            {active + 1} / {gallery.length}
-          </span>
+          {gallery.length > 1 && (
+            <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[0.74rem] font-semibold text-navy shadow-sm">
+              <Camera className="h-3.5 w-3.5 text-brand" />
+              {active + 1} / {gallery.length}
+            </span>
+          )}
 
           {/* Fullscreen button */}
           <button

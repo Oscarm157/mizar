@@ -46,15 +46,12 @@ export default function LocationMap({
           href={mapsHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-6 inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 text-[0.88rem] font-semibold text-brand transition-colors hover:border-brand/40"
+          className="mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2.5 text-[0.88rem] font-semibold text-navy transition-colors hover:border-brand/40"
         >
           Ver en Google Maps
           <ExternalLink className="h-4 w-4" />
         </a>
 
-        <p className="mt-3 text-[0.75rem] text-ink/60">
-          {title}
-        </p>
       </div>
 
       {/* Mapa embed */}

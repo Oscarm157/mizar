@@ -31,7 +31,7 @@ const ORDENES: { value: Orden; label: string }[] = [
  */
 export default function Explorer(props: { items: Property[]; label: string }) {
   return (
-    <Suspense fallback={<Grid items={props.items} />}>
+    <Suspense fallback={<Grid items={props.items} label={props.label} />}>
       <ExplorerInner {...props} />
     </Suspense>
   );
@@ -157,7 +157,7 @@ function ExplorerInner({ items, label }: { items: Property[]; label: string }) {
       )}
 
       {filtered.length > 0 ? (
-        <Grid items={filtered} />
+        <Grid items={filtered} label={label} />
       ) : (
         <div className="mt-8 rounded-3xl bg-surface p-8 text-center">
           <p className="text-[1.15rem] font-semibold text-navy">
@@ -198,12 +198,39 @@ function ExplorerInner({ items, label }: { items: Property[]; label: string }) {
   );
 }
 
-function Grid({ items }: { items: Property[] }) {
+function Grid({ items, label }: { items: Property[]; label: string }) {
+  // Con poco inventario la rejilla se ve vacía: el hueco se usa para captar
+  // a quien no encontró lo que buscaba.
+  const fill = items.length < 3;
   return (
     <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((p, i) => (
         <PropertyCard key={p.id} p={p} priority={i < 2} />
       ))}
+      {fill && (
+        <div className="flex flex-col justify-between gap-6 rounded-2xl border border-dashed border-navy/25 p-6 sm:p-7">
+          <div>
+            <p className="font-display text-[1.25rem] font-bold leading-snug text-navy">
+              Estamos subiendo más {label.toLowerCase()}
+            </p>
+            <p className="mt-2 text-[0.95rem] leading-relaxed text-ink">
+              Parte del inventario todavía no está publicado. Dinos qué buscas y te mandamos opciones antes que a nadie.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              className="btn-accent"
+              onClick={() => openLead({ title: "Avísame de nuevas opciones", interes: label })}
+            >
+              Avísame primero
+            </button>
+            <button type="button" className="btn-outline" onClick={() => openChat(`Busco ${label.toLowerCase()}`)}>
+              Preguntar
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

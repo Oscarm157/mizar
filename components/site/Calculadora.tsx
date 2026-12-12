@@ -103,7 +103,7 @@ export default function Calculadora({
   const resumen = `Corrida${defaults.titulo ? ` de ${defaults.titulo}` : ""}: ${fijo ? "" : `${m2} m² a ${fmt(precioM2)}/m², `}total ${fmt(r.total)}, enganche ${enganchePct}% (${fmt(r.enganche)}), ${plazo} mensualidades de ${fmt(r.mensualidad)}.`;
 
   return (
-    <div className={`grid gap-6 ${compact ? "" : "lg:grid-cols-[1fr_1.05fr] lg:gap-10"}`}>
+    <div className={`grid gap-6 ${compact ? "" : "lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-10"}`}>
       <div className="space-y-6 rounded-3xl border border-line bg-white p-5 sm:p-7">
         {!fijo && (
           <>

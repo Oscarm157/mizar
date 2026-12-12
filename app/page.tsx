@@ -391,9 +391,9 @@ export default async function Home() {
         </section>
 
         {/* ---------- CONTACTO ---------- */}
-        <section id="contacto" className="scroll-mt-20 py-16 sm:py-24">
+        <section id="contacto" className="scroll-mt-20 pt-16 sm:py-24">
           <div className="container-x">
-            <div className="grid gap-10 rounded-3xl bg-navy p-6 text-white sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-14 lg:p-14">
+            <div className="-mx-5 grid gap-8 bg-navy px-5 py-10 text-white sm:mx-0 sm:gap-10 sm:rounded-3xl sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-14 lg:p-14">
               <div>
                 <h2 className="text-balance font-display text-[1.9rem] font-bold leading-tight tracking-tight sm:text-[2.5rem]">
                   <EditableText id="home.cta.title" value={c["home.cta.title"]} />
@@ -414,7 +414,7 @@ export default async function Home() {
                   </li>
                 </ul>
               </div>
-              <div className="rounded-2xl bg-white p-5 text-navy sm:p-7">
+              <div className="rounded-2xl bg-white p-4 text-navy sm:p-7">
                 <LeadForm interes="Lote con financiamiento" />
               </div>
             </div>

@@ -19,7 +19,8 @@ export default async function Page() {
   const estados = await getEstados().catch(() => []);
   const activos = estados.filter((e) => e.active);
   // Los que tienen foto van en tarjeta; los demás en lista, sin cajas vacías.
-  const conFoto = activos.filter((e) => e.image);
+  // Primero los que tienen inventario publicado; los "Próximamente" al final.
+  const conFoto = activos.filter((e) => e.image).sort((a, b) => Number(b.contador > 0) - Number(a.contador > 0));
   const sinFoto = activos.filter((e) => !e.image);
   const proximos = estados.filter((e) => !e.active);
   return (
