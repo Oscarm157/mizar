@@ -17,6 +17,7 @@ import {
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
 import Gallery, { type GalleryItem } from "@/components/propiedad-detalle/Gallery";
+import { coverImage } from "@/lib/cover-image";
 import LocationMap from "@/components/propiedad-detalle/LocationMap";
 import Calculadora from "@/components/site/Calculadora";
 import LeadForm from "@/components/site/LeadForm";
@@ -79,11 +80,16 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const isCesion = p.categoria === "cesion";
   const calcular = p.financiamiento && (p.precioM2 || total);
 
-  const gallery: GalleryItem[] = (p.photos?.length ? p.photos : [{ src: p.image }]).map((ph, i) => ({
-    src: ph.src,
-    alt: `${p.title}, ${p.city} (foto ${i + 1})`,
-    caption: ph.caption,
-  }));
+  const cover = coverImage(p);
+  const gallery: GalleryItem[] = p.photos?.length
+    ? p.photos.map((ph, i) => ({ src: ph.src, alt: `${p.title}, ${p.city} (foto ${i + 1})`, caption: ph.caption }))
+    : [
+        {
+          src: cover.src,
+          alt: cover.zona ? `${stateName(p.estado)}, foto de la zona` : `${p.title}, ${p.city}`,
+          caption: cover.zona ? `Foto de la zona · las fotos de ${p.title} vienen pronto` : undefined,
+        },
+      ];
 
   const specs = [
     p.terrenoM2 && { icon: Ruler, label: "Terreno", value: formatM2(p.terrenoM2)! },

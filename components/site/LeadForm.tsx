@@ -19,7 +19,7 @@ export const INTERESES = [
 ];
 
 const field =
-  "w-full rounded-xl border border-line bg-white px-4 py-3 text-[0.95rem] text-navy outline-none transition-colors placeholder:text-ink/45 focus:border-violet focus:ring-2 focus:ring-violet/15";
+  "w-full rounded-xl border border-line bg-white px-4 py-3 text-[0.95rem] text-navy outline-none transition-colors placeholder:text-ink/45 focus:border-navy focus:ring-2 focus:ring-navy/10";
 
 export default function LeadForm({
   interes,
@@ -95,7 +95,7 @@ export default function LeadForm({
   return (
     <form onSubmit={submit} className="space-y-3.5">
       <fieldset>
-        <legend className="mb-2 text-[0.82rem] font-medium text-ink">Me registro como</legend>
+        <legend className="mb-2 text-[0.82rem] font-medium text-ink">Soy</legend>
         <div className="grid grid-cols-3 gap-2">
           {PERFILES.map((p) => (
             <button
@@ -112,24 +112,31 @@ export default function LeadForm({
           ))}
         </div>
       </fieldset>
-      <input name="name" required maxLength={200} autoComplete="name" placeholder="Nombre completo*" className={field} />
+      <input name="name" required maxLength={200} autoComplete="name" placeholder="Nombre*" className={field} />
       <div className={`grid gap-3.5 ${compact ? "" : "sm:grid-cols-2"}`}>
-        <input name="phone" required type="tel" inputMode="tel" maxLength={30} autoComplete="tel" placeholder="WhatsApp o teléfono*" className={field} />
-        <input name="email" required type="email" maxLength={200} autoComplete="email" placeholder="Correo electrónico*" className={field} />
+        <input name="phone" required type="tel" inputMode="tel" maxLength={30} autoComplete="tel" placeholder="WhatsApp*" className={field} />
+        <input name="email" type="email" maxLength={200} autoComplete="email" placeholder="Correo (opcional)" className={field} />
       </div>
-      {!compact && (
-        <div className="grid gap-3.5 sm:grid-cols-2">
-          <select name="interes" defaultValue={interes ?? ""} className={field}>
-            <option value="">¿Qué te interesa?</option>
-            {INTERESES.map((i) => (
-              <option key={i} value={i}>{i}</option>
-            ))}
-            {interes && !INTERESES.includes(interes) && <option value={interes}>{interes}</option>}
-          </select>
-          <input name="ciudad" maxLength={120} placeholder="Ciudad donde buscas" className={field} />
-        </div>
+      {/* Menos campos = más leads desde el celular. El interés solo se pregunta
+          en el formulario general; en los demás ya viene del contexto. */}
+      {interes ? (
+        <input type="hidden" name="interes" value={interes} />
+      ) : (
+        <select name="interes" defaultValue="" className={field}>
+          <option value="">¿Qué te interesa?</option>
+          {INTERESES.map((i) => (
+            <option key={i} value={i}>{i}</option>
+          ))}
+        </select>
       )}
-      <textarea name="mensaje" rows={compact ? 2 : 3} maxLength={2000} defaultValue={mensaje} placeholder="Mensaje (opcional)" className={`${field} resize-none`} />
+      {mensaje ? (
+        <>
+          <input type="hidden" name="mensaje" value={mensaje} />
+          <p className="rounded-xl bg-surface px-4 py-3 text-[0.85rem] leading-relaxed text-navy">{mensaje}</p>
+        </>
+      ) : !interes && !compact ? (
+        <textarea name="mensaje" rows={3} maxLength={2000} placeholder="¿Qué buscas? (opcional)" className={`${field} resize-none`} />
+      ) : null}
       {/* Honeypot: invisible para personas */}
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       <TurnstileWidget onToken={setToken} />

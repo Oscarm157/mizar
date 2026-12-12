@@ -69,7 +69,7 @@ export default async function Home() {
       "home.hero.eyebrow": "Nuevo: Los Venados, Tijuana",
       "home.hero.title": "Tu terreno en Tijuana desde 10% de enganche",
       "home.hero.sub":
-        "Lotes escriturados con mensualidades fijas sin intereses hasta 120 meses. Y si buscas algo listo para habitar, tenemos casas con entrega inmediata en todo México.",
+        "Lotes con escritura y mensualidades fijas, directo con nosotros. Sin bancos, sin buró, sin intereses.",
       "home.venados.title": "Los Venados",
       "home.venados.sub":
         "220 lotes a minutos de Rancho Casián y la salida a Tecate. Terreno con escritura, en una zona que está creciendo.",
@@ -135,20 +135,33 @@ export default async function Home() {
                 </h1>
               </Reveal>
               <Reveal immediate delay={0.1}>
-                <p className="mt-5 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">
+                <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">
                   <EditableText id="home.hero.sub" value={c["home.hero.sub"]} multiline />
                 </p>
               </Reveal>
+              {/* El gancho del reel: cuánto pagas al mes, a la vista sin scroll. */}
+              <Reveal immediate delay={0.12}>
+                <p className="mt-6 flex items-baseline gap-2 border-l-4 border-accent pl-4">
+                  <span className="font-display text-[2.4rem] font-bold leading-none text-white sm:text-[2.8rem]">
+                    {formatAmount(vMensual)}
+                  </span>
+                  <span className="text-[0.95rem] leading-tight text-white/80">
+                    {v.moneda} al mes
+                    <br />
+                    lote de {v.m2} m², {v.plazoMeses} meses
+                  </span>
+                </p>
+              </Reveal>
               <Reveal immediate delay={0.15}>
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
                   <Link href="#calculadora" className="btn-accent justify-center">
                     Calcular mi mensualidad
                   </Link>
                   <Link
                     href="/propiedades"
-                    className="btn justify-center text-white ring-1 ring-white/40 hover:bg-white hover:text-navy"
+                    className="inline-flex items-center justify-center gap-1.5 py-2 text-[0.95rem] font-semibold text-white underline-offset-4 hover:underline"
                   >
-                    Ver propiedades
+                    Ver todas las propiedades <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               </Reveal>

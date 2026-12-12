@@ -11,6 +11,7 @@ import {
   type Property,
 } from "@/components/propiedades/data";
 import { stateName } from "@/lib/mexicoStates";
+import { coverImage } from "@/lib/cover-image";
 
 export default function PropertyCard({
   p,
@@ -22,6 +23,7 @@ export default function PropertyCard({
   className?: string;
 }) {
   const mensual = monthlyPayment(p);
+  const cover = coverImage(p);
   const isCesion = p.categoria === "cesion";
   const specs = [
     p.terrenoM2 ? { icon: Ruler, label: formatM2(p.terrenoM2)!, title: "Terreno" } : null,
@@ -34,12 +36,12 @@ export default function PropertyCard({
   return (
     <Link
       href={`/propiedades/${p.slug}`}
-      className={`group flex flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-card-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-card ${className}`}
+      className={`group flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-card ${className}`}
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-surface">
         <Image
-          src={p.image}
-          alt={`${p.title}, ${p.city}`}
+          src={cover.src}
+          alt={cover.zona ? `${stateName(p.estado)}, foto de la zona` : `${p.title}, ${p.city}`}
           fill
           priority={priority}
           sizes="(max-width: 640px) 85vw, (max-width: 1024px) 45vw, 320px"
@@ -55,15 +57,20 @@ export default function PropertyCard({
             </span>
           )}
         </div>
+        {cover.zona && (
+          <span className="absolute bottom-3 left-3 rounded-full bg-navy/80 px-2.5 py-1 text-[0.7rem] font-medium text-white">
+            Foto de la zona
+          </span>
+        )}
         {p.descuentoPct ? (
-          <span className="absolute right-3 top-3 rounded-full bg-violet px-3 py-1 text-[0.78rem] font-bold text-white shadow-sm">
+          <span className="absolute right-3 top-3 rounded-full bg-accent px-3 py-1 text-[0.78rem] font-bold text-white shadow-sm">
             -{p.descuentoPct}%
           </span>
         ) : null}
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <p className="flex items-center gap-1.5 text-[0.78rem] font-medium uppercase tracking-wide text-violet">
+        <p className="flex items-center gap-1.5 text-[0.82rem] text-ink">
           <MapPin className="h-3.5 w-3.5" />
           {p.city}, {stateName(p.estado)}
         </p>
@@ -74,7 +81,7 @@ export default function PropertyCard({
           <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[0.82rem] text-ink">
             {specs.slice(0, 4).map((s) => (
               <li key={s.title} className="flex items-center gap-1.5" title={s.title}>
-                <s.icon className="h-4 w-4 text-violet" />
+                <s.icon className="h-4 w-4 text-navy/60" />
                 {s.label}
               </li>
             ))}

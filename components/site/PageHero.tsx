@@ -18,9 +18,9 @@ export default function PageHero({
 }) {
   return (
     <section className="relative overflow-hidden bg-mizar-gradient text-white">
-      <div className="container-x relative pb-8 pt-24 sm:pb-12 sm:pt-28 lg:pt-32">
+      <div className="container-x relative pb-7 pt-[5.5rem] sm:pb-12 sm:pt-28 lg:pt-32">
         {crumbs.length > 0 && (
-          <nav aria-label="Migas" className="mb-4 flex flex-wrap items-center gap-1 text-[0.8rem] text-white/65">
+          <nav aria-label="Migas" className="mb-3 flex flex-wrap items-center gap-1 text-[0.8rem] text-white/65">
             <Link href="/" className="hover:text-white">
               Inicio
             </Link>
@@ -34,10 +34,10 @@ export default function PageHero({
             ))}
           </nav>
         )}
-        <h1 className="max-w-3xl text-balance font-display text-[2rem] font-bold leading-[1.08] tracking-tight sm:text-[2.8rem] lg:text-[3.2rem]">
+        <h1 className="max-w-3xl text-balance font-display text-[1.85rem] font-bold leading-[1.1] tracking-tight sm:text-[2.8rem] lg:text-[3.2rem]">
           {title}
         </h1>
-        {sub && <p className="mt-3 max-w-2xl text-[1rem] leading-relaxed text-white/80 sm:text-[1.08rem]">{sub}</p>}
+        {sub && <p className="mt-2.5 max-w-2xl text-[0.98rem] leading-relaxed text-white/75 sm:text-[1.08rem]">{sub}</p>}
         {children}
       </div>
     </section>

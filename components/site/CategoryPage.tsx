@@ -49,7 +49,8 @@ export default function CategoryPage({
       <Navbar dark />
       <main>
         <PageHero eyebrow={eyebrow} title={title} sub={sub} crumbs={[crumb]}>
-          <div className="mt-6 flex flex-wrap gap-3">
+          {/* En celular la barra inferior ya trae "Asesor IA": aquí sobraría. */}
+          <div className="mt-6 hidden flex-wrap gap-3 sm:flex">
             <ChatButton
               prompt={`Hola, me interesan ${label.toLowerCase()}`}
               className="btn text-white ring-1 ring-white/40 hover:bg-white hover:text-navy"

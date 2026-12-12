@@ -204,7 +204,7 @@ export default function Calculadora({
           }}
           className="btn-accent mt-6 w-full justify-center !py-3.5 text-center"
         >
-          Quiero esta corrida y disponibilidad
+          Quiero esta corrida
         </button>
       </div>
     </div>

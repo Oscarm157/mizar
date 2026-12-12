@@ -2,7 +2,7 @@
 
 import { Suspense, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { MessageCircle, SlidersHorizontal, X } from "lucide-react";
+import { MessageCircle, X } from "lucide-react";
 import PropertyCard from "./PropertyCard";
 import {
   monthlyPayment,
@@ -95,10 +95,11 @@ function ExplorerInner({ items, label }: { items: Property[]; label: string }) {
 
   return (
     <div>
-      {/* Barra de filtros: chips de estado con scroll horizontal (pulgar) */}
+      {/* Barra de filtros: chips de estado con scroll horizontal (pulgar).
+          Con menos de 4 propiedades no aporta nada y solo empuja el inventario. */}
+      {items.length >= 4 && (
       <div className="sticky top-16 z-20 -mx-5 border-b border-line bg-white/90 px-5 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-4 lg:top-[4.5rem]">
         <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
-          <SlidersHorizontal className="h-4 w-4 shrink-0 text-ink" aria-hidden />
           <Chip active={!estado} onClick={() => set("estado", "")}>
             Todo México <span className="opacity-60">{items.length}</span>
           </Chip>
@@ -108,13 +109,13 @@ function ExplorerInner({ items, label }: { items: Property[]; label: string }) {
             </Chip>
           ))}
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+        <div className="mt-2.5 flex items-center gap-2">
           {tiposDisponibles.length > 1 && (
             <select
               aria-label="Tipo de inmueble"
               value={tipo}
               onChange={(e) => set("tipo", e.target.value)}
-              className="h-10 rounded-full border border-line bg-white px-4 text-[0.9rem] font-medium text-navy"
+              className="h-9 min-w-0 flex-1 rounded-full border border-line bg-white px-3 text-[0.85rem] font-medium text-navy sm:flex-none sm:px-4"
             >
               <option value="">Todos los tipos</option>
               {tiposDisponibles.map((t) => (
@@ -129,7 +130,7 @@ function ExplorerInner({ items, label }: { items: Property[]; label: string }) {
               aria-label="Ordenar"
               value={orden}
               onChange={(e) => set("orden", e.target.value === "recomendadas" ? "" : e.target.value)}
-              className="h-10 rounded-full border border-line bg-white px-4 text-[0.9rem] font-medium text-navy"
+              className="h-9 min-w-0 flex-1 rounded-full border border-line bg-white px-3 text-[0.85rem] font-medium text-navy sm:flex-none sm:px-4"
             >
               {ordenes.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -138,7 +139,7 @@ function ExplorerInner({ items, label }: { items: Property[]; label: string }) {
               ))}
             </select>
           )}
-          <p className="ml-auto text-[0.85rem] text-ink" aria-live="polite">
+          <p className="ml-auto hidden shrink-0 text-[0.85rem] text-ink sm:block" aria-live="polite">
             <strong className="text-navy">{filtered.length}</strong>{" "}
             {filtered.length === 1 ? "resultado" : "resultados"}
           </p>
@@ -146,13 +147,14 @@ function ExplorerInner({ items, label }: { items: Property[]; label: string }) {
             <button
               type="button"
               onClick={() => router.replace(pathname, { scroll: false })}
-              className="inline-flex h-10 items-center gap-1 rounded-full px-3 text-[0.85rem] font-medium text-accent hover:bg-accent-light"
+              className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-[0.85rem] font-medium text-accent hover:bg-accent-light"
             >
               <X className="h-4 w-4" /> Limpiar
             </button>
           )}
         </div>
       </div>
+      )}
 
       {filtered.length > 0 ? (
         <Grid items={filtered} />
