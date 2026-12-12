@@ -107,7 +107,7 @@ export default function LeadForm({
                 perfil === p ? "border-navy bg-navy text-white" : "border-line text-navy hover:border-navy/40"
               }`}
             >
-              {p === "Comprador para vivir" ? "Para vivir" : p}
+              {p === "Comprador para vivir" ? "Para vivir" : p === "Inversionista" ? "Inversión" : p}
             </button>
           ))}
         </div>

@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 
 export default function SectionHead({
-  eyebrow,
   title,
   sub,
   action,
   dark = false,
   center = false,
 }: {
+  /** Ya no se pinta (era ruido visual); se acepta por compatibilidad. */
   eyebrow?: ReactNode;
   title: ReactNode;
   sub?: ReactNode;
@@ -21,18 +21,9 @@ export default function SectionHead({
         center ? "items-center text-center" : "sm:flex-row sm:items-end sm:justify-between"
       }`}
     >
-      <div className={center ? "max-w-2xl" : "max-w-2xl"}>
-        {eyebrow && (
-          <p
-            className={`text-[0.75rem] font-semibold uppercase tracking-[0.18em] ${
-              dark ? "text-lavender" : "text-violet"
-            }`}
-          >
-            {eyebrow}
-          </p>
-        )}
+      <div className="max-w-2xl">
         <h2
-          className={`mt-2 text-[1.75rem] font-bold leading-[1.15] tracking-tight sm:text-[2.25rem] ${
+          className={`text-[1.75rem] font-bold leading-[1.15] tracking-tight sm:text-[2.25rem] ${
             dark ? "text-white" : "text-navy"
           }`}
         >

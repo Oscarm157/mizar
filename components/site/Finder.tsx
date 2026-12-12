@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { CATEGORIAS, type Categoria } from "@/components/propiedades/data";
 import { openLead } from "@/lib/ui-events";
 import { trackEvent } from "@/lib/analytics";
@@ -71,10 +71,10 @@ export default function Finder({
     }`;
 
   return (
-    <div className="mx-auto max-w-3xl rounded-[2rem] border border-line bg-white p-5 shadow-card sm:p-8">
+    <div className="w-full rounded-2xl border border-line bg-white p-5 sm:p-8">
       <div className="flex items-center justify-between gap-4">
-        <p className="flex items-center gap-2 text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-violet">
-          <Sparkles className="h-4 w-4" /> {done ? "Listo" : `Paso ${step + 1} de 3`}
+        <p className="text-[0.85rem] font-medium text-ink">
+          {done ? "Listo" : `Pregunta ${step + 1} de 3`}
         </p>
         {step > 0 && !done && (
           <button type="button" onClick={() => setStep(step - 1)} className="flex items-center gap-1 text-[0.85rem] font-medium text-ink hover:text-navy">

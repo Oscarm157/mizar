@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  /* Mizar Credit. Navy del logo nuevo como primario, naranja como acento de
-     conversión, y el violeta del sitio anterior como color de apoyo (degradados,
-     pastillas) para que se reconozca la marca. */
+  /* Mizar Credit: solo navy y naranja. "violet" y "lavender" se conservan
+     como nombres de token pero ahora son tintes del mismo navy (sin morado). */
   --color-brand: #011f5b;
   --color-brand-dark: #00153f;
   --color-brand-light: #eef1fb;
@@ -11,9 +10,9 @@
   --color-ink: #55607a;
   --color-line: #e3e7f0;
   --color-surface: #f4f6fb;
-  --color-violet: #5560cc;
-  --color-violet-dark: #353d92;
-  --color-lavender: #b8c3ff;
+  --color-violet: #2c4c8f;
+  --color-violet-dark: #1b3670;
+  --color-lavender: #a9bbe0;
   /* Naranja del logo nuevo: CTA principal de cada pantalla. */
   --color-accent: #dc7437;
   --color-accent-dark: #c2602a;
@@ -267,7 +266,7 @@ h3 {
 
 /* ---------- Sitio público Mizar ---------- */
 .bg-mizar-gradient {
-  background: radial-gradient(120% 120% at 100% 0%, #5560cc 0%, #2a3a9c 38%, #011f5b 75%);
+  background: #011f5b;
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
@@ -281,5 +280,18 @@ h3 {
 @layer base {
   .grid > * {
     min-width: 0;
+  }
+}
+
+/* Carruseles que salen del contenedor hasta el borde de la pantalla pero
+   arrancan alineados con el texto (mismo margen que .container-x). */
+.bleed-x {
+  padding-inline: 1.25rem;
+  scroll-padding-inline: 1.25rem;
+}
+@media (min-width: 640px) {
+  .bleed-x {
+    padding-inline: max(2rem, calc((100vw - 1240px) / 2 + 2rem));
+    scroll-padding-inline: max(2rem, calc((100vw - 1240px) / 2 + 2rem));
   }
 }

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Calculator, TrendingUp, Send } from "lucide-react";
+import { Calculator, TrendingUp } from "lucide-react";
 import { formatMoney, type Moneda } from "@/components/propiedades/data";
 import { openLead } from "@/lib/ui-events";
 import { trackEvent } from "@/lib/analytics";
@@ -152,29 +152,27 @@ export default function Calculadora({
         />
       </div>
 
-      <div className="flex flex-col rounded-3xl bg-mizar-gradient p-5 text-white sm:p-7">
-        <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2 rounded-2xl bg-white/10 p-4">
-            <p className="text-[0.8rem] text-white/70">Tu mensualidad</p>
-            <motion.p
-              key={Math.round(r.mensualidad)}
-              initial={reduce ? false : { opacity: 0.4, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-[2.2rem] font-bold leading-tight tracking-tight sm:text-[2.6rem]"
-            >
-              {fmt(r.mensualidad)}
-            </motion.p>
-            <p className="text-[0.8rem] text-white/70">{plazo} pagos fijos</p>
+      <div className="flex flex-col rounded-3xl bg-navy p-5 text-white sm:p-7">
+        <p className="text-[0.85rem] text-white/70">Tu mensualidad</p>
+        <motion.p
+          key={Math.round(r.mensualidad)}
+          initial={reduce ? false : { opacity: 0.4, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="font-display text-[2.6rem] font-bold leading-tight tracking-tight sm:text-[3rem]"
+        >
+          {fmt(r.mensualidad)}
+        </motion.p>
+        <p className="text-[0.85rem] text-white/70">{plazo} pagos fijos, sin intereses</p>
+        <dl className="mt-5 divide-y divide-white/15 border-y border-white/15 text-[0.95rem]">
+          <div className="flex justify-between gap-3 py-3">
+            <dt className="text-white/70">Enganche ({enganchePct}%)</dt>
+            <dd className="font-semibold">{fmt(r.enganche)}</dd>
           </div>
-          <div className="rounded-2xl bg-white/10 p-4">
-            <p className="text-[0.78rem] text-white/70">Enganche</p>
-            <p className="text-[1.15rem] font-semibold">{fmt(r.enganche)}</p>
+          <div className="flex justify-between gap-3 py-3">
+            <dt className="text-white/70">Precio total</dt>
+            <dd className="font-semibold">{fmt(r.total)}</dd>
           </div>
-          <div className="rounded-2xl bg-white/10 p-4">
-            <p className="text-[0.78rem] text-white/70">Precio total</p>
-            <p className="text-[1.15rem] font-semibold">{fmt(r.total)}</p>
-          </div>
-        </div>
+        </dl>
 
         <div className="mt-6">
           <p className="flex items-center gap-2 text-[0.85rem] font-medium text-white/80">
@@ -186,7 +184,7 @@ export default function Calculadora({
             {r.proyeccion.map((v, i) => (
               <motion.div
                 key={i}
-                className={`flex-1 rounded-t-md ${i === r.proyeccion.length - 1 ? "bg-accent" : "bg-lavender/60"}`}
+                className={`flex-1 rounded-t-md ${i === r.proyeccion.length - 1 ? "bg-accent" : "bg-white/25"}`}
                 initial={false}
                 animate={{ height: `${Math.max(8, (v / max) * 100)}%` }}
                 transition={{ duration: reduce ? 0 : 0.35 }}
@@ -208,9 +206,8 @@ export default function Calculadora({
               mensaje: resumen,
             });
           }}
-          className="btn-accent mt-6 w-full !py-3.5"
+          className="btn-accent mt-6 w-full justify-center !py-3.5 text-center"
         >
-          <Send className="h-4 w-4" />
           Quiero esta corrida y disponibilidad
         </button>
       </div>

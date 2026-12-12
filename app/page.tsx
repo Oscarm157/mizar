@@ -1,32 +1,21 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import {
-  ArrowRight,
-  BadgeCheck,
-  Building2,
-  Calculator,
-  FileCheck2,
-  Home as HomeIcon,
-  Landmark,
-  MapPin,
-  ShieldCheck,
-  Sparkles,
-  Trees,
-} from "lucide-react";
+import { ArrowRight, Check, Mail, MessageCircle, Phone } from "lucide-react";
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
 import SectionHead from "@/components/site/SectionHead";
 import PropertyRail from "@/components/site/PropertyRail";
 import Calculadora from "@/components/site/Calculadora";
 import Finder from "@/components/site/Finder";
-import EstadosGrid from "@/components/site/EstadosGrid";
+import EstadosStrips from "@/components/site/EstadosStrips";
 import Faq from "@/components/site/Faq";
 import LeadForm from "@/components/site/LeadForm";
-import { AskBubble, ChatButton } from "@/components/site/HeroActions";
-import { LogoMark } from "@/components/Logo";
+import { ChatButton } from "@/components/site/HeroActions";
 import Reveal from "@/components/Reveal";
 import { EditableText } from "@/components/editable/Editable";
-import { CATEGORIAS, formatAmount, formatMoney, totalPrice } from "@/components/propiedades/data";
+import { formatAmount, formatMoney, totalPrice } from "@/components/propiedades/data";
+import { CONTACT, telHref } from "@/lib/contact";
 import { contentMany } from "@/lib/content";
 import { FAQ } from "@/lib/faq";
 import {
@@ -48,57 +37,49 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const CAT_ICON = {
-  desarrollo: Trees,
-  "entrega-inmediata": HomeIcon,
-  terreno: MapPin,
-  "compra-venta": Building2,
-  cesion: Landmark,
-} as const;
+// Los mismos tres compromisos del sitio anterior (el cliente los reconoce).
+const PILARES = [
+  { title: "Escrituras en orden", text: "Propiedad privada, no ejido. Documentos listos para revisar." },
+  { title: "Presencia nacional", text: "Más de 20 ciudades para elegir tu próxima inversión." },
+  { title: "Sin anticipos", text: "Nunca te pedimos un pago por adelantado para mostrarte opciones." },
+];
 
 const PASOS = [
   {
-    n: "01",
-    title: "Elige",
-    text: "Explora el catálogo, usa la calculadora o pregúntale al asesor qué te conviene según tu presupuesto.",
+    title: "Elige tu lote o propiedad",
+    text: "Usa la calculadora o pregúntale al asesor qué te conviene según tu presupuesto.",
   },
   {
-    n: "02",
-    title: "Aparta",
-    text: "Con el 10% de enganche apartas tu lote. Te entregamos contrato y plano con manzana y número.",
+    title: "Visita y aparta",
+    text: "Te mostramos el terreno y el plano. Con el 10% de enganche apartas manzana y número.",
   },
   {
-    n: "03",
-    title: "Paga y escritura",
-    text: "Mensualidades fijas sin intereses hasta 120 meses. Al liquidar, escrituras a tu nombre.",
+    title: "Paga sin intereses",
+    text: "Mensualidades fijas hasta 120 meses, directo con nosotros. Sin bancos ni buró.",
   },
-];
-
-const PILARES = [
-  { icon: FileCheck2, title: "Escrituras en orden", text: "Propiedad privada, no ejido. Documentación lista para revisar." },
-  { icon: ShieldCheck, title: "Sin anticipos", text: "Nunca pedimos pagos por adelantado para mostrarte opciones." },
-  { icon: MapPin, title: "Presencia nacional", text: "Oficinas en Tijuana y Aguascalientes, inventario en más de 20 ciudades." },
-  { icon: BadgeCheck, title: "Más de 15 años", text: "Experiencia en mercado inmobiliario y carteras hipotecarias." },
+  {
+    title: "Escritura a tu nombre",
+    text: "Al liquidar firmas escrituras. Tu lote, tu patrimonio.",
+  },
 ];
 
 export default async function Home() {
   const [c, venados, top, estados, catCounts, finderCounts] = await Promise.all([
     contentMany({
-      "home.hero.eyebrow": "Nuevo desarrollo · Los Venados, Tijuana",
+      "home.hero.eyebrow": "Nuevo: Los Venados, Tijuana",
       "home.hero.title": "Tu terreno en Tijuana desde 10% de enganche",
       "home.hero.sub":
         "Lotes escriturados con mensualidades fijas sin intereses hasta 120 meses. Y si buscas algo listo para habitar, tenemos casas con entrega inmediata en todo México.",
-      "home.venados.title": "Los Venados, el desarrollo que se paga solo con el tiempo",
+      "home.venados.title": "Los Venados",
       "home.venados.sub":
-        "220 lotes a minutos de Rancho Casián y la salida a Tecate. Calcula tu mensualidad y aparta el tuyo antes de que suba el precio.",
-      "home.finder.title": "Encuentra tu propiedad en 3 pasos",
-      "home.finder.sub": "Contesta tres preguntas y te mostramos cuántas opciones hay para ti.",
-      "home.cta.title": "¿Hablamos de tu próxima inversión?",
-      "home.cta.sub":
-        "Déjanos tus datos y un asesor te comparte disponibilidad, plano y la corrida exacta. Sin compromiso.",
+        "220 lotes a minutos de Rancho Casián y la salida a Tecate. Terreno con escritura, en una zona que está creciendo.",
+      "home.finder.title": "¿No sabes por dónde empezar?",
+      "home.finder.sub": "Contesta tres preguntas y te decimos cuántas opciones hay para ti.",
+      "home.cta.title": "¿Dudas? Te asesoramos sin costo",
+      "home.cta.sub": "Déjanos tus datos y un asesor te comparte disponibilidad, plano y la corrida exacta.",
     }),
     getPropertyBySlug("los-venados").catch(() => null),
-    getFeaturedProperties(12).catch(() => []),
+    getFeaturedProperties(9).catch(() => []),
     getActiveEstados().catch(() => []),
     getCategoriaCounts().catch(() => ({}) as Record<string, number>),
     getCategoriaEstadoCounts().catch(() => ({})),
@@ -115,163 +96,165 @@ export default async function Home() {
   const vEnganche = Math.round((vTotal * v.enganchePct) / 100);
   const vMensual = Math.round((vTotal - vEnganche) / v.plazoMeses);
   const venadosHref = venados ? `/propiedades/${venados.slug}` : "/desarrollos";
+  const venadosFoto =
+    venados?.image && !venados.image.includes("placeholder") ? venados.image : "/img/estados/baja-california.webp";
   const totalPublicadas = Object.values(catCounts).reduce((a, b) => a + b, 0);
   const topItems = top.filter((p) => p.slug !== "los-venados");
+  // En el inicio solo los estados con foto y con inventario anunciado.
+  const estadosConFoto = estados.filter((e) => e.image && e.contador > 0);
+
+  const venadosFicha: [string, string][] = [
+    ["Lotes", "220, de 160 m² aprox."],
+    ["Precio", `${formatMoney(v.precioM2, v.moneda)} por m²`],
+    ["Enganche", `${v.enganchePct}% para apartar`],
+    ["Plazo", `${v.plazoMeses} meses sin intereses`],
+    ["Papeles", "Escritura, no ejido"],
+    ["Ubicación", "Rancho Casián, salida a Tecate"],
+  ];
 
   return (
     <>
       <Navbar dark />
       <main>
         {/* ---------- HERO ---------- */}
-        <section className="relative overflow-hidden bg-mizar-gradient text-white">
-          <HeroDecor />
-          <div className="container-x relative grid grid-cols-[minmax(0,1fr)] gap-10 pb-12 pt-24 sm:pt-28 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-24 lg:pt-36">
+        <section className="bg-navy text-white">
+          <div className="container-x grid gap-8 pb-10 pt-24 sm:pt-28 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-16 lg:pb-16 lg:pt-32">
             <div>
               <Reveal immediate>
                 <Link
                   href={venadosHref}
-                  className="inline-flex items-center gap-2 rounded-full bg-white/10 py-1.5 pl-1.5 pr-4 text-[0.8rem] font-medium ring-1 ring-white/20 backdrop-blur transition-colors hover:bg-white/15"
+                  className="inline-flex items-center gap-1.5 text-[0.9rem] font-medium text-accent underline-offset-4 hover:underline"
                 >
-                  <span className="rounded-full bg-accent px-2.5 py-0.5 text-[0.7rem] font-semibold uppercase tracking-wide">
-                    Nuevo
-                  </span>
                   <EditableText id="home.hero.eyebrow" value={c["home.hero.eyebrow"]} />
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </Reveal>
               <Reveal immediate delay={0.05}>
-                <h1 className="mt-5 text-balance font-display text-[2.35rem] font-bold leading-[1.05] tracking-tight sm:text-[3.2rem] lg:text-[3.9rem]">
+                <h1 className="mt-4 text-balance font-display text-[2.3rem] font-bold leading-[1.08] tracking-tight sm:text-[3.1rem] lg:text-[3.6rem]">
                   <EditableText id="home.hero.title" value={c["home.hero.title"]} />
                 </h1>
               </Reveal>
               <Reveal immediate delay={0.1}>
-                <p className="mt-5 max-w-xl text-[1.02rem] leading-relaxed text-white/80 sm:text-[1.12rem]">
+                <p className="mt-5 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">
                   <EditableText id="home.hero.sub" value={c["home.hero.sub"]} multiline />
                 </p>
               </Reveal>
               <Reveal immediate delay={0.15}>
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                   <Link href="#calculadora" className="btn-accent justify-center">
-                    <Calculator className="h-4 w-4" />
                     Calcular mi mensualidad
                   </Link>
-                  <ChatButton
-                    prompt="Hola, quiero información de Los Venados"
-                    className="btn justify-center bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/20"
+                  <Link
+                    href="/propiedades"
+                    className="btn justify-center text-white ring-1 ring-white/40 hover:bg-white hover:text-navy"
                   >
-                    <Sparkles className="h-4 w-4" />
-                    Pregúntale al asesor
-                  </ChatButton>
-                </div>
-              </Reveal>
-              <Reveal immediate delay={0.2}>
-                <div className="no-scrollbar -mx-5 mt-6 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
-                  <AskBubble text="¿Cuánto pago al mes por un lote?" />
-                  <AskBubble text="¿Tienen casas para entrega inmediata?" />
-                  <AskBubble text="Soy broker, ¿cómo trabajamos?" />
+                    Ver propiedades
+                  </Link>
                 </div>
               </Reveal>
             </div>
 
-            {/* Tarjeta de "corrida rápida" de Los Venados */}
-            <Reveal immediate delay={0.15} variant="scale">
-              <Link
-                href="#calculadora"
-                className="group relative block overflow-hidden rounded-[1.75rem] bg-white p-6 text-navy shadow-[0_30px_80px_-30px_rgba(0,10,40,0.7)] sm:p-7"
+            {/* La asesora del sitio anterior: abre el chat. */}
+            <Reveal immediate delay={0.1}>
+              <ChatButton
+                prompt="Hola, quiero información"
+                className="relative flex w-full items-center gap-4 rounded-2xl bg-[#f39a1f] p-2 pr-5 text-left text-navy lg:block lg:overflow-hidden lg:p-0"
               >
-                <div className="flex items-center justify-between">
-                  <p className="text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-violet">
-                    Corrida de ejemplo
-                  </p>
-                  <span className="rounded-full bg-accent-light px-3 py-1 text-[0.72rem] font-semibold text-accent-dark">
-                    0% intereses
+                <span className="relative block h-24 w-24 shrink-0 overflow-hidden rounded-xl lg:aspect-[4/5] lg:h-auto lg:w-full lg:rounded-none">
+                  <Image
+                    src="/img/marca/asesora-chat.webp"
+                    alt="Asesora de Mizar invitando a chatear"
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 96px, 420px"
+                    className="object-cover object-top"
+                  />
+                </span>
+                <span className="block lg:absolute lg:inset-x-4 lg:bottom-4 lg:rounded-xl lg:bg-white lg:p-4 lg:shadow-lg">
+                  <span className="block text-[1rem] font-semibold leading-snug">¿Tienes dudas? Chatea con nosotros</span>
+                  <span className="mt-0.5 flex items-center gap-1.5 text-[0.85rem] text-navy/75">
+                    <MessageCircle className="h-4 w-4" /> Te contestamos al momento
                   </span>
-                </div>
-                <p className="mt-4 text-[0.95rem] text-ink">
-                  Lote de {v.m2} m² en Los Venados × {formatMoney(v.precioM2, v.moneda)}/m²
-                </p>
-                <p className="mt-2 flex items-baseline gap-2">
-                  <span className="font-display text-[3rem] font-bold leading-none tracking-tight sm:text-[3.6rem]">
-                    {formatAmount(vMensual)}
-                  </span>
-                  <span className="text-[0.95rem] font-medium text-ink">
-                    {v.moneda} al mes
-                  </span>
-                </p>
-                <div className="mt-6 grid grid-cols-3 gap-2 rounded-2xl bg-surface p-3 text-center">
-                  <Stat label="Enganche" value={formatAmount(vEnganche)} />
-                  <Stat label="Plazo" value={`${v.plazoMeses} meses`} />
-                  <Stat label="Total" value={formatAmount(vTotal)} />
-                </div>
-                <p className="mt-5 inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-accent">
-                  Ajusta tus propios números
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </p>
-              </Link>
+                </span>
+              </ChatButton>
             </Reveal>
           </div>
 
-          {/* Accesos por categoría */}
-          <div className="container-x relative pb-8 lg:pb-12">
-            <div className="no-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:px-0">
-              {CATEGORIAS.map((cat) => {
-                const Icon = CAT_ICON[cat.value];
-                const n = catCounts[cat.value] ?? 0;
-                return (
-                  <Link
-                    key={cat.value}
-                    href={cat.href}
-                    className="group flex min-w-[9.5rem] shrink-0 flex-col justify-between gap-6 rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-white/[0.14] sm:min-w-0"
-                  >
-                    <Icon className="h-5 w-5 text-accent" />
-                    <div>
-                      <p className="text-[0.95rem] font-semibold leading-tight">{cat.short}</p>
-                      <p className="mt-0.5 text-[0.78rem] text-white/65">
-                        {n > 0 ? `${n} disponibles` : "Ver más"}
-                      </p>
-                    </div>
-                  </Link>
-                );
-              })}
+          {/* Franja del sitio anterior: catálogo + tres compromisos */}
+          <div className="container-x pb-12 lg:pb-16">
+            <div className="border-t border-white/15 pt-8">
+              {totalPublicadas > 0 && (
+                <p className="font-display text-[1.35rem] font-semibold sm:text-[1.6rem]">
+                  <span className="text-accent">+{totalPublicadas}</span> propiedades en nuestro catálogo
+                </p>
+              )}
+              <ul className="mt-6 grid gap-5 sm:grid-cols-3 sm:gap-8">
+                {PILARES.map((p) => (
+                  <li key={p.title}>
+                    <p className="font-semibold">{p.title}</p>
+                    <p className="mt-1 text-[0.9rem] leading-relaxed text-white/65">{p.text}</p>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
 
-        {/* ---------- LOS VENADOS + CALCULADORA ---------- */}
-        <section id="calculadora" className="scroll-mt-20 bg-canvas py-16 sm:py-24">
+        {/* ---------- LOS VENADOS ---------- */}
+        <section id="calculadora" className="scroll-mt-20 py-16 sm:py-24">
           <div className="container-x">
-            <SectionHead
-              eyebrow="Desarrollo estrella"
-              title={<EditableText id="home.venados.title" value={c["home.venados.title"]} />}
-              sub={<EditableText id="home.venados.sub" value={c["home.venados.sub"]} multiline />}
-              action={
-                <Link href={venadosHref} className="btn-outline">
-                  Ver Los Venados <ArrowRight className="h-4 w-4" />
+            <div className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-14">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface lg:aspect-[5/4]">
+                <Image src={venadosFoto} alt="Tijuana, Baja California" fill sizes="(max-width: 1024px) 100vw, 600px" className="object-cover" />
+                <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-[0.8rem] font-semibold text-navy">
+                  Tijuana, B.C.
+                </span>
+              </div>
+              <div>
+                <p className="text-[0.95rem] font-semibold text-accent">Desarrollo en venta</p>
+                <h2 className="mt-1 font-display text-[2.2rem] font-bold leading-tight tracking-tight text-navy sm:text-[2.8rem]">
+                  <EditableText id="home.venados.title" value={c["home.venados.title"]} />
+                </h2>
+                <p className="mt-3 max-w-lg text-[1.02rem] leading-relaxed text-ink">
+                  <EditableText id="home.venados.sub" value={c["home.venados.sub"]} multiline />
+                </p>
+                <dl className="mt-6 divide-y divide-line border-y border-line">
+                  {venadosFicha.map(([k, val]) => (
+                    <div key={k} className="flex justify-between gap-4 py-3 text-[0.95rem]">
+                      <dt className="text-ink">{k}</dt>
+                      <dd className="text-right font-semibold text-navy">{val}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-5 text-[0.95rem] text-navy">
+                  Ejemplo: lote de {v.m2} m² ={" "}
+                  <strong>
+                    {formatAmount(vMensual)} {v.moneda} al mes
+                  </strong>{" "}
+                  con {formatAmount(vEnganche)} de enganche.
+                </p>
+                <Link href={venadosHref} className="btn-outline mt-6 justify-center">
+                  Ver Los Venados
                 </Link>
-              }
-            />
-            <div className="no-scrollbar -mx-5 mb-8 flex gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-4 sm:px-0">
-              <Fact big="220" label="lotes disponibles" />
-              <Fact big={formatAmount(v.precioM2)} label={`${v.moneda} por m²`} />
-              <Fact big={`${v.enganchePct}%`} label="de enganche" />
-              <Fact big={`${v.plazoMeses}`} label="meses sin intereses" />
+              </div>
             </div>
-            <Calculadora
-              defaults={{ ...v, plusvaliaPct: venados?.plusvaliaPct ?? 8, titulo: "Los Venados" }}
-            />
-            <p className="mt-4 text-[0.8rem] text-ink">
-              Lotes comerciales de la manzana 1 a 350 USD/m². Precios sujetos a disponibilidad.
-            </p>
+
+            <div className="mt-14 sm:mt-20">
+              <Calculadora defaults={{ ...v, plusvaliaPct: venados?.plusvaliaPct ?? 8, titulo: "Los Venados" }} />
+              <p className="mt-4 text-[0.8rem] text-ink">
+                Lotes comerciales de la manzana 1 a 350 USD/m². Precios sujetos a disponibilidad.
+              </p>
+            </div>
           </div>
         </section>
 
         {/* ---------- TOP ---------- */}
         {topItems.length > 0 && (
-          <section className="py-16 sm:py-24">
+          <section className="bg-surface py-16 sm:py-24">
             <div className="container-x">
               <SectionHead
-                eyebrow="Propiedades TOP"
-                title="Las que más se están moviendo"
-                sub="Seleccionadas por nuestro equipo esta semana. Desliza para ver más."
+                title="Propiedades TOP"
+                sub="Nuestras mejores opciones a nivel nacional, elegidas por el equipo."
                 action={
                   <Link href="/top" className="btn-outline">
                     Ver todas <ArrowRight className="h-4 w-4" />
@@ -283,86 +266,101 @@ export default async function Home() {
           </section>
         )}
 
-        {/* ---------- FINDER ---------- */}
-        <section className="bg-surface py-16 sm:py-24">
-          <div className="container-x">
-            <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-              <div>
-                <p className="text-[0.75rem] font-semibold uppercase tracking-[0.18em] text-violet">
-                  Búsqueda guiada
-                </p>
-                <h2 className="mt-3 text-balance font-display text-[1.9rem] font-bold leading-tight tracking-tight text-navy sm:text-[2.5rem]">
-                  <EditableText id="home.finder.title" value={c["home.finder.title"]} />
-                </h2>
-                <p className="mt-4 max-w-md text-[1.02rem] leading-relaxed text-ink">
-                  <EditableText id="home.finder.sub" value={c["home.finder.sub"]} multiline />
-                </p>
-                {totalPublicadas > 0 && (
-                  <p className="mt-6 text-[0.9rem] text-ink">
-                    <span className="font-display text-[1.6rem] font-bold text-navy">{totalPublicadas}</span>{" "}
-                    propiedades publicadas hoy en {estados.length} estados
-                  </p>
-                )}
-              </div>
-              <Finder estados={estados.map((e) => ({ slug: e.slug, name: e.name }))} counts={finderCounts} />
-            </div>
-          </div>
-        </section>
-
         {/* ---------- ESTADOS ---------- */}
-        {estados.length > 0 && (
+        {estadosConFoto.length > 0 && (
           <section className="py-16 sm:py-24">
             <div className="container-x">
               <SectionHead
-                eyebrow="Presencia nacional"
-                title="Propiedades en todo México"
-                sub="Elige un estado y ve lo que tenemos disponible ahí."
+                title="Nuestras ubicaciones"
+                sub="Elige tu estado y ve el catálogo disponible ahí."
                 action={
                   <Link href="/estados" className="btn-outline">
                     Ver los 32 estados <ArrowRight className="h-4 w-4" />
                   </Link>
                 }
               />
-              <EstadosGrid estados={estados} limit={8} />
             </div>
+            <EstadosStrips estados={estadosConFoto} />
           </section>
         )}
 
         {/* ---------- CÓMO FUNCIONA ---------- */}
-        <section className="relative overflow-hidden bg-navy py-16 text-white sm:py-24">
-          <LogoMark className="pointer-events-none absolute -right-24 -top-24 h-[28rem] w-[28rem] text-white/[0.04]" />
-          <div className="container-x relative">
-            <SectionHead
-              dark
-              eyebrow="Cómo funciona"
-              title="De la idea a tus escrituras, en 3 pasos"
-              sub="Sin bancos ni buró. Tratas directo con nosotros."
-            />
-            <ol className="grid gap-4 sm:grid-cols-3">
-              {PASOS.map((p) => (
-                <li key={p.n} className="rounded-3xl bg-white/[0.06] p-6 ring-1 ring-white/10">
-                  <span className="font-display text-[2.4rem] font-bold leading-none text-accent">{p.n}</span>
-                  <h3 className="mt-4 text-[1.2rem] font-semibold">{p.title}</h3>
-                  <p className="mt-2 text-[0.95rem] leading-relaxed text-white/75">{p.text}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/10 pt-10 lg:grid-cols-4">
-              {PILARES.map((p) => (
-                <div key={p.title}>
-                  <p.icon className="h-6 w-6 text-lavender" />
-                  <p className="mt-3 font-semibold">{p.title}</p>
-                  <p className="mt-1 text-[0.88rem] leading-relaxed text-white/65">{p.text}</p>
-                </div>
-              ))}
+        <section className="bg-surface py-16 sm:py-24">
+          <div className="container-x grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
+            <div>
+              <h2 className="font-display text-[1.9rem] font-bold leading-tight tracking-tight text-navy sm:text-[2.4rem]">
+                ¿Cómo funciona?
+              </h2>
+              <p className="mt-3 max-w-md text-[1rem] leading-relaxed text-ink">
+                Tratas directo con nosotros, de la visita a las escrituras.
+              </p>
+              <ol className="mt-8">
+                {PASOS.map((p, i) => (
+                  <li key={p.title} className="relative flex gap-4 pb-7 last:pb-0">
+                    {i < PASOS.length - 1 && (
+                      <span aria-hidden className="absolute left-[13px] top-8 h-[calc(100%-2rem)] border-l border-dashed border-navy/25" />
+                    )}
+                    <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy text-white">
+                      <Check className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-[0.78rem] font-medium text-ink">Paso {i + 1}</p>
+                      <p className="font-semibold text-navy">{p.title}</p>
+                      <p className="mt-1 text-[0.92rem] leading-relaxed text-ink">{p.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            {/* Foto + ejemplo de inversión, como en el sitio anterior */}
+            <div className="relative mx-auto mb-6 w-full max-w-md lg:max-w-none">
+              <div className="relative aspect-[4/5] w-[78%] overflow-hidden rounded-2xl sm:w-[70%]">
+                <Image src="/img/marca/casa-muestra.webp" alt="Casa muestra" fill sizes="(max-width: 1024px) 70vw, 400px" className="object-cover" />
+              </div>
+              <div className="absolute -bottom-6 right-0 w-[68%] rounded-2xl bg-white p-5 shadow-[var(--shadow-card-float)] sm:w-[60%]">
+                <p className="text-[0.85rem] font-semibold text-navy">Ejemplo Los Venados</p>
+                <dl className="mt-3 space-y-2 text-[0.88rem]">
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-ink">Lote de {v.m2} m²</dt>
+                    <dd className="font-semibold text-navy">{formatAmount(vTotal)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-ink">Enganche {v.enganchePct}%</dt>
+                    <dd className="font-semibold text-navy">{formatAmount(vEnganche)}</dd>
+                  </div>
+                </dl>
+                <p className="mt-3 border-t border-line pt-3 font-display text-[1.7rem] font-bold leading-none text-navy">
+                  {formatAmount(vMensual)}
+                  <span className="ml-1 text-[0.85rem] font-medium text-ink">{v.moneda}/mes</span>
+                </p>
+                <p className="mt-2 inline-block rounded-full bg-accent-light px-2.5 py-1 text-[0.75rem] font-semibold text-accent-dark">
+                  {v.plazoMeses} meses · 0% intereses
+                </p>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ---------- FAQ ---------- */}
+        {/* ---------- FINDER ---------- */}
         <section className="py-16 sm:py-24">
+          <div className="container-x grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12">
+            <div>
+              <h2 className="font-display text-[1.9rem] font-bold leading-tight tracking-tight text-navy sm:text-[2.4rem]">
+                <EditableText id="home.finder.title" value={c["home.finder.title"]} />
+              </h2>
+              <p className="mt-3 max-w-md text-[1rem] leading-relaxed text-ink">
+                <EditableText id="home.finder.sub" value={c["home.finder.sub"]} multiline />
+              </p>
+            </div>
+            <Finder estados={estados.map((e) => ({ slug: e.slug, name: e.name }))} counts={finderCounts} />
+          </div>
+        </section>
+
+        {/* ---------- FAQ ---------- */}
+        <section className="bg-surface py-16 sm:py-24">
           <div className="container-x max-w-4xl">
-            <SectionHead center eyebrow="Preguntas frecuentes" title="Lo que más nos preguntan" />
+            <SectionHead center title="Preguntas frecuentes" />
             <Faq groups={FAQ} initial="terrenos" />
             <p className="mt-8 text-center text-[0.95rem] text-ink">
               ¿No encuentras tu respuesta?{" "}
@@ -373,69 +371,38 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* ---------- CTA FINAL ---------- */}
-        <section id="contacto" className="scroll-mt-20 bg-mizar-gradient py-16 text-white sm:py-24">
-          <div className="container-x grid gap-10 lg:grid-cols-2 lg:items-center">
-            <div>
-              <h2 className="text-balance font-display text-[2rem] font-bold leading-tight tracking-tight sm:text-[2.8rem]">
-                <EditableText id="home.cta.title" value={c["home.cta.title"]} />
-              </h2>
-              <p className="mt-4 max-w-lg text-[1.05rem] leading-relaxed text-white/80">
-                <EditableText id="home.cta.sub" value={c["home.cta.sub"]} multiline />
-              </p>
-            </div>
-            <div className="rounded-[1.75rem] bg-white p-5 text-navy shadow-xl sm:p-8">
-              <LeadForm interes="Lote con financiamiento" />
+        {/* ---------- CONTACTO ---------- */}
+        <section id="contacto" className="scroll-mt-20 py-16 sm:py-24">
+          <div className="container-x">
+            <div className="grid gap-10 rounded-3xl bg-navy p-6 text-white sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-14 lg:p-14">
+              <div>
+                <h2 className="text-balance font-display text-[1.9rem] font-bold leading-tight tracking-tight sm:text-[2.5rem]">
+                  <EditableText id="home.cta.title" value={c["home.cta.title"]} />
+                </h2>
+                <p className="mt-3 max-w-md text-[1rem] leading-relaxed text-white/75">
+                  <EditableText id="home.cta.sub" value={c["home.cta.sub"]} multiline />
+                </p>
+                <ul className="mt-7 space-y-3 text-[1rem]">
+                  <li>
+                    <a href={telHref()} className="inline-flex items-center gap-3 font-semibold hover:text-accent">
+                      <Phone className="h-5 w-5 text-accent" /> {CONTACT.phoneDisplay}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={`mailto:${CONTACT.email}`} className="inline-flex items-center gap-3 font-semibold hover:text-accent">
+                      <Mail className="h-5 w-5 text-accent" /> {CONTACT.email}
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div className="rounded-2xl bg-white p-5 text-navy sm:p-7">
+                <LeadForm interes="Lote con financiamiento" />
+              </div>
             </div>
           </div>
         </section>
       </main>
       <Footer />
-    </>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="text-[0.7rem] font-medium uppercase tracking-wide text-ink">{label}</p>
-      <p className="mt-0.5 text-[0.95rem] font-semibold">{value}</p>
-    </div>
-  );
-}
-
-function Fact({ big, label }: { big: string; label: string }) {
-  return (
-    <div className="min-w-[8.5rem] shrink-0 rounded-2xl bg-white p-4 ring-1 ring-line sm:min-w-0 sm:p-5">
-      <p className="font-display text-[1.9rem] font-bold leading-none tracking-tight text-navy sm:text-[2.3rem]">
-        {big}
-      </p>
-      <p className="mt-2 text-[0.85rem] text-ink">{label}</p>
-    </div>
-  );
-}
-
-// Líneas topográficas + estrella: guiño al terreno sin cargar imágenes.
-function HeroDecor() {
-  return (
-    <>
-      <svg
-        aria-hidden
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.12]"
-        preserveAspectRatio="none"
-        viewBox="0 0 1200 800"
-      >
-        {Array.from({ length: 9 }).map((_, i) => (
-          <path
-            key={i}
-            d={`M-50 ${520 - i * 48} C 250 ${420 - i * 40}, 450 ${640 - i * 52}, 700 ${500 - i * 44} S 1100 ${380 - i * 36}, 1260 ${470 - i * 46}`}
-            fill="none"
-            stroke="white"
-            strokeWidth="1.2"
-          />
-        ))}
-      </svg>
-      <LogoMark className="pointer-events-none absolute -bottom-40 -left-32 h-[30rem] w-[30rem] text-white/[0.05]" />
     </>
   );
 }
