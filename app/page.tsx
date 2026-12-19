@@ -70,6 +70,8 @@ export default async function Home() {
       "home.hero.title": "Tu terreno en Tijuana desde 10% de enganche",
       "home.hero.sub":
         "Lotes con escritura y mensualidades fijas, directo con nosotros. Sin bancos, sin buró, sin intereses.",
+      "home.identidad":
+        "Mizar Credit vende terrenos con financiamiento directo y propiedades con descuento en todo México: casas con entrega inmediata, desarrollos y cesiones de derechos.",
       "home.venados.title": "Los Venados",
       "home.venados.sub":
         "220 lotes a minutos de Rancho Casián y la salida a Tecate. Terreno con escritura, en una zona que está creciendo.",
@@ -201,6 +203,7 @@ export default async function Home() {
                 Busca entre{" "}
                 {totalPublicadas > 0 && <span className="text-accent">+{totalPublicadas}</span>} propiedades
               </p>
+              <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-white/70">{c["home.identidad"]}</p>
               <form
                 action="/propiedades"
                 method="get"
