@@ -10,7 +10,7 @@ export default function PageHero({
   crumbs = [],
   children,
   aside,
-  compact = false,
+  compact = true,
 }: {
   eyebrow?: ReactNode;
   /** Acciones a la derecha en escritorio (en lugar de debajo del texto). */

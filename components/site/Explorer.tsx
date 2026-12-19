@@ -208,9 +208,17 @@ function Grid({ items, label }: { items: Property[]; label: string }) {
         <PropertyCard key={p.id} p={p} priority={i < 2} />
       ))}
       {fill && (
-        <div className="flex flex-col justify-between gap-6 rounded-2xl border border-dashed border-navy/25 p-6 sm:p-7">
+        <div
+          className={`flex flex-col justify-between gap-6 rounded-2xl border border-dashed border-navy/25 p-6 sm:p-7 ${
+            items.length === 1 ? "lg:col-span-2 lg:justify-center lg:p-10" : ""
+          }`}
+        >
           <div>
-            <p className="font-display text-[1.25rem] font-bold leading-snug text-navy">
+            <p
+              className={`font-display font-bold leading-snug text-navy ${
+                items.length === 1 ? "text-[1.25rem] lg:text-[1.8rem]" : "text-[1.25rem]"
+              }`}
+            >
               Estamos subiendo más {label.toLowerCase()}
             </p>
             <p className="mt-2 text-[0.95rem] leading-relaxed text-ink">

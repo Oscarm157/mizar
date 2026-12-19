@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Check, ChevronDown, Mail, MessageCircle, Phone, Search } from "lucide-react";
+import { ArrowRight, ChevronDown, Mail, MessageCircle, Phone, Search } from "lucide-react";
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
 import SectionHead from "@/components/site/SectionHead";
@@ -344,59 +344,22 @@ export default async function Home() {
 
         {/* ---------- CÓMO FUNCIONA ---------- */}
         <section className="bg-surface py-16 sm:py-24">
-          <div className="container-x grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
-            <div>
-              <h2 className="font-display text-[1.9rem] font-bold leading-tight tracking-tight text-navy sm:text-[2.4rem]">
-                ¿Cómo funciona?
-              </h2>
-              <p className="mt-3 max-w-md text-[1rem] leading-relaxed text-ink">
-                Tratas directo con nosotros, de la visita a las escrituras.
-              </p>
-              <ol className="mt-8">
-                {PASOS.map((p, i) => (
-                  <li key={p.title} className="relative flex gap-4 pb-7 last:pb-0">
-                    {i < PASOS.length - 1 && (
-                      <span aria-hidden className="absolute left-[13px] top-8 h-[calc(100%-2rem)] border-l border-dashed border-navy/25" />
-                    )}
-                    <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy text-white">
-                      <Check className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <p className="text-[0.78rem] font-medium text-ink">Paso {i + 1}</p>
-                      <p className="font-semibold text-navy">{p.title}</p>
-                      <p className="mt-1 text-[0.92rem] leading-relaxed text-ink">{p.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-
-            {/* Foto + ejemplo de inversión, como en el sitio anterior */}
-            <div className="relative mx-auto mb-6 w-full max-w-md lg:max-w-none">
-              <div className="relative aspect-[4/5] w-[78%] overflow-hidden rounded-2xl sm:w-[70%]">
-                <Image src="/img/marca/casa-muestra.webp" alt="Casa muestra" fill sizes="(max-width: 1024px) 70vw, 400px" className="object-cover" />
-              </div>
-              <div className="absolute -bottom-6 right-0 w-[68%] rounded-2xl bg-white p-5 shadow-[var(--shadow-card-float)] sm:w-[60%]">
-                <p className="text-[0.85rem] font-semibold text-navy">Ejemplo Los Venados</p>
-                <dl className="mt-3 space-y-2 text-[0.88rem]">
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-ink">Lote de {v.m2} m²</dt>
-                    <dd className="font-semibold text-navy">{formatAmount(vTotal)}</dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-ink">Enganche {v.enganchePct}%</dt>
-                    <dd className="font-semibold text-navy">{formatAmount(vEnganche)}</dd>
-                  </div>
-                </dl>
-                <p className="mt-3 border-t border-line pt-3 font-display text-[1.7rem] font-bold leading-none text-navy">
-                  {formatAmount(vMensual)}
-                  <span className="ml-1 text-[0.85rem] font-medium text-ink">{v.moneda}/mes</span>
-                </p>
-                <p className="mt-2 inline-block rounded-full bg-accent-light px-2.5 py-1 text-[0.75rem] font-semibold text-accent-dark">
-                  {v.plazoMeses} meses · 0% intereses
-                </p>
-              </div>
-            </div>
+          <div className="container-x">
+            <h2 className="font-display text-[1.9rem] font-bold leading-tight tracking-tight text-navy sm:text-[2.4rem]">
+              ¿Cómo funciona?
+            </h2>
+            <p className="mt-3 max-w-md text-[1rem] leading-relaxed text-ink">
+              Tratas directo con nosotros, de la visita a las escrituras.
+            </p>
+            <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+              {PASOS.map((p, i) => (
+                <li key={p.title} className="border-t-2 border-navy pt-4">
+                  <p className="font-display text-[1.6rem] font-bold leading-none text-accent">{i + 1}</p>
+                  <p className="mt-3 font-semibold text-navy">{p.title}</p>
+                  <p className="mt-1 text-[0.92rem] leading-relaxed text-ink">{p.text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
@@ -418,9 +381,9 @@ export default async function Home() {
         {/* ---------- FAQ ---------- */}
         <section className="bg-surface py-16 sm:py-24">
           <div className="container-x max-w-4xl">
-            <SectionHead center title="Preguntas frecuentes" />
+            <SectionHead title="Preguntas frecuentes" />
             <Faq groups={FAQ} initial="terrenos" />
-            <p className="mt-8 text-center text-[0.95rem] text-ink">
+            <p className="mt-8 text-[0.95rem] text-ink">
               ¿No encuentras tu respuesta?{" "}
               <ChatButton className="font-semibold text-accent underline-offset-4 hover:underline">
                 Pregúntale al asesor

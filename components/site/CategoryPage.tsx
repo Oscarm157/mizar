@@ -11,11 +11,12 @@ import SectionHead from "./SectionHead";
 import { ChatButton, LeadButton } from "./HeroActions";
 import { CATEGORIAS, type Property } from "@/components/propiedades/data";
 import { FAQ } from "@/lib/faq";
+import { getCategoriaCounts } from "@/lib/properties";
 
 // Plantilla de las pestañas (entregas, desarrollos, terrenos, compra-venta,
 // cesiones, TOP). Misma estructura en todas para que el visitante aprenda a
 // navegar una vez: hero corto → inventario filtrable → bloque propio → FAQ → CTA.
-export default function CategoryPage({
+export default async function CategoryPage({
   eyebrow,
   title,
   sub,
@@ -44,6 +45,7 @@ export default function CategoryPage({
 }) {
   const faqGroups = faqKey ? FAQ.filter((g) => g.key === faqKey || g.key === "mizar") : [];
   const catalogo = items.length >= 6;
+  const counts = await getCategoriaCounts().catch(() => ({}) as Record<string, number>);
   const otras = CATEGORIAS.filter((c) => c.href !== current);
 
   return (
@@ -55,7 +57,7 @@ export default function CategoryPage({
           title={title}
           sub={sub}
           crumbs={[crumb]}
-          compact={catalogo}
+          compact
           aside={
             /* En celular la barra inferior ya trae "Asesor IA": aquí sobraría. */
             <ChatButton
@@ -79,34 +81,28 @@ export default function CategoryPage({
 
         {children}
 
-        <section className="bg-surface py-14 sm:py-20">
+        {/* Navegación a las otras pestañas: una línea de enlaces, sin tarjetas. */}
+        <section className="border-t border-line py-10 sm:py-12">
           <div className="container-x">
-            <SectionHead eyebrow="Sigue explorando" title="Otras formas de invertir con Mizar" />
-            <div className="no-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-4">
-              {otras.slice(0, 4).map((c) => (
-                <Link
-                  key={c.href}
-                  href={c.href}
-                  className="group flex min-w-[15rem] shrink-0 flex-col justify-between rounded-3xl bg-white p-5 ring-1 ring-line transition-shadow hover:shadow-lg sm:min-w-0"
-                >
-                  <div>
-                    <p className="font-semibold text-navy">{c.label}</p>
-                    <p className="mt-1.5 text-[0.88rem] leading-relaxed text-ink">{c.tagline}</p>
-                  </div>
-                  <span className="mt-5 inline-flex items-center gap-1.5 text-[0.88rem] font-semibold text-accent">
-                    Ver {c.label.toLowerCase()}
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </Link>
+            <p className="font-display text-[1.3rem] font-bold text-navy sm:text-[1.5rem]">¿Buscas otra cosa?</p>
+            <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-3 text-[1rem]">
+              {otras.filter((c) => counts[c.value]).map((c) => (
+                <li key={c.href}>
+                  <Link href={c.href} className="group inline-flex items-baseline gap-2 font-semibold text-navy hover:text-accent">
+                    {c.label}
+                    <span className="text-[0.85rem] font-normal text-ink">{counts[c.value]}</span>
+                    <ArrowRight className="h-4 w-4 self-center transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
 
         {faqGroups.length > 0 && (
           <section className="py-14 sm:py-20">
             <div className="container-x max-w-4xl">
-              <SectionHead center eyebrow="Preguntas frecuentes" title="Antes de decidir" />
+              <SectionHead eyebrow="Preguntas frecuentes" title="Preguntas frecuentes" />
               <Faq groups={faqGroups} initial={faqKey} />
             </div>
           </section>
