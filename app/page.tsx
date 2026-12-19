@@ -10,6 +10,7 @@ import Calculadora, { LOTES_VENADOS } from "@/components/site/Calculadora";
 import Finder from "@/components/site/Finder";
 import EstadosStrips from "@/components/site/EstadosStrips";
 import Faq from "@/components/site/Faq";
+import Aliados from "@/components/site/Aliados";
 import LeadForm from "@/components/site/LeadForm";
 import { ChatButton } from "@/components/site/HeroActions";
 import Reveal from "@/components/Reveal";
@@ -375,6 +376,13 @@ export default async function Home() {
               </p>
             </div>
             <Finder estados={estados.map((e) => ({ slug: e.slug, name: e.name }))} counts={finderCounts} />
+          </div>
+        </section>
+
+        {/* ---------- DUEÑOS DE TERRENO Y BROKERS ---------- */}
+        <section className="pb-16 sm:pb-24">
+          <div className="container-x">
+            <Aliados />
           </div>
         </section>
 

@@ -67,6 +67,7 @@ export default function SiteOverlays({ waHref, telHref }: { waHref: string; telH
                 propiedad={lead.propiedad}
                 propertyId={lead.propertyId}
                 mensaje={lead.mensaje}
+                perfil={lead.perfil}
               />
             </motion.div>
           </motion.div>

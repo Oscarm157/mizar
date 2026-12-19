@@ -29,7 +29,10 @@ export default function LeadForm({
   onDone,
   compact = false,
   redirectOnDone = false,
+  perfil: perfilInicial,
 }: {
+  /** Si no es uno de PERFILES, se envía tal cual y no se muestra el selector. */
+  perfil?: string;
   interes?: string;
   propiedad?: string;
   propertyId?: string;
@@ -39,7 +42,7 @@ export default function LeadForm({
   redirectOnDone?: boolean;
 }) {
   const router = useRouter();
-  const [perfil, setPerfil] = useState<string>("Inversionista");
+  const [perfil, setPerfil] = useState<string>(perfilInicial ?? "Inversionista");
   const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [token, setToken] = useState("");
 
@@ -94,7 +97,7 @@ export default function LeadForm({
 
   return (
     <form onSubmit={submit} className="space-y-3.5">
-      <fieldset>
+      <fieldset hidden={!!perfilInicial && !(PERFILES as readonly string[]).includes(perfilInicial)}>
         <legend className="mb-2 text-[0.82rem] font-medium text-ink">Soy</legend>
         <div className="grid grid-cols-3 gap-2">
           {PERFILES.map((p) => (

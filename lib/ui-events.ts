@@ -6,6 +6,8 @@ export type LeadContext = {
   propiedad?: string;
   propertyId?: string;
   mensaje?: string;
+  /** Perfil ya conocido (p. ej. "Broker" o "Dueño de terreno"). */
+  perfil?: string;
 };
 
 declare global {

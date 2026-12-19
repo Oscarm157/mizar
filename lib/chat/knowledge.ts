@@ -49,7 +49,7 @@ export const buildKnowledge = unstable_cache(
     return [
       "## Empresa",
       "Mizar Credit (antes Mizar Administradora de Carteras). Oficinas en Tijuana (Torela Corporativo, Blvd. Agua Caliente 9955, Piso 5) y Aguascalientes (Sierra del Humo 214, Bosques del Prado Sur).",
-      "Si preguntan qué es Mizar (¿son de remates?, ¿son desarrolladora?): Mizar Credit vende terrenos con financiamiento directo, sin banco ni intereses (hoy su producto principal es Los Venados en Tijuana), y comercializa propiedades con descuento en todo México: casas con entrega inmediata, desarrollos y, en segundo plano, cesiones de derechos. También trabaja con brokers e inversionistas. Explícalo en una o dos frases, sin rodeos.",
+      "Si preguntan qué es Mizar (¿son de remates?, ¿son desarrolladora?): Mizar Credit vende terrenos con financiamiento directo, sin banco ni intereses (hoy su producto principal es Los Venados en Tijuana), y comercializa propiedades con descuento en todo México: casas con entrega inmediata, desarrollos y, en segundo plano, cesiones de derechos. También trabaja con brokers aliados (comisión compartida por operación cerrada; el esquema lo explica un asesor) y con dueños de terrenos que quieren venderlos o aportarlos a un desarrollo: en esos casos pide datos del terreno (ubicación, m², papeles) y canaliza a un asesor. Explícalo en una o dos frases, sin rodeos.",
       `Correo: ${CONTACT.email}. Horario: ${CONTACT.hours}.`,
       `Estados con propiedades: ${estados.map((e) => e.name).join(", ")}.`,
       "Páginas útiles: /propiedades (buscador con todo el inventario), /top (destacadas), /calculadora (enganche y mensualidad), /estados (por estado), /contacto.",
