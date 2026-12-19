@@ -169,6 +169,14 @@ export function formatM2(n?: number): string | undefined {
   return `${new Intl.NumberFormat("es-MX").format(n)} m²`;
 }
 
+/** "2.0" → "2", "2.5" → "2.5". La base guarda los baños con decimal. */
+export function formatBanos(b?: string | number | null): string | undefined {
+  if (b === undefined || b === null || b === "") return undefined;
+  const n = Number(b);
+  if (!Number.isFinite(n) || n <= 0) return undefined;
+  return String(Math.round(n * 2) / 2);
+}
+
 /** Precio total: el capturado o, si es lote/terreno con precio por m², el calculado. */
 export function totalPrice(p: Pick<Property, "precio" | "precioM2" | "terrenoM2">): number | undefined {
   if (p.precio) return p.precio;

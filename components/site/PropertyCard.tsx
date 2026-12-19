@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { totalPrice,
+  formatBanos,
   categoriaInfo,
   formatM2,
   formatMoney,
@@ -36,7 +37,7 @@ export default function PropertyCard({
     p.terrenoM2 ? { label: formatM2(p.terrenoM2)!, short: "terreno", title: "Terreno" } : null,
     p.construccionM2 ? { label: formatM2(p.construccionM2)!, short: "constr.", title: "Construido" } : null,
     p.recamaras && p.recamaras <= 8 ? { label: String(p.recamaras), short: "rec.", title: "Recámaras" } : null,
-    p.banos ? { label: p.banos, short: "baños", title: "Baños" } : null,
+    formatBanos(p.banos) ? { label: formatBanos(p.banos)!, short: "baños", title: "Baños" } : null,
   ].filter(Boolean) as { label: string; short: string; title: string }[];
 
   const ahorro = antes && p.precio && antes > p.precio ? antes - p.precio : null;
@@ -108,15 +109,19 @@ export default function PropertyCard({
             <p className="text-[1.4rem] font-bold leading-tight tracking-tight text-navy">{priceLabel(p)}
               {p.moneda === "MXN" && totalPrice(p) ? <span className="ml-1 text-[0.75rem] font-semibold tracking-normal text-ink">MXN</span> : null}
             </p>
-            {antes && ahorro ? <p className="text-[0.85rem] text-ink/70 line-through">{formatMoney(antes, p.moneda)}</p> : null}
           </div>
           {mensual ? (
             <p className="mt-1.5 inline-block rounded-md bg-accent-light px-2 py-1 text-[0.85rem] font-semibold text-accent-dark">
               Desde {formatMoney(Math.round(mensual), p.moneda)} al mes, sin intereses
             </p>
-          ) : ahorro ? (
-            <p className="mt-1.5 inline-block rounded-md bg-accent-light px-2 py-1 text-[0.85rem] font-semibold text-accent-dark">
-              Ahorras {formatMoney(ahorro, p.moneda)}
+          ) : ahorro && antes ? (
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className="rounded-md bg-accent-light px-2 py-1 text-[0.85rem] font-semibold text-accent-dark">
+                Ahorras {formatMoney(ahorro, p.moneda)}
+              </span>
+              <span className="whitespace-nowrap text-[0.82rem] text-ink">
+                Antes <span className="line-through">{formatMoney(antes, p.moneda)}</span>
+              </span>
             </p>
           ) : null}
           {wide ? (

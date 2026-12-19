@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 const PILARES = [
   { title: "Escrituras en orden", text: "Propiedad privada, no ejido. Documentos listos para revisar." },
   { title: "Presencia nacional", text: "Más de 20 ciudades para elegir tu próxima inversión." },
-  { title: "Sin anticipos", text: "Nunca te pedimos un pago por adelantado para mostrarte opciones." },
+  { title: "Sin pagos por adelantado", text: "Ver opciones y revisar un expediente no te cuesta nada." },
 ];
 
 export default async function Home() {
@@ -178,7 +178,7 @@ export default async function Home() {
                       defaultValue=""
                       className="h-12 w-full appearance-none rounded-xl border border-line bg-white pl-4 pr-10 text-[0.95rem] font-medium text-navy focus:border-navy focus:outline-none"
                     >
-                      <option value="">Todo el inventario</option>
+                      <option value="">Todo</option>
                       {CATEGORIAS.filter((cat) => (catCounts as Record<string, number>)[cat.value]).map((cat) => (
                         <option key={cat.value} value={cat.value}>
                           {cat.label}
@@ -267,7 +267,7 @@ export default async function Home() {
               <p className="mb-6 mt-2 text-[0.98rem] text-ink">
                 Elige el tipo de lote, el enganche y el plazo. Te mandamos la corrida exacta por WhatsApp.
               </p>
-              <Calculadora defaults={{ ...v, plusvaliaPct: venados?.plusvaliaPct ?? 4, titulo: "Los Venados", tipos: LOTES_VENADOS }} />
+              <Calculadora defaults={{ ...v, plusvaliaPct: venados?.plusvaliaPct ?? 4, titulo: "Los Venados", tipos: LOTES_VENADOS }} detalleCerrado />
             </div>
           </div>
         </section>

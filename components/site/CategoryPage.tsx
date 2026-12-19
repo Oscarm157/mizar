@@ -81,7 +81,7 @@ export default async function CategoryPage({
                 <li key={c.href}>
                   <Link href={c.href} className="group inline-flex items-baseline gap-2 font-semibold text-navy hover:text-accent">
                     {c.label}
-                    <span className="text-[0.85rem] font-normal text-ink">{counts[c.value]}</span>
+                    {counts[c.value] >= 3 && <span className="text-[0.85rem] font-normal text-ink">{counts[c.value]}</span>}
                     <ArrowRight className="h-4 w-4 self-center transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </li>
@@ -99,6 +99,8 @@ export default async function CategoryPage({
           </section>
         )}
 
+        {/* Con 1 o 2 propiedades el listado ya trae su propio "avísame": no se repite. */}
+        {items.length >= 3 && (
         <section className="bg-navy py-12 text-white sm:py-16">
           <div className="container-x flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -114,6 +116,7 @@ export default async function CategoryPage({
             </LeadButton>
           </div>
         </section>
+        )}
       </main>
       <Footer />
     </>

@@ -77,9 +77,12 @@ function Chips<T extends string | number>({
 export default function Calculadora({
   defaults = {},
   compact = false,
+  detalleCerrado = false,
 }: {
   defaults?: CalcDefaults;
   compact?: boolean;
+  /** "Así se calcula" plegado (en el inicio, para no alargar la página). */
+  detalleCerrado?: boolean;
 }) {
   const reduce = useReducedMotion();
   const moneda = defaults.moneda ?? "USD";
@@ -223,7 +226,7 @@ export default function Calculadora({
           cols="grid-cols-3"
         />
         {/* La cuenta a la vista: regla de tres, sin letra chiquita */}
-        <details open className="group rounded-2xl bg-surface text-[0.9rem] leading-relaxed text-ink">
+        <details open={!detalleCerrado} className="group rounded-2xl bg-surface text-[0.9rem] leading-relaxed text-ink">
           <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-semibold text-navy [&::-webkit-details-marker]:hidden">
             Así se calcula
             <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />

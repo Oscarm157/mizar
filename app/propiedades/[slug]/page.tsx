@@ -25,6 +25,7 @@ import SectionHead from "@/components/site/SectionHead";
 import { ChatButton } from "@/components/site/HeroActions";
 import {
   categoriaInfo,
+  formatBanos,
   formatM2,
   formatMoney,
   monthlyPayment,
@@ -94,10 +95,17 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     p.terrenoM2 && { icon: Ruler, label: "Terreno", value: formatM2(p.terrenoM2)! },
     p.construccionM2 && { icon: HomeIcon, label: "Construcción", value: formatM2(p.construccionM2)! },
     p.recamaras && { icon: BedDouble, label: "Recámaras", value: String(p.recamaras) },
-    p.banos && { icon: Bath, label: "Baños", value: p.banos },
+    formatBanos(p.banos) && { icon: Bath, label: "Baños", value: formatBanos(p.banos)! },
     p.estacionamientos && { icon: Car, label: "Cochera", value: String(p.estacionamientos) },
+    p.financiamiento && p.precioM2 && { icon: Ruler, label: "Precio por m²", value: formatMoney(p.precioM2, p.moneda) },
+    p.financiamiento && p.plazoMeses && { icon: FileText, label: "Plazo", value: `${p.plazoMeses} meses` },
     p.manzana && { icon: MapPin, label: "Manzana / lote", value: [p.manzana, p.lote].filter(Boolean).join(" / ") },
   ].filter(Boolean) as { icon: typeof Ruler; label: string; value: string }[];
+
+  // Lo de financiamiento ya está en la caja de precio y la calculadora.
+  const features = (p.features ?? []).filter(
+    (x) => !(p.financiamiento && /enganche|años para pagar|mensualidad|meses/i.test(x))
+  );
 
   const wa = contact.wa(`Hola, me interesa "${p.title}" (${SITE.url}/propiedades/${p.slug})`);
 
@@ -190,11 +198,11 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 </section>
               )}
 
-              {p.features && p.features.length > 0 && (
+              {features.length > 0 && (
                 <section className="mt-10">
                   <h2 className="text-[1.3rem] font-bold text-navy">Lo que incluye</h2>
                   <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                    {p.features.map((f) => (
+                    {features.map((f) => (
                       <li key={f} className="flex items-start gap-2.5 text-navy">
                         <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent text-white">
                           <Check className="h-3.5 w-3.5" />
@@ -370,9 +378,24 @@ function PriceBox({
 }
 
 const ETAPAS = [
-  { key: "inicial", label: "Inicial", avance: "10 a 20%" },
-  { key: "intermedia", label: "Intermedia", avance: "30 a 60%" },
-  { key: "final", label: "Final", avance: "70 a 90%" },
+  {
+    key: "inicial",
+    label: "Inicial",
+    avance: "10 a 20%",
+    espera: "Un juicio que va iniciando tarda en promedio de 24 a 30 meses, según la ciudad.",
+  },
+  {
+    key: "intermedia",
+    label: "Intermedia",
+    avance: "30 a 60%",
+    espera: "Como referencia, un juicio que inicia tarda de 24 a 30 meses y uno avanzado de 10 a 12, según la ciudad.",
+  },
+  {
+    key: "final",
+    label: "Final",
+    avance: "70 a 90%",
+    espera: "Un juicio avanzado tarda en promedio de 10 a 12 meses más, según la ciudad.",
+  },
 ];
 
 /** Qué se compra en una cesión y en qué punto del juicio va. Textos del FAQ del cliente. */
@@ -393,21 +416,22 @@ function CesionInfo({ etapa }: { etapa?: string | null }) {
           <ol className="mt-2 grid grid-cols-3 gap-1.5">
             {ETAPAS.map((e, i) => (
               <li key={e.key} aria-current={i === actual ? "step" : undefined}>
-                <span className={`block h-2 rounded-full ${i <= actual ? "bg-accent" : "bg-line"}`} />
                 <span
-                  className={`mt-2 block text-[0.9rem] leading-tight ${
-                    i === actual ? "font-bold text-navy" : "text-ink"
+                  className={`block h-2 rounded-full ${
+                    i < actual ? "bg-accent/40" : i === actual ? "bg-accent" : "bg-line"
                   }`}
-                >
+                />
+                <span className={`mt-2 block text-[0.9rem] leading-tight ${i === actual ? "font-bold text-navy" : "text-ink/70"}`}>
                   {e.label}
                 </span>
-                <span className="block text-[0.78rem] text-ink">{e.avance}</span>
+                {i === actual ? (
+                  <span className="mt-0.5 block text-[0.78rem] font-semibold text-accent-dark">Esta propiedad</span>
+                ) : null}
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-[0.88rem] leading-relaxed text-ink">
-            En promedio, un juicio que va iniciando tarda de 24 a 30 meses; uno avanzado, de 10 a 12. Depende de la
-            ciudad donde se lleva.
+          <p className="mt-3 text-[0.9rem] leading-relaxed text-navy">
+            Lleva {ETAPAS[actual].avance} del juicio recorrido. {ETAPAS[actual].espera}
           </p>
         </div>
       ) : etapa ? (

@@ -158,7 +158,7 @@ export default function LeadForm({
         <p className="text-center text-[0.85rem] text-red-600">No se pudo enviar. Intenta de nuevo o escríbenos por WhatsApp.</p>
       )}
       <p className="text-center text-[0.72rem] leading-snug text-ink/70">
-        Sin anticipos ni compromiso. Al enviar aceptas el{" "}
+        Sin costo ni compromiso. Al enviar aceptas el{" "}
         <a href="/aviso-de-privacidad" className="underline">aviso de privacidad</a>.
       </p>
     </form>

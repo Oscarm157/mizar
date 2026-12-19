@@ -24,7 +24,15 @@ export default function EstadosGrid({ estados, limit }: { estados: Estado[]; lim
               className="object-cover opacity-80 transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
-            <div className="absolute inset-0 bg-navy" />
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-[#0a2f7a]"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle at 85% 12%, rgba(220,116,55,.55), transparent 42%), radial-gradient(circle, rgba(255,255,255,.16) 1px, transparent 1.6px)",
+                backgroundSize: "auto, 14px 14px",
+              }}
+            />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-ink-900/90 via-ink-900/30 to-transparent" />
           <ArrowUpRight className="absolute right-4 top-4 h-5 w-5 opacity-0 transition-opacity group-hover:opacity-100" />

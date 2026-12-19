@@ -40,7 +40,7 @@ export default async function Footer() {
     getActiveEstados(),
     content(
       "footer.tagline",
-      "Terrenos, lotes con financiamiento y propiedades con descuento en todo México. Sin anticipos y con el expediente revisado."
+      "Terrenos, lotes con financiamiento y propiedades con descuento en todo México. Sin pagos por adelantado para ver opciones."
     ),
   ]);
 
