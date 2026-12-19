@@ -78,7 +78,7 @@ type Item = {
 const timeFmt = new Intl.DateTimeFormat("es-MX", {
   hour: "2-digit",
   minute: "2-digit",
-  timeZone: "America/Mexico_City",
+  timeZone: "America/Tijuana",
 });
 function fmtTime(raw: Date | string | null): string {
   if (!raw) return "";
@@ -106,7 +106,7 @@ const ACTIVITY_META: Record<ActivityType, { icon: LucideIcon; color: string; bg:
   tarea_pendiente: { icon: ListChecks, color: "#0b1d3a", bg: "#eef3fd" },
 };
 
-// "Hoy" y "Ayer" según el calendario de Guadalajara, no el del navegador.
+// "Hoy" y "Ayer" según el calendario de Tijuana, no el del navegador.
 function dayLabel(raw: Date | string | null): string {
   if (!raw) return "Sin fecha";
   const d = new Date(raw);
@@ -123,7 +123,7 @@ function SendButton({ label }: { label: string }) {
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-60"
+      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-60"
     >
       {pending ? <Loader2 className="size-3.5 animate-spin" strokeWidth={2} /> : <Send className="size-3.5" strokeWidth={2} />}
       {label}
@@ -145,7 +145,7 @@ const QUICK_DATES: { label: string; days: number }[] = [
   { label: "Próxima semana", days: 7 },
 ];
 
-/** Reloj de Guadalajara como referencia al programar. Se refresca cada minuto. */
+/** Reloj de Tijuana como referencia al programar. Se refresca cada minuto. */
 function MxClock() {
   // Reloj como store externo: se suscribe a un intervalo de 1 min, nulo en SSR.
   const now = useSyncExternalStore(
@@ -159,7 +159,7 @@ function MxClock() {
   if (!now) return null;
   return (
     <span className="text-[12px] text-ink">
-      Guadalajara: <span className="tabular-nums font-medium text-navy">{now}</span>
+      Tijuana: <span className="tabular-nums font-medium text-navy">{now}</span>
     </span>
   );
 }
@@ -381,7 +381,7 @@ export function Activity({
                 </select>
               </div>
             )}
-            <div className="flex items-end gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
               <div className="min-w-0 flex-1">
                 <label htmlFor="activity-body" className="mb-1 block text-[12.5px] font-medium text-ink">
                   {type === NOTE_VALUE ? "Nueva nota" : "Nota (opcional)"}
@@ -411,7 +411,7 @@ export function Activity({
 
       {pending.length > 0 ? (
         <div className="mb-6">
-          <h3 className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/60">
+          <h3 className="mb-2 text-[12px] font-medium text-ink/60">
             Pendientes ({pending.length})
           </h3>
           <ul className="space-y-2">
@@ -465,7 +465,7 @@ export function Activity({
       )}
 
       {(pending.length > 0 || items.length > 0) && (
-        <h3 className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/60">Historial</h3>
+        <h3 className="mb-2 text-[12px] font-medium text-ink/60">Historial</h3>
       )}
 
       {items.length === 0 ? (
@@ -496,7 +496,7 @@ export function Activity({
                 </span>
                 <div className="min-w-0 flex-1 pt-0.5">
                   {showDay && (
-                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/60">
+                    <p className="mb-1.5 text-[12px] font-medium text-ink/60">
                       {label}
                     </p>
                   )}

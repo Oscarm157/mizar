@@ -5,7 +5,7 @@ import type { DashboardMetrics } from "@/lib/crm-metrics";
 import { OwnerChip } from "@/components/crm/status";
 import { fmtMoney } from "./format";
 
-const th = "px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-ink";
+const th = "px-4 py-2.5 text-left text-[12px] font-medium text-ink";
 const td = "px-4 py-3 align-middle";
 
 export function AgentTable({ byAgent }: { byAgent: DashboardMetrics["byAgent"] }) {

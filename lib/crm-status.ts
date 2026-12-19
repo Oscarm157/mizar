@@ -79,7 +79,7 @@ export type DueState = "vencida" | "hoy" | "proxima";
 
 // Una acción programada sin fecha no recuerda nada, así que la fecha es
 // obligatoria y siempre cae en uno de estos tres estados. El corte de "hoy" es
-// el fin del día en Guadalajara, no en el huso donde corra el servidor.
+// el fin del día en Tijuana, no en el huso donde corra el servidor.
 export function dueState(raw: Date | string): DueState {
   const t = new Date(raw).getTime();
   if (t < Date.now()) return "vencida";

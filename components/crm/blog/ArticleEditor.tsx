@@ -110,7 +110,7 @@ export function ArticleEditor({
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* Workspace de contenido */}
         <section className="panel-card p-6">
-          <p className="mb-4 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-ink/60">
+          <p className="mb-4 text-[0.8rem] font-semibold text-ink/60">
             Contenido
           </p>
           <div className="flex flex-col gap-4">
@@ -145,7 +145,7 @@ export function ArticleEditor({
         {/* Inspector de metadatos */}
         <aside className="lg:sticky lg:top-6 lg:self-start">
           <section className="panel-card p-5">
-            <p className="mb-4 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-ink/60">
+            <p className="mb-4 text-[0.8rem] font-semibold text-ink/60">
               Metadatos
             </p>
             <div className="flex flex-col gap-4">

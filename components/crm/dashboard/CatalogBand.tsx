@@ -20,7 +20,7 @@ export function CatalogBand({
             {total}
           </span>
           <div>
-            <p className="text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-brand">
+            <p className="text-[0.8rem] font-semibold text-brand">
               Catálogo
             </p>
             <p className="text-[13px] text-ink">activos publicados</p>

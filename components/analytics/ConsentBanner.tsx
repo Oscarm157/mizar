@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 import { useHydrated, useLocalStorage } from "@/lib/use-client-store";
 import Link from "next/link";
 import { useState } from "react";
@@ -31,7 +33,9 @@ export default function ConsentBanner() {
   const stored = useLocalStorage(CONSENT_STORAGE_KEY, ["mizar:consent"]);
   const hydrated = useHydrated();
   const [closed, setClosed] = useState(false);
-  const open = hydrated && !closed && stored === null;
+  // El panel interno no lleva banner: es para el equipo, no para visitantes.
+  const isAdmin = usePathname()?.startsWith("/admin") ?? false;
+  const open = hydrated && !closed && stored === null && !isAdmin;
   const setOpen = (v: boolean) => setClosed(!v);
   const reduceMotion = useReducedMotion();
 

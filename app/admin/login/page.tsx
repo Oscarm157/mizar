@@ -49,7 +49,7 @@ export default async function AdminLogin({
 
           <div className="max-w-md">
             <Reveal immediate variant="up" delay={0.1}>
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-white/60">
+              <p className="text-[0.8rem] font-semibold text-white/60">
                 Acceso restringido
               </p>
             </Reveal>

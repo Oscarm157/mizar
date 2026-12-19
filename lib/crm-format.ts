@@ -1,6 +1,6 @@
 // El cliente opera en Jalisco. Se formatea todo timestamp en hora del centro de
 // México para que el CRM se lea correcto sin importar dónde corra el servidor.
-const TZ = "America/Mexico_City";
+const TZ = "America/Tijuana";
 
 const dt = new Intl.DateTimeFormat("es-MX", {
   day: "numeric",
@@ -28,10 +28,10 @@ export function fmtDateTime(d: Date | string | null | undefined): string {
   return dtTime.format(new Date(d));
 }
 
-// ---- Entrada y cálculo de fechas en hora de Guadalajara ----
+// ---- Entrada y cálculo de fechas en hora de Tijuana ----
 // El servidor puede correr en cualquier huso (hoy, Europa). Sin esto, un
 // "09:00" capturado en el CRM se guarda como las 9:00 del servidor, que en
-// Guadalajara es otra hora: el desfase real observado fue de 8 horas.
+// Tijuana es otra hora: el desfase real observado fue de 8 horas.
 
 const partsFmt = new Intl.DateTimeFormat("en-CA", {
   timeZone: TZ,
@@ -58,7 +58,7 @@ function mxParts(d: Date) {
   };
 }
 
-/** Desfase de Guadalajara respecto a UTC en ese instante, en milisegundos. */
+/** Desfase de Tijuana respecto a UTC en ese instante, en milisegundos. */
 function mxOffsetMs(d: Date): number {
   const p = mxParts(d);
   const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
@@ -67,7 +67,7 @@ function mxOffsetMs(d: Date): number {
 
 /**
  * Interpreta un valor de <input type="datetime-local"> ("2026-08-07T09:00")
- * como hora de Guadalajara y devuelve el instante real.
+ * como hora de Tijuana y devuelve el instante real.
  */
 export function parseMxLocal(value: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value);
@@ -78,15 +78,15 @@ export function parseMxLocal(value: string): Date | null {
   return Number.isNaN(result.getTime()) ? null : result;
 }
 
-/** Día calendario en Guadalajara ("2026-08-07"), para agrupar y comparar. */
+/** Día calendario en Tijuana ("2026-08-07"), para agrupar y comparar. */
 export function mxDayKey(d: Date | string): string {
   const p = mxParts(new Date(d));
   return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
 }
 
 /**
- * Valor para <input type="datetime-local"> a N días de hoy en Guadalajara,
- * a la hora indicada de Guadalajara.
+ * Valor para <input type="datetime-local"> a N días de hoy en Tijuana,
+ * a la hora indicada de Tijuana.
  */
 export function mxInputValue(daysFromToday: number, hour = 9, minute = 0): string {
   const p = mxParts(new Date());
@@ -97,14 +97,14 @@ export function mxInputValue(daysFromToday: number, hour = 9, minute = 0): strin
   return `${y}-${mo}-${d}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }
 
-/** Instante en que termina el día de hoy en Guadalajara. */
+/** Instante en que termina el día de hoy en Tijuana. */
 export function mxEndOfToday(): Date {
   const p = mxParts(new Date());
   const guess = Date.UTC(p.year, p.month - 1, p.day, 23, 59, 59, 999);
   return new Date(guess - mxOffsetMs(new Date(guess)));
 }
 
-/** Hora actual de Guadalajara para mostrar como referencia ("14:35"). */
+/** Hora actual de Tijuana para mostrar como referencia ("14:35"). */
 const clockFmt = new Intl.DateTimeFormat("es-MX", {
   timeZone: TZ,
   hour: "2-digit",

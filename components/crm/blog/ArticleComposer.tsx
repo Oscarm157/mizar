@@ -96,7 +96,7 @@ export function ArticleComposer({ categories }: Props) {
         {/* Paso 1: Fuente */}
         <section className="panel-card flex flex-col p-5">
           <div className="mb-4 flex items-baseline gap-2.5">
-            <span className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-ink/60">Paso 1</span>
+            <span className="text-[0.8rem] font-semibold text-ink/60">Paso 1</span>
             <h2 className="text-[18px] font-semibold text-navy">Fuente</h2>
           </div>
 
@@ -180,7 +180,7 @@ export function ArticleComposer({ categories }: Props) {
         {/* Paso 2: Dirección editorial */}
         <section className="panel-card flex flex-col p-5">
           <div className="mb-4 flex items-baseline gap-2.5">
-            <span className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-ink/60">Paso 2</span>
+            <span className="text-[0.8rem] font-semibold text-ink/60">Paso 2</span>
             <h2 className="text-[18px] font-semibold text-navy">Dirección editorial</h2>
           </div>
 

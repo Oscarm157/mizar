@@ -246,7 +246,7 @@ export async function addLeadActivity(id: string, formData: FormData) {
   if (!parsed.success) throw new Error("Datos inválidos. Revisa los campos.");
   const { type, note, dueAt } = parsed.data;
 
-  // El input no lleva zona horaria: "09:00" significa 9:00 en Guadalajara, no
+  // El input no lleva zona horaria: "09:00" significa 9:00 en Tijuana, no
   // en el huso donde corra el servidor.
   let due: Date | null = null;
   if (dueAt) {

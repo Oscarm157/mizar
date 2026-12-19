@@ -59,13 +59,13 @@ export default async function AdminPerfil() {
 
             <dl className="grid gap-4 sm:grid-cols-2">
               <div>
-                <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-ink">
+                <dt className="text-[0.8rem] font-semibold text-ink">
                   Nombre
                 </dt>
                 <dd className="mt-1 text-[0.92rem] font-medium text-navy">{me.name}</dd>
               </div>
               <div>
-                <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-ink">
+                <dt className="text-[0.8rem] font-semibold text-ink">
                   Correo
                 </dt>
                 <dd className="mt-1 text-[0.92rem] font-medium text-navy">{me.email}</dd>
@@ -77,7 +77,7 @@ export default async function AdminPerfil() {
         <Reveal immediate delay={0.1}>
           <aside className="space-y-4">
             <div className="rounded-2xl border border-line bg-white p-5">
-              <p className="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-ink">Rol</p>
+              <p className="text-[0.8rem] font-semibold text-ink">Rol</p>
               <p className="mt-2 inline-flex items-center gap-2 font-display text-lg font-semibold tracking-tight text-navy">
                 <span className="size-1.5 rounded-full bg-brand" />
                 {ROLE_LABELS[me.role]}

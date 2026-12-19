@@ -95,7 +95,7 @@ export default async function AdminUsuarios() {
                   {["Nombre", "Correo", "Rol", "Estado", "Alta", ""].map((h, i) => (
                     <th
                       key={i}
-                      className="px-4 py-3 text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-ink"
+                      className="px-4 py-3 text-[0.8rem] font-semibold text-ink"
                     >
                       {h}
                     </th>

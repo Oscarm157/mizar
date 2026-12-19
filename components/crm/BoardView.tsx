@@ -72,7 +72,8 @@ function Card({
           : "border-line bg-white"
       } ${draggable ? "cursor-grab active:cursor-grabbing hover:border-brand/40 hover:shadow-card-sm" : ""}`}
     >
-      <div className="flex items-start justify-between gap-2">
+      {/* Nombre a todo lo ancho; el origen va debajo para no partir el nombre en 3 líneas */}
+      <div className="flex flex-col items-start gap-1.5">
         <Link
           href={`/admin/leads/${lead.id}`}
           draggable={false}
@@ -293,10 +294,7 @@ export function BoardView({
     <main className="container-v py-10 sm:py-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-brand">
-            Comercial
-          </p>
-          <h1 className="mt-2 flex items-baseline gap-2.5 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
+          <h1 className="flex items-baseline gap-2.5 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
             Pipeline
             <span className="text-[15px] font-normal tabular-nums text-ink">{items.length}</span>
           </h1>
@@ -340,7 +338,7 @@ export function BoardView({
                 {status === "won" && (
                   <div className="mx-1.5 flex shrink-0 flex-col items-center gap-2 self-stretch py-1">
                     <div className="w-px flex-1 bg-gradient-to-b from-transparent via-line to-transparent" aria-hidden />
-                    <span className="rotate-180 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/50 [writing-mode:vertical-rl]">
+                    <span className="rotate-180 text-[12px] font-medium text-ink/50 [writing-mode:vertical-rl]">
                       Cerrados
                     </span>
                     <div className="w-px flex-1 bg-gradient-to-b from-transparent via-line to-transparent" aria-hidden />

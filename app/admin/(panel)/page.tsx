@@ -89,7 +89,6 @@ export default async function AdminDashboard({
   return (
     <main className="container-v space-y-5 py-10 sm:py-14">
       <PageHeader
-        eyebrow="Comercial"
         title="Resumen"
         description={`Actividad de leads en ${RANGE_COPY[range]}.`}
         actions={<DashboardFilters agents={agents} showAgent />}

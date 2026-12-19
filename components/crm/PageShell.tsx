@@ -5,12 +5,12 @@ import type { ReactNode } from "react";
  * h1 + descripción opcional, con acciones a la derecha (filtros, botones).
  */
 export function PageHeader({
-  eyebrow,
   title,
   description,
   actions,
   children,
 }: {
+  /** Ya no se muestra (se quitaron las etiquetas en mayúsculas); se acepta por compatibilidad. */
   eyebrow?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
@@ -20,11 +20,6 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-col gap-3 sm:mb-7 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
       <div className="min-w-0">
-        {eyebrow && (
-          <p className="mb-2 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-brand">
-            {eyebrow}
-          </p>
-        )}
         <h1 className="truncate font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
           {title}
         </h1>

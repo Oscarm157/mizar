@@ -54,7 +54,7 @@ export default async function EditArticlePage({
       {/* Header con estado + acciones */}
       <div className="mb-6 flex flex-wrap items-start gap-4">
         <div className="flex-1 min-w-0">
-          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-brand">
+          <p className="text-[0.8rem] font-semibold text-brand">
             Contenido / Blog
           </p>
           <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-navy line-clamp-2 sm:text-3xl">

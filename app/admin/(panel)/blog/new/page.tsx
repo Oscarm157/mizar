@@ -32,7 +32,7 @@ export default async function NewArticlePage() {
         <span aria-hidden>&larr;</span> Blog
       </Link>
 
-      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-brand">
+      <p className="text-[0.8rem] font-semibold text-brand">
         Contenido / Blog
       </p>
       <h1 className="mt-2 mb-2 font-display text-2xl font-semibold tracking-tight text-navy sm:text-3xl">

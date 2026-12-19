@@ -16,7 +16,7 @@ type Values = {
 };
 
 const QUAL_FIELDS: { key: keyof LeadQualification; label: string; textarea?: boolean }[] = [
-  { key: "perfil", label: "Perfil (inversionista, broker, comprador)" },
+  { key: "perfil", label: "Perfil" },
   { key: "interes", label: "Interés" },
   { key: "propiedad", label: "Propiedad" },
   { key: "ubicacion", label: "Ubicación" },

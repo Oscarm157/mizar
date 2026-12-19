@@ -105,7 +105,6 @@ export default async function LeadsList({
   return (
     <main className="container-v py-10 sm:py-14">
       <PageHeader
-        eyebrow="Comercial"
         title="Leads"
         description={
           <span className="flex items-center gap-2">
@@ -205,22 +204,22 @@ export default async function LeadsList({
               <table className="w-full min-w-[820px] text-left">
                 <thead>
                   <tr className="border-b border-line bg-surface">
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink">
+                    <th className="px-4 py-3 text-[12px] font-medium text-ink">
                       Lead
                     </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink">
+                    <th className="px-4 py-3 text-[12px] font-medium text-ink">
                       Contacto
                     </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink">
+                    <th className="px-4 py-3 text-[12px] font-medium text-ink">
                       Origen
                     </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink">
+                    <th className="px-4 py-3 text-[12px] font-medium text-ink">
                       Responsable
                     </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink">
+                    <th className="px-4 py-3 text-[12px] font-medium text-ink">
                       Estado
                     </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink">
+                    <th className="px-4 py-3 text-[12px] font-medium text-ink">
                       Recibido
                     </th>
                     <th className="w-8 px-4 py-3" aria-hidden />

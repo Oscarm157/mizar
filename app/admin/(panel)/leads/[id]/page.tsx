@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq, desc } from "drizzle-orm";
-import { Mail, Phone, CalendarClock, Lock, ChevronLeft, MessageSquare, Paperclip } from "lucide-react";
+import { Mail, Phone, CalendarClock, Lock, ChevronLeft, MessageSquare, MessageCircle, Paperclip } from "lucide-react";
 import { db } from "@/lib/db";
 import { leadFiles } from "@/lib/schema";
 import { getLead, getComments, getEvents, getActivities, getActiveUsers, getUsersBasic } from "@/lib/crm-data";
 import { getCurrentUser } from "@/lib/crm-session";
 import { canEditLead, isReadOnly } from "@/lib/crm-permissions";
-import { fmtDate, fmtDateTime } from "@/lib/crm-format";
+import { fmtDateTime } from "@/lib/crm-format";
 import { StatusControl } from "@/components/crm/StatusControl";
 import { OwnerControl } from "@/components/crm/OwnerControl";
-import { SourceBadge, StatusBadge, initials } from "@/components/crm/status";
+import { SourceBadge, initials } from "@/components/crm/status";
 import { canalOf } from "@/lib/lead-channel";
 import { LeadDetailsForm } from "@/components/crm/LeadDetailsForm";
 import { Activity } from "@/components/crm/Activity";
@@ -72,7 +72,6 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
           <span className="text-ink/50">Sin definir</span>
         ),
     },
-    { label: "Etapa", value: <StatusBadge status={lead.status} /> },
     { label: "Responsable", value: ownerName ?? <span className="text-ink/50">Sin asignar</span> },
     {
       label: "Interés",
@@ -82,8 +81,15 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
     ...(lead.utmCampaign
       ? [{ label: "Campaña", value: <span className="break-all">{lead.utmCampaign}</span> }]
       : []),
-    { label: "Recibido", value: <span className="tabular-nums">{fmtDate(lead.createdAt)}</span> },
   ];
+
+  // WhatsApp directo al lead; a 10 dígitos se les antepone la lada de México.
+  const phoneDigits = (lead.phone ?? "").replace(/\D/g, "");
+  const waHref = phoneDigits.length >= 10
+    ? `https://wa.me/${phoneDigits.length === 10 ? "52" + phoneDigits : phoneDigits}?text=${encodeURIComponent(
+        `Hola ${lead.name?.split(" ")[0] ?? ""}, te escribo de Mizar Credit.`
+      )}`
+    : null;
 
   return (
     <main className="container-v py-8 sm:py-12">
@@ -146,6 +152,26 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
           </div>
 
           <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:w-auto lg:justify-end">
+            {waHref && (
+              <div className="flex gap-2">
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[#1f9d55] px-4 text-[13.5px] font-semibold text-white hover:bg-[#188046] sm:flex-none"
+                >
+                  <MessageCircle className="size-4" strokeWidth={2} />
+                  WhatsApp
+                </a>
+                <a
+                  href={`tel:${lead.phone}`}
+                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 text-[13.5px] font-semibold text-navy hover:border-navy/30 sm:flex-none"
+                >
+                  <Phone className="size-4" strokeWidth={2} />
+                  Llamar
+                </a>
+              </div>
+            )}
             <OwnerControl
               leadId={lead.id}
               assignedTo={lead.assignedTo}
@@ -153,18 +179,21 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
               viewerRole={viewer.role}
               ownerName={ownerName}
             />
-            <StatusControl leadId={lead.id} status={lead.status} editable={editable} />
-            {viewer.role === "admin" && <DeleteLeadButton id={lead.id} />}
+            <div className="flex gap-2 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1">
+              <StatusControl leadId={lead.id} status={lead.status} editable={editable} />
+              {viewer.role === "admin" && <DeleteLeadButton id={lead.id} />}
+            </div>
           </div>
         </div>
       </header>
 
       {/* Datos clave */}
       <div className="panel-card mt-4 overflow-hidden">
-        <dl className="grid grid-cols-2 gap-px bg-[#cdd6e6] sm:grid-cols-3 lg:grid-cols-6">
+        {/* flex-wrap: las celdas se reparten el ancho y no quedan huecos sueltos */}
+        <dl className="flex flex-wrap gap-px bg-[#cdd6e6]">
           {facts.map((it, i) => (
-            <div key={i} className="bg-white px-4 py-3.5">
-              <dt className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink">
+            <div key={i} className="min-w-[9.5rem] flex-1 basis-[9.5rem] bg-white px-4 py-3.5">
+              <dt className="mb-1 text-[12px] font-medium text-ink">
                 {it.label}
               </dt>
               <dd className="flex min-h-[20px] items-center text-[13.5px] font-semibold text-navy">

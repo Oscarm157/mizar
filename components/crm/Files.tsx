@@ -74,21 +74,15 @@ export function Files({
     <div>
       {editable && (
         <>
-          <div className="flex items-center gap-2 rounded-xl border border-dashed border-line bg-surface p-2.5">
-            <input
-              ref={inputRef}
-              type="file"
-              onChange={onPick}
-              disabled={busy}
-              className="block w-full text-[13px] text-ink file:mr-3 file:rounded-md file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-[12.5px] file:font-medium file:text-navy hover:file:bg-brand-light disabled:opacity-60"
-            />
-            {busy && (
-              <span className="inline-flex shrink-0 items-center gap-1.5 px-1 text-[13px] font-semibold text-ink">
-                <Upload className="size-3.5 animate-pulse" strokeWidth={1.9} />
-                Subiendo…
-              </span>
-            )}
-          </div>
+          <label
+            className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-surface px-3 py-3 text-[13.5px] font-semibold text-navy transition-colors hover:border-navy/30 hover:bg-white ${
+              busy ? "pointer-events-none opacity-60" : ""
+            }`}
+          >
+            <input ref={inputRef} type="file" onChange={onPick} disabled={busy} className="sr-only" />
+            <Upload className={`size-4 ${busy ? "animate-pulse" : ""}`} strokeWidth={1.9} />
+            {busy ? "Subiendo…" : "Subir archivo"}
+          </label>
           <p className="mt-1.5 text-[13px] text-ink/70">Cualquier tipo de archivo, hasta 4.5MB.</p>
           {error && <p className="mt-1.5 text-[13px] text-[#be123c]">{error}</p>}
         </>
