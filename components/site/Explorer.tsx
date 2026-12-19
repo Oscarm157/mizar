@@ -199,46 +199,64 @@ function ExplorerInner({ items, label }: { items: Property[]; label: string }) {
 }
 
 function Grid({ items, label }: { items: Property[]; label: string }) {
-  // Con poco inventario la rejilla se ve vacía: el hueco se usa para captar
-  // a quien no encontró lo que buscaba.
-  const fill = items.length < 3;
+  // Una sola propiedad: tarjeta horizontal a todo lo ancho, no una tarjeta
+  // huérfana en una rejilla de tres.
+  if (items.length === 1) {
+    return (
+      <div className="mt-6">
+        <PropertyCard p={items[0]} priority wide />
+        <MasInventario label={label} linea />
+      </div>
+    );
+  }
   return (
     <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((p, i) => (
         <PropertyCard key={p.id} p={p} priority={i < 2} />
       ))}
-      {fill && (
-        <div
-          className={`flex flex-col justify-between gap-6 rounded-2xl border border-dashed border-navy/25 p-6 sm:p-7 ${
-            items.length === 1 ? "lg:col-span-2 lg:justify-center lg:p-10" : ""
-          }`}
-        >
-          <div>
-            <p
-              className={`font-display font-bold leading-snug text-navy ${
-                items.length === 1 ? "text-[1.25rem] lg:text-[1.8rem]" : "text-[1.25rem]"
-              }`}
-            >
-              Estamos subiendo más {label.toLowerCase()}
-            </p>
-            <p className="mt-2 text-[0.95rem] leading-relaxed text-ink">
-              Parte del inventario todavía no está publicado. Dinos qué buscas y te mandamos opciones antes que a nadie.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              className="btn-accent"
-              onClick={() => openLead({ title: "Avísame de nuevas opciones", interes: label })}
-            >
-              Avísame primero
-            </button>
-            <button type="button" className="btn-outline" onClick={() => openChat(`Busco ${label.toLowerCase()}`)}>
-              Preguntar
-            </button>
-          </div>
-        </div>
-      )}
+      {items.length === 2 && <MasInventario label={label} />}
+    </div>
+  );
+}
+
+/** Captación para quien no encontró lo que buscaba cuando hay poco inventario. */
+function MasInventario({ label, linea = false }: { label: string; linea?: boolean }) {
+  const botones = (
+    <div className="flex shrink-0 flex-wrap gap-3">
+      <button
+        type="button"
+        className="btn-accent"
+        onClick={() => openLead({ title: "Avísame de nuevas opciones", interes: label })}
+      >
+        Avísame primero
+      </button>
+      <button type="button" className="btn-outline" onClick={() => openChat(`Busco ${label.toLowerCase()}`)}>
+        Preguntar
+      </button>
+    </div>
+  );
+  if (linea) {
+    return (
+      <div className="mt-6 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <p className="max-w-xl text-[0.98rem] leading-relaxed text-ink">
+          <strong className="text-navy">Estamos subiendo más {label.toLowerCase()}.</strong> Dinos qué buscas y te
+          mandamos opciones antes de publicarlas.
+        </p>
+        {botones}
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col justify-between gap-6 rounded-2xl border border-line bg-canvas p-6 sm:p-7">
+      <div>
+        <p className="font-display text-[1.25rem] font-bold leading-snug text-navy">
+          Estamos subiendo más {label.toLowerCase()}
+        </p>
+        <p className="mt-2 text-[0.95rem] leading-relaxed text-ink">
+          Parte del inventario todavía no está publicado. Dinos qué buscas y te mandamos opciones antes que a nadie.
+        </p>
+      </div>
+      {botones}
     </div>
   );
 }

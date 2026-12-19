@@ -16,10 +16,13 @@ export default function PropertyCard({
   p,
   priority = false,
   className = "",
+  wide = false,
 }: {
   p: Property;
   priority?: boolean;
   className?: string;
+  /** Tarjeta horizontal a todo lo ancho (escritorio) para cuando es la única del listado. */
+  wide?: boolean;
 }) {
   const mensual = monthlyPayment(p);
   const cover = coverImage(p);
@@ -53,15 +56,19 @@ export default function PropertyCard({
   return (
     <Link
       href={`/propiedades/${p.slug}`}
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card-sm transition-shadow duration-300 hover:shadow-card ${className}`}
+      className={`group flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card-sm transition-shadow duration-300 hover:shadow-card ${wide ? "lg:flex-row" : ""} ${className}`}
     >
-      <div className="relative aspect-[16/10] overflow-hidden bg-surface sm:aspect-[4/3]">
+      <div
+        className={`relative aspect-[16/10] overflow-hidden bg-surface sm:aspect-[4/3] ${
+          wide ? "lg:aspect-auto lg:min-h-[380px] lg:w-[56%] lg:shrink-0" : ""
+        }`}
+      >
         <Image
           src={cover.src}
           alt={cover.zona ? `${stateName(p.estado)}, foto de la zona` : `${p.title}, ${p.city}`}
           fill
           priority={priority}
-          sizes="(max-width: 640px) 85vw, (max-width: 1024px) 45vw, 320px"
+          sizes={wide ? "(max-width: 1024px) 90vw, 680px" : "(max-width: 640px) 85vw, (max-width: 1024px) 45vw, 320px"}
           className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
         {cover.zona && (
@@ -71,7 +78,7 @@ export default function PropertyCard({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
+      <div className={`flex flex-1 flex-col p-4 sm:p-5 ${wide ? "lg:justify-center lg:p-9" : ""}`}>
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-[0.82rem] font-semibold text-accent-dark">{etiqueta}</span>
           {p.descuentoPct ? (
@@ -79,8 +86,11 @@ export default function PropertyCard({
           ) : null}
         </div>
 
-        <h3 className="mt-2 text-[1.12rem] font-semibold leading-snug text-navy">{p.title}</h3>
+        <h3 className={`mt-2 font-semibold leading-snug text-navy ${wide ? "text-[1.12rem] lg:font-display lg:text-[1.9rem] lg:font-bold lg:leading-tight" : "text-[1.12rem]"}`}>{p.title}</h3>
         <p className="mt-1 truncate text-[0.9rem] leading-snug text-ink" title={lugar}>{lugar}</p>
+        {wide && p.description ? (
+          <p className="mt-4 hidden text-[0.98rem] leading-relaxed text-ink lg:line-clamp-4 lg:block">{p.description}</p>
+        ) : null}
 
         {specs.length > 0 && (
           <dl className="mt-3.5 flex gap-5 border-t border-line pt-3.5">
@@ -93,7 +103,7 @@ export default function PropertyCard({
           </dl>
         )}
 
-        <div className="mt-auto pt-4">
+        <div className={`mt-auto pt-4 ${wide ? "lg:mt-0" : ""}`}>
           <div className="flex flex-wrap items-baseline gap-x-2.5 border-t border-line pt-3.5">
             <p className="text-[1.4rem] font-bold leading-tight tracking-tight text-navy">{priceLabel(p)}
               {p.moneda === "MXN" && totalPrice(p) ? <span className="ml-1 text-[0.75rem] font-semibold tracking-normal text-ink">MXN</span> : null}
@@ -107,6 +117,11 @@ export default function PropertyCard({
           ) : ahorro ? (
             <p className="mt-1.5 inline-block rounded-md bg-accent-light px-2 py-1 text-[0.85rem] font-semibold text-accent-dark">
               Ahorras {formatMoney(ahorro, p.moneda)}
+            </p>
+          ) : null}
+          {wide ? (
+            <p className="mt-5 hidden lg:block">
+              <span className="btn-accent">Ver el desarrollo</span>
             </p>
           ) : null}
         </div>

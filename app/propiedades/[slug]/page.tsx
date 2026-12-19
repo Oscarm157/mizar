@@ -8,7 +8,6 @@ import {
   Check,
   ChevronRight,
   FileText,
-  Gavel,
   Home as HomeIcon,
   MapPin,
   MessageCircle,
@@ -178,18 +177,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 </dl>
               )}
 
-              {isCesion && p.etapaLegal && (
-                <div className="mt-6 flex gap-3 rounded-2xl border border-violet/20 bg-brand-light/60 p-4">
-                  <Gavel className="mt-0.5 h-5 w-5 shrink-0 text-violet" />
-                  <div>
-                    <p className="font-semibold text-navy">{p.etapaLegal}</p>
-                    <p className="mt-1 text-[0.88rem] leading-relaxed text-ink">
-                      Cesión de derechos: operación de contado. El inmueble puede estar habitado, por lo que no
-                      siempre es posible verlo por dentro. Un asesor te explica el expediente.
-                    </p>
-                  </div>
-                </div>
-              )}
+              {isCesion && <CesionInfo etapa={p.etapaLegal} />}
 
               {p.description && (
                 <section className="mt-10">
@@ -245,6 +233,14 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 </section>
               )}
 
+              {/* Formulario en móvil: antes del mapa y la calculadora, no al final */}
+              <section className="mt-10 lg:hidden">
+                <div className="rounded-3xl border border-line bg-white p-5">
+                  <p className="mb-3 text-[1.1rem] font-semibold text-navy">Recibe la ficha completa</p>
+                  <LeadForm interes={cat.label} propiedad={p.title} propertyId={p.id} />
+                </div>
+              </section>
+
               <section className="mt-12">
                 <LocationMap
                   title={p.title}
@@ -293,14 +289,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </section>
         )}
 
-        {/* Formulario en móvil */}
-        <section className="container-x mt-12 lg:hidden">
-          <div className="rounded-3xl border border-line bg-white p-5">
-            <p className="mb-3 text-[1.1rem] font-semibold text-navy">Recibe la ficha completa</p>
-            <LeadForm interes={cat.label} propiedad={p.title} propertyId={p.id} />
-          </div>
-        </section>
-
         {others.length > 0 && (
           <section className="py-14 sm:py-20">
             <div className="container-x">
@@ -346,7 +334,10 @@ function PriceBox({
           ) : null}
         </p>
       ) : null}
-      <p className="mt-1 font-display text-[2rem] font-bold leading-tight">{priceLabel(p)}</p>
+      <p className="mt-1 font-display text-[2rem] font-bold leading-tight">
+        {priceLabel(p)}
+        {p.moneda === "MXN" && total ? <span className="ml-1.5 text-[0.85rem] font-semibold text-white/70">MXN</span> : null}
+      </p>
       {p.precioM2 && (
         <p className="text-[0.88rem] text-white/70">{formatMoney(p.precioM2, p.moneda)} por m²</p>
       )}
@@ -375,5 +366,68 @@ function PriceBox({
         </ChatButton>
       </div>
     </div>
+  );
+}
+
+const ETAPAS = [
+  { key: "inicial", label: "Inicial", avance: "10 a 20%" },
+  { key: "intermedia", label: "Intermedia", avance: "30 a 60%" },
+  { key: "final", label: "Final", avance: "70 a 90%" },
+];
+
+/** Qué se compra en una cesión y en qué punto del juicio va. Textos del FAQ del cliente. */
+function CesionInfo({ etapa }: { etapa?: string | null }) {
+  const t = (etapa ?? "").toLowerCase();
+  const actual = ETAPAS.findIndex((e) => t.includes(e.key));
+  return (
+    <section className="mt-8 rounded-2xl border border-line bg-canvas p-5 sm:p-6">
+      <h2 className="text-[1.2rem] font-bold text-navy">Qué estás comprando</h2>
+      <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-ink">
+        No compras la casa todavía: compras ante notario los derechos del crédito hipotecario y de adjudicación del
+        inmueble. Por eso el precio está por debajo del valor de mercado.
+      </p>
+
+      {actual >= 0 ? (
+        <div className="mt-5">
+          <p className="text-[0.8rem] font-semibold text-ink">Avance del juicio</p>
+          <ol className="mt-2 grid grid-cols-3 gap-1.5">
+            {ETAPAS.map((e, i) => (
+              <li key={e.key} aria-current={i === actual ? "step" : undefined}>
+                <span className={`block h-2 rounded-full ${i <= actual ? "bg-accent" : "bg-line"}`} />
+                <span
+                  className={`mt-2 block text-[0.9rem] leading-tight ${
+                    i === actual ? "font-bold text-navy" : "text-ink"
+                  }`}
+                >
+                  {e.label}
+                </span>
+                <span className="block text-[0.78rem] text-ink">{e.avance}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-[0.88rem] leading-relaxed text-ink">
+            En promedio, un juicio que va iniciando tarda de 24 a 30 meses; uno avanzado, de 10 a 12. Depende de la
+            ciudad donde se lleva.
+          </p>
+        </div>
+      ) : etapa ? (
+        <p className="mt-4 font-semibold text-navy">{etapa}</p>
+      ) : null}
+
+      <dl className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
+        <div>
+          <dt className="font-semibold text-navy">Solo de contado</dt>
+          <dd className="mt-1 text-[0.9rem] leading-relaxed text-ink">
+            El inmueble tiene un gravamen, así que no aplica crédito bancario, Infonavit ni Fovissste.
+          </dd>
+        </div>
+        <div>
+          <dt className="font-semibold text-navy">No se puede ver por dentro</dt>
+          <dd className="mt-1 text-[0.9rem] leading-relaxed text-ink">
+            Normalmente sigue habitado por el deudor. Un asesor te explica el expediente y la zona.
+          </dd>
+        </div>
+      </dl>
+    </section>
   );
 }
