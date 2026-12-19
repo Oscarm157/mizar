@@ -11,6 +11,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, MapPinned, Search, SlidersHorizontal, X } from "lucide-react";
 import PropertyCard from "./PropertyCard";
+import { OrdenToggle, sortEstados, type OrdenEstados } from "./EstadosOrden";
 import {
   CATEGORIAS,
   TIPOS,
@@ -102,6 +103,7 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
   const [q, setQ] = useState(qParam);
   const [shown, setShown] = useState(PAGE);
   const [drawer, setDrawer] = useState(false);
+  const [ordenEstados, setOrdenEstados] = useState<OrdenEstados>("propiedades");
 
   function update(changes: Record<string, string | string[] | number | null>) {
     const next = new URLSearchParams(params.toString());
@@ -136,10 +138,11 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
 
   const estadosDisponibles = useMemo(
     () =>
-      Object.entries(counts.estado)
-        .map(([slug, n]) => ({ slug, n, name: stateName(slug) }))
-        .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)),
-    [counts]
+      sortEstados(
+        Object.entries(counts.estado).map(([slug, n]) => ({ slug, n, contador: n, name: stateName(slug) })),
+        ordenEstados
+      ),
+    [counts, ordenEstados]
   );
   const tiposDisponibles = TIPOS.filter((t) => counts.tipo[t.value]);
   const catsDisponibles = CATEGORIAS.filter((c) => counts.cat[c.value]);
@@ -244,6 +247,11 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
       </Group>
       {estadosDisponibles.length > 1 && (
         <Group title="Estado">
+          {estadosDisponibles.length > 3 && (
+            <div className="mb-2">
+              <OrdenToggle value={ordenEstados} onChange={setOrdenEstados} />
+            </div>
+          )}
           {estadosDisponibles.map((e) => (
             <CheckRow
               key={e.slug}
