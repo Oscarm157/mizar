@@ -14,11 +14,37 @@ export function sortEstados<T extends { name: string; contador: number }>(list: 
 }
 
 /** Selector "Más propiedades / A–Z" con el mismo look en toda la página. */
-export function OrdenToggle({ value, onChange }: { value: OrdenEstados; onChange: (v: OrdenEstados) => void }) {
+export function OrdenToggle({
+  value,
+  onChange,
+  compact = false,
+}: {
+  value: OrdenEstados;
+  onChange: (v: OrdenEstados) => void;
+  /** Versión de texto para paneles angostos (filtros). */
+  compact?: boolean;
+}) {
   const opts: { v: OrdenEstados; label: string }[] = [
     { v: "propiedades", label: "Más propiedades" },
     { v: "az", label: "A–Z" },
   ];
+  if (compact) {
+    return (
+      <div role="group" aria-label="Ordenar estados" className="flex items-center gap-3 text-[0.8rem]">
+        {opts.map((o) => (
+          <button
+            key={o.v}
+            type="button"
+            aria-pressed={value === o.v}
+            onClick={() => onChange(o.v)}
+            className={value === o.v ? "font-semibold text-navy underline underline-offset-4" : "text-ink hover:text-navy"}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    );
+  }
   return (
     <div role="group" aria-label="Ordenar estados" className="inline-flex rounded-full bg-surface p-1">
       {opts.map((o) => (

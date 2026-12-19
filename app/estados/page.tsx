@@ -18,21 +18,22 @@ export default async function Page() {
   const activos = estados.filter((e) => e.active);
   // Los que tienen foto van en tarjeta; los demás en lista, sin cajas vacías.
   // El orden (más propiedades o A–Z) lo elige el visitante en EstadosOrden.
-  const conFoto = activos.filter((e) => e.image);
-  const sinFoto = activos.filter((e) => !e.image);
-  const proximos = estados.filter((e) => !e.active);
+  // Solo cuentan como "con inventario" los que anuncian al menos una propiedad;
+  // el resto va junto en "Próximamente", sin tarjeta.
+  const conInventario = activos.filter((e) => e.contador > 0);
+  const proximos = estados.filter((e) => !e.active || e.contador <= 0);
   return (
     <>
       <Navbar dark />
       <main>
         <PageHero
           title="Propiedades en todo México"
-          sub={`Inventario activo en ${activos.length} estados. Elige uno para ver lo disponible.`}
+          sub={`Tenemos propiedades en ${conInventario.length} estados. Elige uno para ver lo disponible.`}
           crumbs={[{ href: "/estados", label: "Estados" }]}
         />
         <section className="py-10 sm:py-14">
           <div className="container-x">
-            <EstadosOrden conFoto={conFoto} sinFoto={sinFoto} />
+            <EstadosOrden conFoto={conInventario} sinFoto={[]} />
           </div>
         </section>
         {proximos.length > 0 && (

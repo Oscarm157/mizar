@@ -36,39 +36,31 @@ export default async function ContactoPage() {
         <section className="py-10 sm:py-14">
           <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.1fr]">
             <div>
-              <ul className="grid gap-3">
+              <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
                 {canales.map((k) => (
                   <li key={k.label}>
                     <a
                       href={k.href}
                       target={k.href.startsWith("http") ? "_blank" : undefined}
                       rel="noopener noreferrer"
-                      className="flex items-center gap-4 rounded-2xl border border-line bg-white p-4 transition-colors hover:border-violet/40"
+                      className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-surface"
                     >
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-light text-navy">
-                        <k.icon className="h-5 w-5" />
-                      </span>
-                      <span>
-                        <span className="block text-[0.8rem] text-ink">{k.label}</span>
-                        <span className="block font-semibold text-navy">{k.value}</span>
-                      </span>
+                      <k.icon className="h-5 w-5 shrink-0 text-accent" />
+                      <span className="w-20 shrink-0 text-[0.88rem] text-ink">{k.label}</span>
+                      <span className="min-w-0 font-semibold leading-snug text-navy">{k.value}</span>
                     </a>
                   </li>
                 ))}
                 <li>
-                  <ChatButton className="flex w-full items-center gap-4 rounded-2xl bg-navy p-4 text-left text-white">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent">
-                      <MessageCircle className="h-5 w-5" />
-                    </span>
-                    <span>
-                      <span className="block text-[0.8rem] text-white/70">Asesor virtual 24/7</span>
-                      <span className="block font-semibold">Resuelve tus dudas ahora</span>
-                    </span>
+                  <ChatButton className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface">
+                    <MessageCircle className="h-5 w-5 shrink-0 text-accent" />
+                    <span className="w-20 shrink-0 text-[0.88rem] text-ink">Chat 24/7</span>
+                    <span className="min-w-0 font-semibold leading-snug text-navy">Asesor virtual</span>
                   </ChatButton>
                 </li>
               </ul>
 
-              <h2 className="mt-10 text-[1.15rem] font-semibold text-navy">Oficinas</h2>
+              <h2 className="mt-8 text-[1.15rem] font-semibold text-navy">Oficinas</h2>
               <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 {CONTACT.offices.map((o) => (
                   <li key={o.city} className="rounded-2xl bg-surface p-5">
@@ -92,7 +84,7 @@ export default async function ContactoPage() {
               </p>
             </div>
 
-            <div className="rounded-[1.75rem] border border-line bg-white p-5 shadow-card-sm sm:p-8">
+            <div className="order-first rounded-[1.75rem] border border-line bg-white p-5 shadow-card-sm sm:p-8 lg:order-none">
               <h2 className="text-[1.3rem] font-bold text-navy">Déjanos tus datos</h2>
               <p className="mb-5 mt-1 text-[0.95rem] text-ink">Te contactamos en menos de un día hábil.</p>
               <ContactoForm />

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import PageHero from "./PageHero";
@@ -8,7 +8,7 @@ import Explorer from "./Explorer";
 import Catalogo from "./Catalogo";
 import Faq from "./Faq";
 import SectionHead from "./SectionHead";
-import { ChatButton, LeadButton } from "./HeroActions";
+import { LeadButton } from "./HeroActions";
 import { CATEGORIAS, type Property } from "@/components/propiedades/data";
 import { FAQ } from "@/lib/faq";
 import { getCategoriaCounts } from "@/lib/properties";
@@ -58,15 +58,6 @@ export default async function CategoryPage({
           sub={sub}
           crumbs={[crumb]}
           compact
-          aside={
-            /* En celular la barra inferior ya trae "Asesor IA": aquí sobraría. */
-            <ChatButton
-              prompt={`Hola, me interesan ${label.toLowerCase()}`}
-              className="btn whitespace-nowrap text-white ring-1 ring-white/40 hover:bg-white hover:text-navy"
-            >
-              <MessageCircle className="h-4 w-4" /> Pregúntale al asesor
-            </ChatButton>
-          }
         />
 
         {intro}

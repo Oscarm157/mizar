@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import CategoryPage from "@/components/site/CategoryPage";
-import Aliados from "@/components/site/Aliados";
 import { getProperties } from "@/lib/properties";
 
 export const revalidate = 300;
@@ -13,12 +12,18 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const [terrenos, desarrollos] = await Promise.all([
+  const [terrenos, desarrollos, tipoTerreno, tipoLote] = await Promise.all([
     getProperties({ categoria: "terreno" }).catch(() => []),
     getProperties({ categoria: "desarrollo" }).catch(() => []),
+    getProperties({ tipo: "terreno" }).catch(() => []),
+    getProperties({ tipo: "lote" }).catch(() => []),
   ]);
-  // Los lotes de desarrollos también son terrenos para quien busca aquí.
-  const items = [...desarrollos, ...terrenos];
+  // Quien busca terreno quiere ver todo lo que es tierra: lotes de desarrollos,
+  // terrenos sueltos y también los que vienen de cesión o entrega inmediata.
+  const vistos = new Set<string>();
+  const items = [...desarrollos, ...terrenos, ...tipoLote, ...tipoTerreno].filter((p) =>
+    vistos.has(p.slug) ? false : (vistos.add(p.slug), true)
+  );
   return (
     <CategoryPage
       current="/terrenos"
@@ -29,12 +34,6 @@ export default async function Page() {
       items={items}
       label="Terrenos"
       faqKey="terrenos"
-    >
-      <section className="pb-12 sm:pb-16">
-        <div className="container-x">
-          <Aliados />
-        </div>
-      </section>
-    </CategoryPage>
+    />
   );
 }

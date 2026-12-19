@@ -96,7 +96,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     p.construccionM2 && { icon: HomeIcon, label: "Construcción", value: formatM2(p.construccionM2)! },
     p.recamaras && { icon: BedDouble, label: "Recámaras", value: String(p.recamaras) },
     p.banos && { icon: Bath, label: "Baños", value: p.banos },
-    p.estacionamientos && { icon: Car, label: "Estacionamientos", value: String(p.estacionamientos) },
+    p.estacionamientos && { icon: Car, label: "Cochera", value: String(p.estacionamientos) },
     p.manzana && { icon: MapPin, label: "Manzana / lote", value: [p.manzana, p.lote].filter(Boolean).join(" / ") },
   ].filter(Boolean) as { icon: typeof Ruler; label: string; value: string }[];
 
@@ -163,16 +163,14 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               </div>
 
               {specs.length > 0 && (
-                <dl className="mt-8 grid grid-cols-2 border-y border-line sm:flex sm:divide-x sm:divide-line">
-                  {specs.map((s, i) => (
+                <dl className="mt-8 grid grid-cols-3 gap-x-3 gap-y-5 border-y border-line py-4 sm:flex sm:gap-0 sm:divide-x sm:divide-line sm:py-0">
+                  {specs.map((s) => (
                     <div
                       key={s.label}
-                      className={`py-4 sm:flex-1 sm:px-5 sm:first:pl-0 ${i % 2 === 1 ? "pl-4" : ""} ${
-                        i >= 2 ? "border-t border-line sm:border-t-0" : ""
-                      }`}
+                      className="min-w-0 sm:flex-1 sm:px-5 sm:py-4 sm:first:pl-0"
                     >
                       <dt className="flex items-center gap-1.5 text-[0.8rem] text-ink">
-                        <s.icon className="h-4 w-4" /> {s.label}
+                        <s.icon className="hidden h-4 w-4 sm:block" /> <span className="truncate">{s.label}</span>
                       </dt>
                       <dd className="mt-1 text-[1.15rem] font-semibold text-navy">{s.value}</dd>
                     </div>

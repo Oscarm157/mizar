@@ -11,8 +11,8 @@ export default function Faq({ groups, initial }: { groups: FaqGroup[]; initial?:
   const group = groups.find((g) => g.key === tab) ?? groups[0];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[260px_1fr] lg:gap-10">
-      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-col lg:px-0">
+    <div className={groups.length > 1 ? "grid gap-6 lg:grid-cols-[260px_1fr] lg:gap-10" : "max-w-3xl"}>
+      <div className={`${groups.length > 1 ? "flex" : "hidden"} no-scrollbar -mx-5 gap-2 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-col lg:px-0`}>
         {groups.map((g) => (
           <button
             key={g.key}

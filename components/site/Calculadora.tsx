@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { TrendingUp } from "lucide-react";
+import { ChevronDown, TrendingUp } from "lucide-react";
 import { formatMoney, type Moneda } from "@/components/propiedades/data";
 import { openLead } from "@/lib/ui-events";
 import { trackEvent } from "@/lib/analytics";
@@ -141,6 +141,17 @@ export default function Calculadora({
 
   return (
     <div className={`grid gap-6 ${compact ? "" : "lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-10"}`}>
+      {/* Celular: el resultado viaja pegado arriba mientras mueves los controles. */}
+      <div className="sticky top-[4.25rem] z-20 -mb-2 flex items-center justify-between gap-3 rounded-2xl bg-navy px-4 py-3 text-white shadow-card lg:hidden">
+        <div>
+          <p className="text-[0.75rem] text-white/70">Tu mensualidad</p>
+          <p className="font-display text-[1.35rem] font-bold leading-tight tabular-nums">{fmt(r.mensualidad)}</p>
+        </div>
+        <div className="text-right">
+          <p className="text-[0.75rem] text-white/70">Enganche</p>
+          <p className="text-[1rem] font-semibold tabular-nums">{fmt(r.enganche)}</p>
+        </div>
+      </div>
       <div className="space-y-6 rounded-3xl border border-line bg-white p-5 sm:p-7">
         {!fijo && (
           <>
@@ -187,7 +198,7 @@ export default function Calculadora({
                 className="mt-2.5 h-2 w-full cursor-pointer appearance-none rounded-full accent-[var(--color-accent)]"
                 style={{ background: `linear-gradient(90deg, var(--color-accent) ${pctM2}%, var(--color-track) ${pctM2}%)` }}
               />
-              <span className="mt-1.5 flex justify-between text-[0.75rem] text-ink/70">
+              <span className="mt-1.5 flex justify-between text-[0.8rem] text-ink">
                 <span>{minM2} m²</span>
                 <span>Lote tipo: {baseM2} m²</span>
                 <span>{maxM2} m²</span>
@@ -212,21 +223,26 @@ export default function Calculadora({
           cols="grid-cols-3"
         />
         {/* La cuenta a la vista: regla de tres, sin letra chiquita */}
-        <div className="rounded-2xl bg-surface p-4 text-[0.9rem] leading-relaxed text-ink">
-          <p className="font-semibold text-navy">Así se calcula</p>
-          {!fijo && (
-            <p className="mt-1 tabular-nums">
-              {m2} m² × {fmt(tipo.precioM2)} = <span className="font-semibold text-navy">{fmt(r.total)}</span>
+        <details open className="group rounded-2xl bg-surface text-[0.9rem] leading-relaxed text-ink">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-semibold text-navy [&::-webkit-details-marker]:hidden">
+            Así se calcula
+            <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="px-4 pb-4">
+            {!fijo && (
+              <p className="tabular-nums">
+                {m2} m² × {fmt(tipo.precioM2)} = <span className="font-semibold text-navy">{fmt(r.total)}</span>
+              </p>
+            )}
+            <p className="tabular-nums">
+              Enganche {enganchePct}% = <span className="font-semibold text-navy">{fmt(r.enganche)}</span>
             </p>
-          )}
-          <p className="tabular-nums">
-            Enganche {enganchePct}% = <span className="font-semibold text-navy">{fmt(r.enganche)}</span>
-          </p>
-          <p className="tabular-nums">
-            Resto {fmt(r.total - r.enganche)} ÷ {plazo} meses ={" "}
-            <span className="font-semibold text-navy">{fmt(r.mensualidad)}</span>
-          </p>
-        </div>
+            <p className="tabular-nums">
+              Resto {fmt(r.total - r.enganche)} ÷ {plazo} meses ={" "}
+              <span className="font-semibold text-navy">{fmt(r.mensualidad)}</span>
+            </p>
+          </div>
+        </details>
       </div>
 
       <div className="flex flex-col rounded-3xl bg-navy p-5 text-white sm:p-7">
@@ -310,7 +326,7 @@ export default function Calculadora({
         >
           Recibir mi corrida en PDF
         </button>
-        <p className="mt-2 text-center text-[0.72rem] text-white/55">
+        <p className="mt-2 text-center text-[0.8rem] text-white/65">
           Ejercicio ilustrativo. Precios y disponibilidad los confirma un asesor.
         </p>
       </div>

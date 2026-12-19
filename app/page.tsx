@@ -1,13 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ChevronDown, Mail, MessageCircle, Phone, Search } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Mail, Phone, Search } from "lucide-react";
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
 import SectionHead from "@/components/site/SectionHead";
 import PropertyRail from "@/components/site/PropertyRail";
 import Calculadora, { LOTES_VENADOS } from "@/components/site/Calculadora";
-import Finder from "@/components/site/Finder";
 import EstadosStrips from "@/components/site/EstadosStrips";
 import Faq from "@/components/site/Faq";
 import Aliados from "@/components/site/Aliados";
@@ -22,7 +21,6 @@ import { FAQ } from "@/lib/faq";
 import {
   getActiveEstados,
   getCategoriaCounts,
-  getCategoriaEstadoCounts,
   getFeaturedProperties,
   getPropertyBySlug,
 } from "@/lib/properties";
@@ -45,27 +43,8 @@ const PILARES = [
   { title: "Sin anticipos", text: "Nunca te pedimos un pago por adelantado para mostrarte opciones." },
 ];
 
-const PASOS = [
-  {
-    title: "Elige tu lote o propiedad",
-    text: "Usa la calculadora o pregúntale al asesor qué te conviene según tu presupuesto.",
-  },
-  {
-    title: "Visita y aparta",
-    text: "Te mostramos el terreno y el plano. Con el 10% de enganche apartas manzana y número.",
-  },
-  {
-    title: "Paga sin intereses",
-    text: "Mensualidades fijas hasta 120 meses, directo con nosotros. Sin bancos ni buró.",
-  },
-  {
-    title: "Escritura a tu nombre",
-    text: "Al liquidar firmas escrituras. Tu lote, tu patrimonio.",
-  },
-];
-
 export default async function Home() {
-  const [c, venados, top, estados, catCounts, finderCounts] = await Promise.all([
+  const [c, venados, top, estados, catCounts] = await Promise.all([
     contentMany({
       "home.hero.eyebrow": "Nuevo: Los Venados, Tijuana",
       "home.hero.title": "Tu terreno en Tijuana desde 10% de enganche",
@@ -85,7 +64,6 @@ export default async function Home() {
     getFeaturedProperties(9).catch(() => []),
     getActiveEstados().catch(() => []),
     getCategoriaCounts().catch(() => ({}) as Record<string, number>),
-    getCategoriaEstadoCounts().catch(() => ({})),
   ]);
 
   const v = {
@@ -104,7 +82,7 @@ export default async function Home() {
   const totalPublicadas = Object.values(catCounts).reduce((a, b) => a + b, 0);
   const topItems = top.filter((p) => p.slug !== "los-venados");
   // En el inicio solo los estados con foto y con inventario anunciado.
-  const estadosConFoto = estados.filter((e) => e.image && e.contador > 0);
+  const estadosConFoto = estados.filter((e) => e.image && e.contador > 0).sort((a, b) => b.contador - a.contador);
 
   const venadosFicha: [string, string][] = [
     ["Lotes", "220, de 160 m² aprox."],
@@ -121,7 +99,7 @@ export default async function Home() {
       <main>
         {/* ---------- HERO ---------- */}
         <section className="bg-navy text-white">
-          <div className="container-x grid gap-8 pb-10 pt-24 sm:pt-28 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-16 lg:pb-16 lg:pt-32">
+          <div className="container-x grid gap-7 pb-8 pt-[5.5rem] sm:pt-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-28">
             <div>
               <Reveal immediate>
                 <Link
@@ -133,7 +111,7 @@ export default async function Home() {
                 </Link>
               </Reveal>
               <Reveal immediate delay={0.05}>
-                <h1 className="mt-4 text-balance font-display text-[2.3rem] font-bold leading-[1.08] tracking-tight sm:text-[3.1rem] lg:text-[3.6rem]">
+                <h1 className="mt-4 text-balance font-display text-[2.3rem] font-bold leading-[1.08] tracking-tight sm:text-[2.9rem] lg:text-[3.2rem]">
                   <EditableText id="home.hero.title" value={c["home.hero.title"]} />
                 </h1>
               </Reveal>
@@ -162,7 +140,7 @@ export default async function Home() {
                   </Link>
                   <Link
                     href="/propiedades"
-                    className="inline-flex items-center justify-center gap-1.5 py-2 text-[0.95rem] font-semibold text-white underline-offset-4 hover:underline"
+                    className="hidden items-center justify-center gap-1.5 py-2 text-[0.95rem] font-semibold text-white underline-offset-4 hover:underline sm:inline-flex"
                   >
                     Ver todas las propiedades <ArrowRight className="h-4 w-4" />
                   </Link>
@@ -170,100 +148,94 @@ export default async function Home() {
               </Reveal>
             </div>
 
-            {/* Ficha de Los Venados: cifras claras en lugar de foto de stock.
-                En celular ya están el bloque de $300 y la barra inferior. */}
-            <Reveal immediate delay={0.1} className="hidden lg:block">
-              <div className="rounded-3xl bg-white p-7 text-navy shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)]">
-                <p className="text-[0.9rem] text-ink">Los Venados, Tijuana</p>
-                <p className="mt-1 font-display text-[1.5rem] font-bold leading-tight tracking-tight">
-                  Lote de {v.m2} m² con escritura
-                </p>
-                <dl className="mt-5 divide-y divide-line border-y border-line text-[0.95rem]">
-                  {[
-                    ["Precio total", formatMoney(vTotal, v.moneda)],
-                    [`Enganche (${v.enganchePct}%)`, formatMoney(vEnganche, v.moneda)],
-                    ["Mensualidad", `${formatMoney(vMensual, v.moneda)} × ${v.plazoMeses}`],
-                    ["Intereses", "Ninguno"],
-                  ].map(([k, val]) => (
-                    <div key={k} className="flex justify-between gap-4 py-3">
-                      <dt className="text-ink">{k}</dt>
-                      <dd className="font-semibold tabular-nums">{val}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <ChatButton prompt="Hola, quiero información de Los Venados" className="btn-primary mt-6 w-full justify-center">
-                  <MessageCircle className="h-4 w-4" /> Hablar con un asesor
-                </ChatButton>
-                <p className="mt-3 text-center text-[0.8rem] text-ink">Oficinas en Tijuana y Aguascalientes</p>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* Franja del sitio anterior: catálogo + tres compromisos */}
-          <div className="container-x pb-12 lg:pb-16">
-            <div className="border-t border-white/15 pt-8">
-              {/* Buscador: aterriza en /propiedades ya filtrado (formulario GET, sin JS) */}
-              <p className="font-display text-[1.35rem] font-semibold sm:text-[1.6rem]">
-                Busca entre{" "}
-                {totalPublicadas > 0 && <span className="text-accent">+{totalPublicadas}</span>} propiedades
-              </p>
-              <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-white/70">{c["home.identidad"]}</p>
+            {/* Buscador: lo que la mayoría viene a hacer. Formulario GET, sin JS. */}
+            <Reveal immediate delay={0.1}>
               <form
                 action="/propiedades"
                 method="get"
                 role="search"
-                className="mt-4 flex flex-col gap-2 rounded-2xl bg-white p-2 sm:flex-row sm:items-center"
+                className="flex flex-col rounded-3xl bg-white p-5 text-navy shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)] sm:p-7"
               >
-                <label className="relative flex-1">
+                <p className="font-display text-[1.15rem] font-bold leading-tight sm:text-[1.5rem]">
+                  Busca entre {totalPublicadas > 0 && <span className="text-accent">+{totalPublicadas}</span>} propiedades
+                </p>
+                <p className="order-last mt-4 text-[0.9rem] leading-relaxed text-ink sm:order-none sm:mt-1.5">{c["home.identidad"]}</p>
+                <label className="relative mt-4 block">
                   <span className="sr-only">Ciudad, estado o desarrollo</span>
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[1.1rem] w-[1.1rem] -translate-y-1/2 text-ink/60" />
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[1.1rem] w-[1.1rem] -translate-y-1/2 text-ink" />
                   <input
                     type="search"
                     name="q"
                     placeholder="Ciudad, estado o desarrollo"
-                    className="h-12 w-full rounded-xl bg-transparent pl-10 pr-3 text-[1rem] text-navy placeholder:text-ink/60 focus:outline-none"
+                    className="h-12 w-full rounded-xl border border-line bg-white pl-10 pr-3 text-[1rem] text-navy placeholder:text-ink/70 focus:border-navy focus:outline-none"
                   />
                 </label>
-                <label className="relative sm:w-56">
-                  <span className="sr-only">Qué buscas</span>
-                  <select
-                    name="cat"
-                    defaultValue=""
-                    className="h-12 w-full appearance-none rounded-xl bg-surface pl-4 pr-10 text-[0.95rem] font-medium text-navy focus:outline-none"
-                  >
-                    <option value="">Todo el inventario</option>
-                    {CATEGORIAS.filter((cat) => (catCounts as Record<string, number>)[cat.value]).map((cat) => (
-                      <option key={cat.value} value={cat.value}>
-                        {cat.label}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink" />
-                </label>
-                <button type="submit" className="btn-accent h-12 justify-center px-7">
-                  Buscar
-                </button>
+                <div className="mt-2 flex gap-2">
+                  <label className="relative flex-1">
+                    <span className="sr-only">Qué buscas</span>
+                    <select
+                      name="cat"
+                      defaultValue=""
+                      className="h-12 w-full appearance-none rounded-xl border border-line bg-white pl-4 pr-10 text-[0.95rem] font-medium text-navy focus:border-navy focus:outline-none"
+                    >
+                      <option value="">Todo el inventario</option>
+                      {CATEGORIAS.filter((cat) => (catCounts as Record<string, number>)[cat.value]).map((cat) => (
+                        <option key={cat.value} value={cat.value}>
+                          {cat.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink" />
+                  </label>
+                  <button type="submit" className="btn-accent h-12 justify-center px-7">
+                    Buscar
+                  </button>
+                </div>
               </form>
-              <ul className="mt-8 grid gap-5 sm:grid-cols-3 sm:gap-8">
-                {PILARES.map((p) => (
-                  <li key={p.title}>
-                    <p className="font-semibold">{p.title}</p>
-                    <p className="mt-1 text-[0.9rem] leading-relaxed text-white/65">{p.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            </Reveal>
+          </div>
+
+          {/* Tres compromisos en una sola línea */}
+          <div className="container-x pb-8 lg:pb-10">
+            <ul className="flex flex-col gap-2 border-t border-white/15 pt-5 text-[0.92rem] text-white/85 sm:flex-row sm:flex-wrap sm:gap-x-8">
+              {PILARES.map((p) => (
+                <li key={p.title} className="flex items-center gap-2">
+                  <Check className="h-4 w-4 shrink-0 text-accent" /> {p.title}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
+        {/* ---------- TOP ---------- */}
+        {topItems.length > 0 && (
+          <section className="bg-surface py-12 sm:py-16">
+            <div className="container-x">
+              <SectionHead
+                title="Propiedades TOP"
+                sub="Nuestras mejores opciones a nivel nacional, elegidas por el equipo."
+                action={
+                  <Link href="/top" className="btn-outline">
+                    Ver todas <ArrowRight className="h-4 w-4" />
+                  </Link>
+                }
+              />
+              <PropertyRail items={topItems} />
+            </div>
+          </section>
+        )}
+
         {/* ---------- LOS VENADOS ---------- */}
-        <section id="calculadora" className="scroll-mt-20 py-16 sm:py-24">
+        <section id="calculadora" className="scroll-mt-20 py-14 sm:py-20">
           <div className="container-x">
             <div className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-14">
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface lg:aspect-[5/4]">
                 <Image src={venadosFoto} alt="Tijuana, Baja California" fill sizes="(max-width: 1024px) 100vw, 600px" className="object-cover" />
                 <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-[0.8rem] font-semibold text-navy">
                   Tijuana, B.C.
+                </span>
+                <span className="absolute bottom-3 left-3 rounded-md bg-navy/75 px-2 py-1 text-[0.72rem] font-medium text-white">
+                  Foto de la zona
                 </span>
               </div>
               <div>
@@ -282,13 +254,6 @@ export default async function Home() {
                     </div>
                   ))}
                 </dl>
-                <p className="mt-5 text-[0.95rem] text-navy">
-                  Ejemplo: lote de {v.m2} m² ={" "}
-                  <strong>
-                    {formatAmount(vMensual)} {v.moneda} al mes
-                  </strong>{" "}
-                  con {formatAmount(vEnganche)} de enganche.
-                </p>
                 <Link href={venadosHref} className="btn-outline mt-6 justify-center">
                   Ver Los Venados
                 </Link>
@@ -307,24 +272,6 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* ---------- TOP ---------- */}
-        {topItems.length > 0 && (
-          <section className="bg-surface py-16 sm:py-24">
-            <div className="container-x">
-              <SectionHead
-                title="Propiedades TOP"
-                sub="Nuestras mejores opciones a nivel nacional, elegidas por el equipo."
-                action={
-                  <Link href="/top" className="btn-outline">
-                    Ver todas <ArrowRight className="h-4 w-4" />
-                  </Link>
-                }
-              />
-              <PropertyRail items={topItems} />
-            </div>
-          </section>
-        )}
-
         {/* ---------- ESTADOS ---------- */}
         {estadosConFoto.length > 0 && (
           <section className="py-16 sm:py-24">
@@ -334,7 +281,7 @@ export default async function Home() {
                 sub="Elige tu estado y ve el catálogo disponible ahí."
                 action={
                   <Link href="/estados" className="btn-outline">
-                    Ver los 32 estados <ArrowRight className="h-4 w-4" />
+                    Ver todos los estados <ArrowRight className="h-4 w-4" />
                   </Link>
                 }
               />
@@ -343,44 +290,8 @@ export default async function Home() {
           </section>
         )}
 
-        {/* ---------- CÓMO FUNCIONA ---------- */}
-        <section className="bg-surface py-16 sm:py-24">
-          <div className="container-x">
-            <h2 className="font-display text-[1.9rem] font-bold leading-tight tracking-tight text-navy sm:text-[2.4rem]">
-              ¿Cómo funciona?
-            </h2>
-            <p className="mt-3 max-w-md text-[1rem] leading-relaxed text-ink">
-              Tratas directo con nosotros, de la visita a las escrituras.
-            </p>
-            <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
-              {PASOS.map((p, i) => (
-                <li key={p.title} className="border-t-2 border-navy pt-4">
-                  <p className="font-display text-[1.6rem] font-bold leading-none text-accent">{i + 1}</p>
-                  <p className="mt-3 font-semibold text-navy">{p.title}</p>
-                  <p className="mt-1 text-[0.92rem] leading-relaxed text-ink">{p.text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* ---------- FINDER ---------- */}
-        <section className="py-16 sm:py-24">
-          <div className="container-x grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12">
-            <div>
-              <h2 className="font-display text-[1.9rem] font-bold leading-tight tracking-tight text-navy sm:text-[2.4rem]">
-                <EditableText id="home.finder.title" value={c["home.finder.title"]} />
-              </h2>
-              <p className="mt-3 max-w-md text-[1rem] leading-relaxed text-ink">
-                <EditableText id="home.finder.sub" value={c["home.finder.sub"]} multiline />
-              </p>
-            </div>
-            <Finder estados={estados.map((e) => ({ slug: e.slug, name: e.name }))} counts={finderCounts} />
-          </div>
-        </section>
-
         {/* ---------- DUEÑOS DE TERRENO Y BROKERS ---------- */}
-        <section className="pb-16 sm:pb-24">
+        <section className="py-14 sm:py-20">
           <div className="container-x">
             <Aliados />
           </div>

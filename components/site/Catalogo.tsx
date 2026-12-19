@@ -103,6 +103,7 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
   const [q, setQ] = useState(qParam);
   const [shown, setShown] = useState(PAGE);
   const [drawer, setDrawer] = useState(false);
+  const [todosEstados, setTodosEstados] = useState(false);
   const [ordenEstados, setOrdenEstados] = useState<OrdenEstados>("propiedades");
 
   function update(changes: Record<string, string | string[] | number | null>) {
@@ -207,7 +208,7 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
   const groups = (
     <div>
       {!lockedCategoria && catsDisponibles.length > 1 && (
-        <Group title="Qué buscas">
+        <Group title="Qué buscas" active={cats.length}>
           {catsDisponibles.map((c) => (
             <CheckRow
               key={c.value}
@@ -220,7 +221,7 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
         </Group>
       )}
       {tiposDisponibles.length > 1 && (
-        <Group title="Tipo de inmueble">
+        <Group title="Tipo de inmueble" active={tipos.length}>
           {tiposDisponibles.map((t) => (
             <CheckRow
               key={t.value}
@@ -232,7 +233,7 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
           ))}
         </Group>
       )}
-      <Group title="Precio">
+      <Group title="Precio" active={precios.length} defaultOpen={false}>
         {PRECIOS.map((b) => (
           <CheckRow
             key={b.id}
@@ -241,18 +242,16 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
             onChange={() => update({ precio: toggle(precios, b.id) })}
           />
         ))}
-        <p className="mt-1.5 px-2 text-[0.75rem] leading-snug text-ink/70">
-          En pesos. Los precios en dólares se comparan a ${USD_MXN} por dólar.
-        </p>
+        <p className="mt-1 px-2 text-[0.75rem] leading-snug text-ink/70">En pesos (dólares a ${USD_MXN}).</p>
       </Group>
       {estadosDisponibles.length > 1 && (
-        <Group title="Estado">
+        <Group title="Estado" active={estados.length}>
           {estadosDisponibles.length > 3 && (
-            <div className="mb-2">
-              <OrdenToggle value={ordenEstados} onChange={setOrdenEstados} />
+            <div className="mb-1 px-2">
+              <OrdenToggle compact value={ordenEstados} onChange={setOrdenEstados} />
             </div>
           )}
-          {estadosDisponibles.map((e) => (
+          {(todosEstados ? estadosDisponibles : estadosDisponibles.filter((e, i) => i < 6 || estados.includes(e.slug))).map((e) => (
             <CheckRow
               key={e.slug}
               label={e.name}
@@ -261,11 +260,20 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
               onChange={() => update({ estado: toggle(estados, e.slug) })}
             />
           ))}
+          {estadosDisponibles.length > 6 && (
+            <button
+              type="button"
+              onClick={() => setTodosEstados((v) => !v)}
+              className="mt-0.5 px-2 py-1 text-[0.85rem] font-semibold text-accent"
+            >
+              {todosEstados ? "Ver menos" : `Ver los ${estadosDisponibles.length} estados`}
+            </button>
+          )}
         </Group>
       )}
       {hayRecamaras && (
-        <Group title="Recámaras">
-          <div className="flex gap-2 px-2 pt-1">
+        <Group title="Recámaras" active={rec ? 1 : 0} defaultOpen={false}>
+          <div className="flex gap-2 px-2">
             {RECAMARAS.map((n) => (
               <button
                 key={n}
@@ -282,7 +290,7 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
           </div>
         </Group>
       )}
-      <Group title="Opciones">
+      <Group title="Opciones" active={extras.length} defaultOpen={false}>
         {EXTRAS.filter((e) => items.some(e.test)).map((e) => (
           <CheckRow
             key={e.id}
@@ -479,20 +487,38 @@ function Grid({ items }: { items: Property[] }) {
   );
 }
 
-function Group({ title, defaultOpen = true, children }: { title: string; defaultOpen?: boolean; children: React.ReactNode }) {
-  const [open, setOpen] = useState(defaultOpen);
+// Sección colapsable del panel. Cerrada muestra cuántos filtros tiene activos.
+function Group({
+  title,
+  defaultOpen = true,
+  active = 0,
+  children,
+}: {
+  title: string;
+  defaultOpen?: boolean;
+  active?: number;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen || active > 0);
   return (
-    <div className="border-b border-line py-3 last:border-b-0">
+    <div className="border-b border-line last:border-b-0">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between px-2 py-1 text-left"
+        className="flex w-full items-center justify-between gap-2 px-2 py-3 text-left"
       >
         <span className="text-[0.95rem] font-semibold text-navy">{title}</span>
-        <ChevronDown className={`h-4 w-4 text-ink transition-transform ${open ? "" : "-rotate-90"}`} />
+        <span className="flex items-center gap-2">
+          {active > 0 && (
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-navy px-1.5 text-[0.72rem] font-semibold text-white">
+              {active}
+            </span>
+          )}
+          <ChevronDown className={`h-4 w-4 text-navy transition-transform ${open ? "rotate-180" : ""}`} />
+        </span>
       </button>
-      {open && <div className="mt-1">{children}</div>}
+      {open && <div className="pb-3">{children}</div>}
     </div>
   );
 }
@@ -509,12 +535,12 @@ function CheckRow({
   onChange: () => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-[0.92rem] text-navy hover:bg-surface">
+    <label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[0.92rem] text-navy hover:bg-surface">
       <input
         type="checkbox"
         checked={checked}
         onChange={onChange}
-        className="h-[1.1rem] w-[1.1rem] shrink-0 rounded border-line accent-navy"
+        className="h-[1.05rem] w-[1.05rem] shrink-0 rounded accent-navy"
       />
       <span className="flex-1">{label}</span>
       {count != null && <span className="text-[0.82rem] tabular-nums text-ink/70">{count}</span>}

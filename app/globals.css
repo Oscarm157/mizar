@@ -7,8 +7,8 @@
   --color-brand-dark: #00153f;
   --color-brand-light: #eef1fb;
   --color-navy: #011f5b;
-  --color-ink: #55607a;
-  --color-line: #e3e7f0;
+  --color-ink: #4a5670;
+  --color-line: #c9d1e0;
   --color-surface: #f4f6fb;
   --color-violet: #2c4c8f;
   --color-violet-dark: #1b3670;
@@ -25,7 +25,7 @@
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-card-sm: 0 10px 30px -18px rgba(1, 31, 91, 0.28);
+  --shadow-card-sm: 0 1px 2px rgba(1, 31, 91, 0.06), 0 4px 12px rgba(1, 31, 91, 0.06);
   --shadow-card: 0 18px 50px -28px rgba(1, 31, 91, 0.42);
   --shadow-card-float: 0 30px 60px -28px rgba(1, 31, 91, 0.5);
 }
@@ -272,7 +272,8 @@ h3 {
 .no-scrollbar { scrollbar-width: none; }
 @media (max-width: 767px) {
   /* Espacio para la barra de acciones fija en móvil */
-  body { padding-bottom: 4.5rem; }
+  /* Va dentro del footer para que no quede una franja blanca debajo de él. */
+  footer, main:not(:has(~ footer)) { padding-bottom: 4.5rem; }
 }
 
 /* Los hijos de un grid no deben crecer más que su columna: evita que un

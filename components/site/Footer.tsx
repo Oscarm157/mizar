@@ -77,12 +77,12 @@ export default async function Footer() {
         <div>
           <p className="text-[0.95rem] font-semibold text-white">Por estado</p>
           <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[0.88rem] text-white/75 lg:grid-cols-1">
-            {estados.slice(0, 10).map((e) => (
+            {estados.filter((e) => e.contador > 0).sort((a, b) => b.contador - a.contador).slice(0, 10).map((e) => (
               <li key={e.slug}>
                 <Link className="hover:text-white" href={`/estados/${e.slug}`}>{e.name}</Link>
               </li>
             ))}
-            <li><Link className="font-semibold text-white hover:text-accent" href="/estados">Ver los 32 estados</Link></li>
+            <li><Link className="font-semibold text-white hover:text-accent" href="/estados">Ver todos los estados</Link></li>
           </ul>
         </div>
 
