@@ -17,8 +17,8 @@ export default async function Page() {
       current="/propiedades"
       crumb={{ href: "/propiedades", label: "Propiedades" }}
       eyebrow="Catálogo"
-      title="Todas nuestras propiedades"
-      sub="Filtra por estado y tipo. Si algo te late, el asesor te comparte la ficha completa."
+      title="Encuentra tu propiedad"
+      sub="Todo nuestro inventario en un solo lugar: lotes, terrenos, casas y cesiones. Filtra por estado, precio y tipo."
       items={items}
       label="Propiedades"
       faqKey="mizar"

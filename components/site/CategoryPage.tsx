@@ -5,6 +5,7 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import PageHero from "./PageHero";
 import Explorer from "./Explorer";
+import Catalogo from "./Catalogo";
 import Faq from "./Faq";
 import SectionHead from "./SectionHead";
 import { ChatButton, LeadButton } from "./HeroActions";
@@ -64,7 +65,9 @@ export default function CategoryPage({
 
         <section className="py-8 sm:py-12">
           <div className="container-x">
-            <Explorer items={items} label={label} />
+            {/* Con inventario suficiente, buscador completo con filtros; con poco,
+                la rejilla simple (los filtros sobre 3 tarjetas solo estorban). */}
+            {items.length >= 6 ? <Catalogo items={items} /> : <Explorer items={items} label={label} />}
           </div>
         </section>
 

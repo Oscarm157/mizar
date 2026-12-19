@@ -10,7 +10,7 @@ import { openChat } from "@/lib/ui-events";
 // Pestañas acordadas con el cliente (lámina "Pestañas"): cesiones al final.
 export const NAV = [
   { label: "Inicio", href: "/" },
-  { label: "Propiedades TOP", href: "/top" },
+  { label: "Propiedades", href: "/propiedades" },
   { label: "Entregas inmediatas", href: "/entregas-inmediatas" },
   { label: "Desarrollos", href: "/desarrollos" },
   { label: "Terrenos", href: "/terrenos" },

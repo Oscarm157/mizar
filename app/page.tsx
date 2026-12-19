@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Check, Mail, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Mail, MessageCircle, Phone, Search } from "lucide-react";
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
 import SectionHead from "@/components/site/SectionHead";
@@ -14,7 +14,7 @@ import LeadForm from "@/components/site/LeadForm";
 import { ChatButton } from "@/components/site/HeroActions";
 import Reveal from "@/components/Reveal";
 import { EditableText } from "@/components/editable/Editable";
-import { formatAmount, formatMoney, totalPrice } from "@/components/propiedades/data";
+import { CATEGORIAS, formatAmount, formatMoney, totalPrice } from "@/components/propiedades/data";
 import { CONTACT, telHref } from "@/lib/contact";
 import { contentMany } from "@/lib/content";
 import { FAQ } from "@/lib/faq";
@@ -196,12 +196,48 @@ export default async function Home() {
           {/* Franja del sitio anterior: catálogo + tres compromisos */}
           <div className="container-x pb-12 lg:pb-16">
             <div className="border-t border-white/15 pt-8">
-              {totalPublicadas > 0 && (
-                <p className="font-display text-[1.35rem] font-semibold sm:text-[1.6rem]">
-                  <span className="text-accent">+{totalPublicadas}</span> propiedades en nuestro catálogo
-                </p>
-              )}
-              <ul className="mt-6 grid gap-5 sm:grid-cols-3 sm:gap-8">
+              {/* Buscador: aterriza en /propiedades ya filtrado (formulario GET, sin JS) */}
+              <p className="font-display text-[1.35rem] font-semibold sm:text-[1.6rem]">
+                Busca entre{" "}
+                {totalPublicadas > 0 && <span className="text-accent">+{totalPublicadas}</span>} propiedades
+              </p>
+              <form
+                action="/propiedades"
+                method="get"
+                role="search"
+                className="mt-4 flex flex-col gap-2 rounded-2xl bg-white p-2 sm:flex-row sm:items-center"
+              >
+                <label className="relative flex-1">
+                  <span className="sr-only">Ciudad, estado o desarrollo</span>
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[1.1rem] w-[1.1rem] -translate-y-1/2 text-ink/60" />
+                  <input
+                    type="search"
+                    name="q"
+                    placeholder="Ciudad, estado o desarrollo"
+                    className="h-12 w-full rounded-xl bg-transparent pl-10 pr-3 text-[1rem] text-navy placeholder:text-ink/60 focus:outline-none"
+                  />
+                </label>
+                <label className="relative sm:w-56">
+                  <span className="sr-only">Qué buscas</span>
+                  <select
+                    name="cat"
+                    defaultValue=""
+                    className="h-12 w-full appearance-none rounded-xl bg-surface pl-4 pr-10 text-[0.95rem] font-medium text-navy focus:outline-none"
+                  >
+                    <option value="">Todo el inventario</option>
+                    {CATEGORIAS.filter((cat) => (catCounts as Record<string, number>)[cat.value]).map((cat) => (
+                      <option key={cat.value} value={cat.value}>
+                        {cat.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink" />
+                </label>
+                <button type="submit" className="btn-accent h-12 justify-center px-7">
+                  Buscar
+                </button>
+              </form>
+              <ul className="mt-8 grid gap-5 sm:grid-cols-3 sm:gap-8">
                 {PILARES.map((p) => (
                   <li key={p.title}>
                     <p className="font-semibold">{p.title}</p>

@@ -63,6 +63,7 @@ export default async function Footer() {
         <div>
           <p className="text-[0.95rem] font-semibold text-white">Propiedades</p>
           <ul className="mt-4 space-y-2.5 text-[0.92rem] text-white/75">
+            <li><Link className="hover:text-white" href="/propiedades">Buscar propiedades</Link></li>
             <li><Link className="hover:text-white" href="/top">Propiedades TOP</Link></li>
             {CATEGORIAS.map((c) => (
               <li key={c.value}>
