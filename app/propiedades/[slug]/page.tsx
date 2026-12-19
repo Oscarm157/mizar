@@ -19,7 +19,7 @@ import Footer from "@/components/site/Footer";
 import Gallery, { type GalleryItem } from "@/components/propiedad-detalle/Gallery";
 import { coverImage } from "@/lib/cover-image";
 import LocationMap from "@/components/propiedad-detalle/LocationMap";
-import Calculadora from "@/components/site/Calculadora";
+import Calculadora, { LOTES_VENADOS } from "@/components/site/Calculadora";
 import LeadForm from "@/components/site/LeadForm";
 import PropertyRail from "@/components/site/PropertyRail";
 import SectionHead from "@/components/site/SectionHead";
@@ -276,7 +276,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               <SectionHead
                 eyebrow="Calculadora"
                 title="Arma tu plan de pagos"
-                sub="Ajusta los metros, el enganche y el plazo. Te enviamos la corrida exacta."
+                sub="Elige el tamaño, el enganche y el plazo. Te enviamos la corrida exacta."
               />
               <Calculadora
                 defaults={{
@@ -285,8 +285,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                   moneda: p.moneda,
                   enganchePct: p.enganchePct ?? 10,
                   plazoMeses: p.plazoMeses ?? 120,
-                  plusvaliaPct: p.plusvaliaPct ?? 8,
+                  plusvaliaPct: p.plusvaliaPct ?? 4,
                   titulo: p.title,
+                  tipos: p.slug === "los-venados" ? LOTES_VENADOS : undefined,
                   precioFijo: p.precioM2 ? undefined : total,
                 }}
               />

@@ -6,7 +6,7 @@ import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
 import SectionHead from "@/components/site/SectionHead";
 import PropertyRail from "@/components/site/PropertyRail";
-import Calculadora from "@/components/site/Calculadora";
+import Calculadora, { LOTES_VENADOS } from "@/components/site/Calculadora";
 import Finder from "@/components/site/Finder";
 import EstadosStrips from "@/components/site/EstadosStrips";
 import Faq from "@/components/site/Faq";
@@ -169,29 +169,32 @@ export default async function Home() {
               </Reveal>
             </div>
 
-            {/* La asesora del sitio anterior: abre el chat. */}
-            <Reveal immediate delay={0.1}>
-              <ChatButton
-                prompt="Hola, quiero información"
-                className="relative flex w-full items-center gap-4 rounded-2xl bg-[#f39a1f] p-2 pr-5 text-left text-navy lg:block lg:overflow-hidden lg:p-0"
-              >
-                <span className="relative block h-24 w-24 shrink-0 overflow-hidden rounded-xl lg:aspect-[4/5] lg:h-auto lg:w-full lg:rounded-none">
-                  <Image
-                    src="/img/marca/asesora-chat.webp"
-                    alt="Asesora de Mizar invitando a chatear"
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 96px, 420px"
-                    className="object-cover object-top"
-                  />
-                </span>
-                <span className="block lg:absolute lg:inset-x-4 lg:bottom-4 lg:rounded-xl lg:bg-white lg:p-4 lg:shadow-lg">
-                  <span className="block text-[1rem] font-semibold leading-snug">¿Tienes dudas? Chatea con nosotros</span>
-                  <span className="mt-0.5 flex items-center gap-1.5 text-[0.85rem] text-navy/75">
-                    <MessageCircle className="h-4 w-4" /> Te contestamos al momento
-                  </span>
-                </span>
-              </ChatButton>
+            {/* Ficha de Los Venados: cifras claras en lugar de foto de stock.
+                En celular ya están el bloque de $300 y la barra inferior. */}
+            <Reveal immediate delay={0.1} className="hidden lg:block">
+              <div className="rounded-3xl bg-white p-7 text-navy shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)]">
+                <p className="text-[0.9rem] text-ink">Los Venados, Tijuana</p>
+                <p className="mt-1 font-display text-[1.5rem] font-bold leading-tight tracking-tight">
+                  Lote de {v.m2} m² con escritura
+                </p>
+                <dl className="mt-5 divide-y divide-line border-y border-line text-[0.95rem]">
+                  {[
+                    ["Precio total", formatMoney(vTotal, v.moneda)],
+                    [`Enganche (${v.enganchePct}%)`, formatMoney(vEnganche, v.moneda)],
+                    ["Mensualidad", `${formatMoney(vMensual, v.moneda)} × ${v.plazoMeses}`],
+                    ["Intereses", "Ninguno"],
+                  ].map(([k, val]) => (
+                    <div key={k} className="flex justify-between gap-4 py-3">
+                      <dt className="text-ink">{k}</dt>
+                      <dd className="font-semibold tabular-nums">{val}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <ChatButton prompt="Hola, quiero información de Los Venados" className="btn-primary mt-6 w-full justify-center">
+                  <MessageCircle className="h-4 w-4" /> Hablar con un asesor
+                </ChatButton>
+                <p className="mt-3 text-center text-[0.8rem] text-ink">Oficinas en Tijuana y Aguascalientes</p>
+              </div>
             </Reveal>
           </div>
 
@@ -296,12 +299,9 @@ export default async function Home() {
                 Arma tu plan de pagos
               </h3>
               <p className="mb-6 mt-2 text-[0.98rem] text-ink">
-                Mueve el tamaño, el enganche y el plazo. Te mandamos la corrida exacta por WhatsApp.
+                Elige el tipo de lote, el enganche y el plazo. Te mandamos la corrida exacta por WhatsApp.
               </p>
-              <Calculadora defaults={{ ...v, plusvaliaPct: venados?.plusvaliaPct ?? 8, titulo: "Los Venados" }} />
-              <p className="mt-4 text-[0.8rem] text-ink">
-                Lotes comerciales de la manzana 1 a 350 USD/m². Precios sujetos a disponibilidad.
-              </p>
+              <Calculadora defaults={{ ...v, plusvaliaPct: venados?.plusvaliaPct ?? 4, titulo: "Los Venados", tipos: LOTES_VENADOS }} />
             </div>
           </div>
         </section>

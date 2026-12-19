@@ -7,8 +7,12 @@ import { formatMoney, type Moneda } from "@/components/propiedades/data";
 import { openLead } from "@/lib/ui-events";
 import { trackEvent } from "@/lib/analytics";
 
-// Regla del desarrollador (reunión 10 dic 2026): precio por m² × m² = total;
-// enganche 10%; el resto en mensualidades fijas sin intereses.
+// Regla del desarrollador (reunión 10 dic 2026): es una regla de tres.
+// m² × precio del tipo de lote = total; enganche mínimo 10%; el resto en
+// mensualidades fijas sin intereses. La plusvalía la fija el desarrollo (4%
+// anual por defecto, la cifra que usó Enrique); el visitante no la inventa.
+export type TipoLote = { label: string; precioM2: number; nota?: string };
+
 export type CalcDefaults = {
   m2?: number;
   precioM2?: number;
@@ -17,49 +21,56 @@ export type CalcDefaults = {
   plazoMeses?: number;
   plusvaliaPct?: number;
   titulo?: string;
+  /** Tipos de lote con su precio por m² (p. ej. habitacional y comercial). */
+  tipos?: TipoLote[];
   /** Si viene, el total queda fijo (casas con precio cerrado). */
   precioFijo?: number;
 };
 
-const PLAZOS = [12, 24, 36, 60, 84, 120];
+/** Los Venados: precios de la reunión del 10 de diciembre de 2026. */
+export const LOTES_VENADOS: TipoLote[] = [
+  { label: "Habitacional", precioM2: 250, nota: "Para construir tu casa" },
+  { label: "Comercial", precioM2: 350, nota: "Manzana 1, para local" },
+];
 
-function Slider({
+const PLAZOS = [12, 24, 36, 60, 84, 120, 180];
+const ENGANCHES = [10, 20, 30, 50];
+const HORIZONTE = 10; // años para la proyección de plusvalía
+
+function Chips<T extends string | number>({
   label,
+  options,
   value,
-  min,
-  max,
-  step,
   onChange,
-  display,
+  render,
+  cols,
 }: {
   label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  onChange: (v: number) => void;
-  display: string;
+  options: T[];
+  value: T;
+  onChange: (v: T) => void;
+  render: (v: T) => React.ReactNode;
+  cols: string;
 }) {
-  const pct = ((value - min) / (max - min)) * 100;
   return (
-    <label className="block">
-      <span className="flex items-baseline justify-between gap-3">
-        <span className="text-[0.85rem] font-medium text-ink">{label}</span>
-        <span className="text-[1rem] font-semibold text-navy tabular-nums">{display}</span>
-      </span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-2.5 h-2 w-full cursor-pointer appearance-none rounded-full accent-[var(--color-accent)]"
-        style={{
-          background: `linear-gradient(90deg, var(--color-accent) ${pct}%, var(--color-track) ${pct}%)`,
-        }}
-      />
-    </label>
+    <div role="group" aria-label={label}>
+      <span className="text-[0.85rem] font-medium text-ink">{label}</span>
+      <div className={`mt-2.5 grid gap-2 ${cols}`}>
+        {options.map((o) => (
+          <button
+            key={String(o)}
+            type="button"
+            aria-pressed={value === o}
+            onClick={() => onChange(o)}
+            className={`rounded-xl border px-2 py-2.5 text-[0.9rem] font-semibold transition-colors ${
+              value === o ? "border-navy bg-navy text-white" : "border-line text-navy hover:border-navy/40"
+            }`}
+          >
+            {render(o)}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -73,12 +84,26 @@ export default function Calculadora({
   const reduce = useReducedMotion();
   const moneda = defaults.moneda ?? "USD";
   const fijo = defaults.precioFijo;
-  const [m2, setM2] = useState(defaults.m2 ?? 160);
-  const [precioM2, setPrecioM2] = useState(defaults.precioM2 ?? 250);
-  const [enganchePct, setEnganchePct] = useState(defaults.enganchePct ?? 10);
-  const [plazo, setPlazo] = useState(defaults.plazoMeses ?? 120);
-  const [plusvalia, setPlusvalia] = useState(defaults.plusvaliaPct ?? 6);
+  const tipos: TipoLote[] = defaults.tipos?.length
+    ? defaults.tipos
+    : [{ label: "Lote", precioM2: defaults.precioM2 ?? 250 }];
+  const baseM2 = defaults.m2 ?? 160;
+  // Tamaños reales de un fraccionamiento: un poco más chico o más grande que
+  // el lote tipo, no cualquier número.
+  const minM2 = Math.max(60, Math.round((baseM2 * 0.75) / 10) * 10);
+  const maxM2 = Math.round((baseM2 * 2) / 10) * 10;
+  const minEnganche = defaults.enganchePct ?? 10;
+  const maxPlazo = defaults.plazoMeses ?? 120;
+  const plazos = PLAZOS.filter((p) => p <= maxPlazo);
+  const enganches = [minEnganche, ...ENGANCHES.filter((e) => e > minEnganche)].slice(0, 4);
+  const plusvalia = defaults.plusvaliaPct ?? 4;
+
+  const [tipoIdx, setTipoIdx] = useState(0);
+  const [m2, setM2] = useState(baseM2);
+  const [enganchePct, setEnganchePct] = useState(minEnganche);
+  const [plazo, setPlazo] = useState(maxPlazo);
   const [touched, setTouched] = useState(false);
+  const tipo = tipos[tipoIdx] ?? tipos[0];
 
   const touch = <T,>(fn: (v: T) => void) => (v: T) => {
     if (!touched) {
@@ -89,63 +114,110 @@ export default function Calculadora({
   };
 
   const r = useMemo(() => {
-    const total = fijo ?? m2 * precioM2;
+    const total = fijo ?? m2 * tipo.precioM2;
     const enganche = total * (enganchePct / 100);
     const mensualidad = (total - enganche) / plazo;
-    const years = Math.max(1, Math.round(plazo / 12));
-    const proyeccion = Array.from({ length: years + 1 }, (_, i) => total * Math.pow(1 + plusvalia / 100, i));
-    return { total, enganche, mensualidad, years, proyeccion, final: proyeccion[proyeccion.length - 1] };
-  }, [fijo, m2, precioM2, enganchePct, plazo, plusvalia]);
+    const proyeccion = Array.from({ length: HORIZONTE + 1 }, (_, i) => total * Math.pow(1 + plusvalia / 100, i));
+    const final = proyeccion[HORIZONTE];
+    return { total, enganche, mensualidad, proyeccion, final, ganancia: final - total };
+  }, [fijo, m2, tipo.precioM2, enganchePct, plazo, plusvalia]);
 
-  const max = Math.max(...r.proyeccion);
   const fmt = (n: number) => formatMoney(Math.round(n), moneda);
+  const pctM2 = ((m2 - minM2) / (maxM2 - minM2)) * 100;
+  const plazoTxt = (p: number) => `${p / 12} ${p === 12 ? "año" : "años"}`;
 
-  const resumen = `Corrida${defaults.titulo ? ` de ${defaults.titulo}` : ""}: ${fijo ? "" : `${m2} m² a ${fmt(precioM2)}/m², `}total ${fmt(r.total)}, enganche ${enganchePct}% (${fmt(r.enganche)}), ${plazo} mensualidades de ${fmt(r.mensualidad)}.`;
+  const resumen = `Corrida${defaults.titulo ? ` de ${defaults.titulo}` : ""}: ${
+    fijo ? "" : `lote ${tipo.label.toLowerCase()} de ${m2} m² a ${fmt(tipo.precioM2)}/m², `
+  }total ${fmt(r.total)}, enganche ${enganchePct}% (${fmt(r.enganche)}), ${plazo} mensualidades de ${fmt(r.mensualidad)}.`;
 
   return (
     <div className={`grid gap-6 ${compact ? "" : "lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-10"}`}>
       <div className="space-y-6 rounded-3xl border border-line bg-white p-5 sm:p-7">
         {!fijo && (
           <>
-            <Slider label="Tamaño del lote" value={m2} min={90} max={1000} step={10} onChange={touch(setM2)} display={`${m2} m²`} />
-            <Slider
-              label="Precio por m²"
-              value={precioM2}
-              min={moneda === "USD" ? 20 : 300}
-              max={moneda === "USD" ? 600 : 12000}
-              step={moneda === "USD" ? 5 : 50}
-              onChange={touch(setPrecioM2)}
-              display={fmt(precioM2)}
-            />
+            {tipos.length > 1 && (
+              <div role="group" aria-label="Tipo de lote">
+                <span className="text-[0.85rem] font-medium text-ink">Tipo de lote</span>
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  {tipos.map((t, i) => (
+                    <button
+                      key={t.label}
+                      type="button"
+                      aria-pressed={tipoIdx === i}
+                      onClick={() => touch(setTipoIdx)(i)}
+                      className={`rounded-2xl border p-3 text-left transition-colors ${
+                        tipoIdx === i ? "border-navy bg-navy text-white" : "border-line text-navy hover:border-navy/40"
+                      }`}
+                    >
+                      <span className="block font-semibold">{t.label}</span>
+                      <span className={`block text-[0.85rem] ${tipoIdx === i ? "text-white/75" : "text-ink"}`}>
+                        {fmt(t.precioM2)} por m²
+                      </span>
+                      {t.nota && (
+                        <span className={`mt-0.5 block text-[0.8rem] ${tipoIdx === i ? "text-white/60" : "text-ink/70"}`}>
+                          {t.nota}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <label className="block">
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="text-[0.85rem] font-medium text-ink">Tamaño del lote</span>
+                <span className="text-[1rem] font-semibold text-navy tabular-nums">{m2} m²</span>
+              </span>
+              <input
+                type="range"
+                min={minM2}
+                max={maxM2}
+                step={5}
+                value={m2}
+                onChange={(e) => touch(setM2)(Number(e.target.value))}
+                className="mt-2.5 h-2 w-full cursor-pointer appearance-none rounded-full accent-[var(--color-accent)]"
+                style={{ background: `linear-gradient(90deg, var(--color-accent) ${pctM2}%, var(--color-track) ${pctM2}%)` }}
+              />
+              <span className="mt-1.5 flex justify-between text-[0.75rem] text-ink/70">
+                <span>{minM2} m²</span>
+                <span>Lote tipo: {baseM2} m²</span>
+                <span>{maxM2} m²</span>
+              </span>
+            </label>
           </>
         )}
-        <Slider label="Enganche" value={enganchePct} min={10} max={60} step={5} onChange={touch(setEnganchePct)} display={`${enganchePct}%`} />
-        <div>
-          <span className="text-[0.85rem] font-medium text-ink">Plazo</span>
-          <div className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-6">
-            {PLAZOS.map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => touch(setPlazo)(p)}
-                className={`rounded-xl border py-2.5 text-[0.85rem] font-semibold transition-colors ${
-                  plazo === p ? "border-navy bg-navy text-white" : "border-line text-navy hover:border-navy/40"
-                }`}
-              >
-                {p / 12 >= 1 ? `${p / 12} ${p === 12 ? "año" : "años"}` : `${p} m`}
-              </button>
-            ))}
-          </div>
-        </div>
-        <Slider
-          label="Plusvalía anual estimada"
-          value={plusvalia}
-          min={0}
-          max={15}
-          step={1}
-          onChange={touch(setPlusvalia)}
-          display={`${plusvalia}%`}
+        <Chips
+          label="Enganche"
+          options={enganches}
+          value={enganchePct}
+          onChange={touch(setEnganchePct)}
+          render={(e) => `${e}%`}
+          cols="grid-cols-4"
         />
+        <Chips
+          label="Plazo"
+          options={plazos}
+          value={plazo}
+          onChange={touch(setPlazo)}
+          render={plazoTxt}
+          cols="grid-cols-3"
+        />
+        {/* La cuenta a la vista: regla de tres, sin letra chiquita */}
+        <div className="rounded-2xl bg-surface p-4 text-[0.9rem] leading-relaxed text-ink">
+          <p className="font-semibold text-navy">Así se calcula</p>
+          {!fijo && (
+            <p className="mt-1 tabular-nums">
+              {m2} m² × {fmt(tipo.precioM2)} = <span className="font-semibold text-navy">{fmt(r.total)}</span>
+            </p>
+          )}
+          <p className="tabular-nums">
+            Enganche {enganchePct}% = <span className="font-semibold text-navy">{fmt(r.enganche)}</span>
+          </p>
+          <p className="tabular-nums">
+            Resto {fmt(r.total - r.enganche)} ÷ {plazo} meses ={" "}
+            <span className="font-semibold text-navy">{fmt(r.mensualidad)}</span>
+          </p>
+        </div>
       </div>
 
       <div className="flex flex-col rounded-3xl bg-navy p-5 text-white sm:p-7">
@@ -158,7 +230,9 @@ export default function Calculadora({
         >
           {fmt(r.mensualidad)}
         </motion.p>
-        <p className="text-[0.85rem] text-white/70">{plazo} pagos fijos, sin intereses</p>
+        <p className="text-[0.85rem] text-white/70">
+          {plazo} pagos fijos ({plazoTxt(plazo)}), sin intereses
+        </p>
         <dl className="mt-5 divide-y divide-white/15 border-y border-white/15 text-[0.95rem]">
           <div className="flex justify-between gap-3 py-3">
             <dt className="text-white/70">Enganche ({enganchePct}%)</dt>
@@ -170,27 +244,47 @@ export default function Calculadora({
           </div>
         </dl>
 
-        <div className="mt-6">
-          <p className="flex items-center gap-2 text-[0.85rem] font-medium text-white/80">
-            <TrendingUp className="h-4 w-4 text-accent" />
-            Valor estimado en {r.years} {r.years === 1 ? "año" : "años"}:{" "}
-            <span className="font-semibold text-white">{fmt(r.final)}</span>
-          </p>
-          <div className="mt-4 flex h-28 items-end gap-1.5" aria-hidden>
-            {r.proyeccion.map((v, i) => (
-              <motion.div
-                key={i}
-                className={`flex-1 rounded-t-md ${i === r.proyeccion.length - 1 ? "bg-accent" : "bg-white/25"}`}
-                initial={false}
-                animate={{ height: `${Math.max(8, (v / max) * 100)}%` }}
-                transition={{ duration: reduce ? 0 : 0.35 }}
-              />
-            ))}
+        {/* Plusvalía: la cifra que más vende, explicada sin tecnicismos */}
+        {plusvalia > 0 && (
+          <div className="mt-6 rounded-2xl bg-white/[0.07] p-4 sm:p-5">
+            <p className="flex items-center gap-2 text-[0.9rem] font-medium text-white/85">
+              <TrendingUp className="h-4 w-4 text-accent" />
+              Lo que podría ganar tu terreno en {HORIZONTE} años
+            </p>
+            <motion.p
+              key={Math.round(r.ganancia)}
+              initial={reduce ? false : { opacity: 0.4, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-1 font-display text-[2.2rem] font-bold leading-tight tracking-tight text-accent sm:text-[2.5rem]"
+            >
+              +{fmt(r.ganancia)}
+            </motion.p>
+            <p className="text-[0.9rem] text-white/75">
+              Hoy cuesta {fmt(r.total)}; en {HORIZONTE} años valdría cerca de{" "}
+              <span className="font-semibold text-white">{fmt(r.final)}</span>.
+            </p>
+            <div className="mt-4 flex h-20 items-end gap-1" aria-hidden>
+              {r.proyeccion.map((v, i) => (
+                <motion.div
+                  key={i}
+                  className={`flex-1 rounded-t ${i === HORIZONTE ? "bg-accent" : "bg-white/25"}`}
+                  initial={false}
+                  animate={{ height: `${Math.max(10, (v / r.final) * 100)}%` }}
+                  transition={{ duration: reduce ? 0 : 0.35 }}
+                />
+              ))}
+            </div>
+            <div className="mt-1 flex justify-between text-[0.72rem] text-white/55" aria-hidden>
+              <span>Hoy</span>
+              <span>Año {HORIZONTE}</span>
+            </div>
+            <p className="mt-3 border-t border-white/15 pt-3 text-[0.82rem] leading-relaxed text-white/70">
+              <span className="font-semibold text-white">¿Qué es la plusvalía?</span> Es lo que sube de valor tu
+              terreno con los años. Aquí calculamos {plusvalia}% al año, una estimación conservadora; no es una
+              garantía.
+            </p>
           </div>
-          <p className="mt-2 text-[0.72rem] leading-snug text-white/55">
-            Ejercicio ilustrativo. La plusvalía no está garantizada; precios y condiciones los confirma un asesor.
-          </p>
-        </div>
+        )}
 
         <button
           type="button"
@@ -206,6 +300,9 @@ export default function Calculadora({
         >
           Quiero esta corrida
         </button>
+        <p className="mt-2 text-center text-[0.72rem] text-white/55">
+          Ejercicio ilustrativo. Precios y disponibilidad los confirma un asesor.
+        </p>
       </div>
     </div>
   );

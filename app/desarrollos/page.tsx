@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import CategoryPage from "@/components/site/CategoryPage";
-import Calculadora from "@/components/site/Calculadora";
+import Calculadora, { LOTES_VENADOS } from "@/components/site/Calculadora";
 import SectionHead from "@/components/site/SectionHead";
 import { getProperties } from "@/lib/properties";
 
@@ -32,7 +32,7 @@ export default async function Page() {
           <SectionHead
             eyebrow="Calculadora"
             title="¿Cuánto pagarías al mes?"
-            sub="Mueve los valores y ve tu enganche, mensualidad y la proyección de plusvalía."
+            sub="Elige tu lote y ve tu enganche, tu mensualidad y cuánto podría subir de valor."
           />
           <Calculadora
             defaults={{
@@ -41,8 +41,9 @@ export default async function Page() {
               moneda: ref?.moneda ?? "USD",
               enganchePct: ref?.enganchePct ?? 10,
               plazoMeses: ref?.plazoMeses ?? 120,
-              plusvaliaPct: ref?.plusvaliaPct ?? 8,
+              plusvaliaPct: ref?.plusvaliaPct ?? 4,
               titulo: ref?.title,
+              tipos: ref?.slug === "los-venados" ? LOTES_VENADOS : undefined,
             }}
           />
         </div>

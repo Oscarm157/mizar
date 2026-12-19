@@ -43,31 +43,37 @@ export default function CategoryPage({
   children?: ReactNode;
 }) {
   const faqGroups = faqKey ? FAQ.filter((g) => g.key === faqKey || g.key === "mizar") : [];
+  const catalogo = items.length >= 6;
   const otras = CATEGORIAS.filter((c) => c.href !== current);
 
   return (
     <>
       <Navbar dark />
       <main>
-        <PageHero eyebrow={eyebrow} title={title} sub={sub} crumbs={[crumb]}>
-          {/* En celular la barra inferior ya trae "Asesor IA": aquí sobraría. */}
-          <div className="mt-6 hidden flex-wrap gap-3 sm:flex">
+        <PageHero
+          eyebrow={eyebrow}
+          title={title}
+          sub={sub}
+          crumbs={[crumb]}
+          compact={catalogo}
+          aside={
+            /* En celular la barra inferior ya trae "Asesor IA": aquí sobraría. */
             <ChatButton
               prompt={`Hola, me interesan ${label.toLowerCase()}`}
-              className="btn text-white ring-1 ring-white/40 hover:bg-white hover:text-navy"
+              className="btn whitespace-nowrap text-white ring-1 ring-white/40 hover:bg-white hover:text-navy"
             >
               <MessageCircle className="h-4 w-4" /> Pregúntale al asesor
             </ChatButton>
-          </div>
-        </PageHero>
+          }
+        />
 
         {intro}
 
-        <section className="py-8 sm:py-12">
+        <section className={catalogo ? "py-6 sm:py-8" : "py-8 sm:py-12"}>
           <div className="container-x">
             {/* Con inventario suficiente, buscador completo con filtros; con poco,
                 la rejilla simple (los filtros sobre 3 tarjetas solo estorban). */}
-            {items.length >= 6 ? <Catalogo items={items} /> : <Explorer items={items} label={label} />}
+            {catalogo ? <Catalogo items={items} /> : <Explorer items={items} label={label} />}
           </div>
         </section>
 

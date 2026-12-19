@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
 import PageHero from "@/components/site/PageHero";
-import Calculadora from "@/components/site/Calculadora";
+import Calculadora, { LOTES_VENADOS } from "@/components/site/Calculadora";
 import { getPropertyBySlug } from "@/lib/properties";
 
 export const revalidate = 300;
@@ -23,7 +23,7 @@ export default async function CalculadoraPage() {
         <PageHero
           eyebrow="Calculadora"
           title="¿Cuánto pagarías al mes por tu lote?"
-          sub="Precio por m² × metros = total. Das el enganche y el resto en mensualidades fijas sin intereses."
+          sub="Metros × precio por m² = total. Das el enganche y el resto lo pagas en mensualidades fijas, sin intereses."
           crumbs={[{ href: "/calculadora", label: "Calculadora" }]}
         />
         <section className="py-10 sm:py-14">
@@ -35,8 +35,9 @@ export default async function CalculadoraPage() {
                 moneda: v?.moneda ?? "USD",
                 enganchePct: v?.enganchePct ?? 10,
                 plazoMeses: v?.plazoMeses ?? 120,
-                plusvaliaPct: v?.plusvaliaPct ?? 8,
+                plusvaliaPct: v?.plusvaliaPct ?? 4,
                 titulo: v?.title ?? "Los Venados",
+                tipos: LOTES_VENADOS,
               }}
             />
           </div>
