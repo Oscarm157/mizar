@@ -8,6 +8,8 @@ export type LeadContext = {
   mensaje?: string;
   /** Perfil ya conocido (p. ej. "Broker" o "Dueño de terreno"). */
   perfil?: string;
+  /** Enlace que se ofrece al enviar (p. ej. la corrida en PDF). */
+  descarga?: { href: string; label: string };
 };
 
 declare global {

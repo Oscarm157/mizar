@@ -30,7 +30,9 @@ export default function LeadForm({
   compact = false,
   redirectOnDone = false,
   perfil: perfilInicial,
+  descarga,
 }: {
+  descarga?: { href: string; label: string };
   /** Si no es uno de PERFILES, se envía tal cual y no se muestra el selector. */
   perfil?: string;
   interes?: string;
@@ -91,6 +93,11 @@ export default function LeadForm({
       <div className="rounded-2xl bg-accent-light p-6 text-center">
         <p className="text-[1.15rem] font-semibold text-navy">¡Listo! Recibimos tus datos.</p>
         <p className="mt-1.5 text-[0.92rem] text-ink">Un asesor te escribe en horario hábil, normalmente el mismo día.</p>
+        {descarga && (
+          <a href={descarga.href} target="_blank" rel="noopener" className="btn-primary mt-5 justify-center">
+            {descarga.label}
+          </a>
+        )}
       </div>
     );
   }

@@ -130,6 +130,15 @@ export default function Calculadora({
     fijo ? "" : `lote ${tipo.label.toLowerCase()} de ${m2} m² a ${fmt(tipo.precioM2)}/m², `
   }total ${fmt(r.total)}, enganche ${enganchePct}% (${fmt(r.enganche)}), ${plazo} mensualidades de ${fmt(r.mensualidad)}.`;
 
+  const corridaHref = `/calculadora/corrida?${new URLSearchParams({
+    t: defaults.titulo ?? "Los Venados",
+    ...(fijo ? { total: String(fijo) } : { tipo: tipos.length > 1 ? tipo.label : "", m2: String(m2), p: String(tipo.precioM2) }),
+    mon: moneda,
+    e: String(enganchePct),
+    n: String(plazo),
+    pv: String(plusvalia),
+  })}`;
+
   return (
     <div className={`grid gap-6 ${compact ? "" : "lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-10"}`}>
       <div className="space-y-6 rounded-3xl border border-line bg-white p-5 sm:p-7">
@@ -294,11 +303,12 @@ export default function Calculadora({
               title: "Te mandamos esta corrida",
               interes: defaults.titulo ?? "Lote con financiamiento",
               mensaje: resumen,
+              descarga: { href: corridaHref, label: "Descargar mi corrida (PDF)" },
             });
           }}
           className="btn-accent mt-6 w-full justify-center !py-3.5 text-center"
         >
-          Quiero esta corrida
+          Recibir mi corrida en PDF
         </button>
         <p className="mt-2 text-center text-[0.72rem] text-white/55">
           Ejercicio ilustrativo. Precios y disponibilidad los confirma un asesor.
