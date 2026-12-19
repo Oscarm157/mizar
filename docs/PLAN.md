@@ -6,7 +6,7 @@ respaldo de Webflow) y no se toca el modelo de datos salvo que el diseño lo
 exija. Si una pantalla necesita un dato nuevo, se anota aquí en "Pendiente de
 datos" en vez de cambiar la base a medio diseño.
 
-## Fase 1 · UX/UI (en curso)
+## Fase 1 · UX/UI (hecha: sitio público, admin y CRM)
 
 Dirección visual (evolución del sitio actual, no reemplazo):
 
@@ -39,10 +39,16 @@ comparar contra `docs/CRITERIOS.md` y contra el sitio original → corregir.
 
 ## Fase 2 · Datos y producción
 
-- Base en Neon, variables en Vercel, token de Blob y llave de Anthropic.
+Estado: producción en https://mizar-mu.vercel.app con Neon y variables en
+Vercel (leads y admin probados). El dominio actual sigue en uso: se conecta al
+final, cuando el cliente apruebe el sitio nuevo.
+
+- Pendiente: token de Blob (fotos desde el admin), llave de Anthropic (chat),
+  Resend (aviso de lead por correo).
 - Importación final del inventario y fotos de Los Venados.
 - Pruebas de punta a punta de leads (formulario, chat, lona, UTMs) en prod.
-- Dominio, redirecciones 301 verificadas, Search Console, GTM/Pixel en vivo.
+- Al final, tras la aprobación del cliente: dominio, redirecciones 301
+  verificadas, NEXT_PUBLIC_SITE_URL, Search Console, GTM/Pixel en vivo.
 
 ## Pendiente de datos (lo pide el diseño, se resuelve en fase 2)
 
