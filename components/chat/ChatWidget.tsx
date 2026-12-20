@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { X, ArrowUp, RotateCcw } from "lucide-react";
-import ReactMarkdown from "react-markdown";
+import { X, ArrowUp, ArrowRight, RotateCcw, Maximize2, Minimize2 } from "lucide-react";
+import Link from "next/link";
+import ReactMarkdown, { type Components } from "react-markdown";
 import ChatGraphic from "./ChatGraphic";
 import { waLink } from "@/lib/contact";
 import { openLead } from "@/lib/ui-events";
-import { useChatStore, type Qualification } from "./useChatStore";
+import { useChatStore, type ChatCard, type Qualification } from "./useChatStore";
 
 const STEPS: { key: keyof Qualification; label: string }[] = [
   { key: "perfil", label: "Perfil" },
@@ -24,6 +25,67 @@ const SUGERENCIAS = [
   "¿Qué es una cesión de derechos?",
   "Soy broker, ¿cómo trabajamos?",
 ];
+
+// Estilos del Markdown del chat. Las listas son el "desglose": cada renglón separado por una línea, como un recibo.
+const MD: Components = {
+                          p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+                          strong: ({ children }) => <strong className="font-bold">{children}</strong>,
+                          // Las listas son el "desglose": cada renglón separado por una línea, como un recibo.
+                          ul: ({ children }) => (
+                            <ul className="mb-2 divide-y divide-line rounded-xl border-2 border-line bg-white px-3 last:mb-0">{children}</ul>
+                          ),
+                          ol: ({ children }) => <ol className="mb-2 list-decimal space-y-1 pl-5 last:mb-0">{children}</ol>,
+                          li: ({ children }) => <li className="py-1.5 tabular-nums">{children}</li>,
+                          hr: () => <hr className="my-2 border-line" />,
+                          a: ({ children, href }) => (
+                            <a href={href} className="font-semibold text-accent-dark underline underline-offset-2">
+                              {children}
+                            </a>
+                          ),
+                        };
+
+/** Separa la pregunta final del mensaje para resaltarla: el visitante no debe pasarla de largo. */
+function splitQuestion(content: string, streaming: boolean): { body: string; question: string } {
+  if (streaming) return { body: content, question: "" };
+  const m = content.trimEnd().match(/^([\s\S]*?)(¿[^¿?\n]{3,200}\?)$/);
+  if (!m) return { body: content, question: "" };
+  return { body: m[1].trimEnd(), question: m[2] };
+}
+
+/** Fichas mega resumidas, deslizables: foto, precio y botón para abrir la propiedad. */
+function ChatCarousel({ items, onGo }: { items: ChatCard[]; onGo: () => void }) {
+  return (
+    <div className="no-scrollbar -mx-3.5 mt-2 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-3.5 pb-1">
+      {items.map((c) => (
+        <Link
+          key={c.slug}
+          href={`/propiedades/${c.slug}`}
+          onClick={() => {
+            if (window.innerWidth < 768) onGo();
+          }}
+          className="flex w-[200px] shrink-0 snap-start md:w-[210px] flex-col overflow-hidden rounded-xl border-2 border-line bg-white"
+        >
+          <span className="relative block h-[104px] w-full bg-surface">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={c.image} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <span className="absolute left-2 top-2 rounded-md bg-navy/90 px-1.5 py-0.5 text-[0.66rem] font-semibold text-white">{c.tag}</span>
+            {c.off ? (
+              <span className="absolute right-2 top-2 rounded-md bg-accent px-1.5 py-0.5 text-[0.7rem] font-bold text-white">-{c.off}%</span>
+            ) : null}
+          </span>
+          <span className="flex flex-1 flex-col px-2.5 py-2">
+            <span className="truncate text-[0.88rem] font-bold leading-tight text-navy">{c.title}</span>
+            <span className="truncate text-[0.76rem] text-ink">{c.place}</span>
+            <span className="mt-1 text-[0.92rem] font-bold tabular-nums text-navy">{c.price}</span>
+            <span className="mt-2 inline-flex items-center justify-center gap-1 rounded-lg bg-navy px-2 py-1.5 text-[0.8rem] font-semibold text-white">
+              Ver propiedad <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 function Typing() {
   return (
@@ -44,6 +106,7 @@ export default function ChatWidget() {
   const s = useChatStore();
   const pathname = usePathname() ?? "";
   const [input, setInput] = useState("");
+  const [big, setBig] = useState(false);
   const [panelStyle, setPanelStyle] = useState<React.CSSProperties>({});
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -126,7 +189,7 @@ export default function ChatWidget() {
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.28 }}
             style={panelStyle}
-            className="fixed inset-0 z-[130] flex flex-col overflow-hidden bg-white md:inset-auto md:bottom-6 md:right-6 md:h-[min(640px,calc(100dvh-48px))] md:w-[400px] md:rounded-[1.5rem] md:border md:border-line md:shadow-card-float"
+            className={`fixed inset-0 z-[130] flex flex-col overflow-hidden bg-white md:inset-auto md:bottom-6 md:right-6 md:rounded-[1.5rem] md:border-2 md:border-line md:shadow-card-float md:transition-[width,height] md:duration-200 ${big ? "md:h-[calc(100dvh-48px)] md:w-[min(760px,calc(100vw-48px))]" : "md:h-[min(640px,calc(100dvh-48px))] md:w-[400px]"}`}
             role="dialog"
             aria-label="Asistente de Mizar"
           >
@@ -147,6 +210,15 @@ export default function ChatWidget() {
                     <RotateCcw className="h-4 w-4" />
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => setBig((v) => !v)}
+                  aria-label={big ? "Reducir chat" : "Ampliar chat"}
+                  title={big ? "Reducir" : "Ampliar"}
+                  className="hidden rounded-full p-2 text-white/80 hover:bg-white/10 md:inline-flex"
+                >
+                  {big ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+                </button>
                 <button type="button" onClick={s.closeChat} aria-label="Cerrar chat" className="rounded-full p-2 hover:bg-white/10">
                   <X className="h-5 w-5" />
                 </button>
@@ -190,26 +262,20 @@ export default function ChatWidget() {
                   <div key={m.id} className="max-w-[90%] rounded-2xl rounded-tl-md bg-surface px-3.5 py-2.5 text-[0.9rem] leading-relaxed text-navy">
                     {m.graphic && m.content && <ChatGraphic id={m.graphic} />}
                     {m.content ? (
-                      <ReactMarkdown
-                        components={{
-                          p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-                          strong: ({ children }) => <strong className="font-bold">{children}</strong>,
-                          // Las listas son el "desglose": cada renglón separado por una línea, como un recibo.
-                          ul: ({ children }) => (
-                            <ul className="mb-2 divide-y divide-line rounded-xl border-2 border-line bg-white px-3 last:mb-0">{children}</ul>
-                          ),
-                          ol: ({ children }) => <ol className="mb-2 list-decimal space-y-1 pl-5 last:mb-0">{children}</ol>,
-                          li: ({ children }) => <li className="py-1.5 tabular-nums">{children}</li>,
-                          hr: () => <hr className="my-2 border-line" />,
-                          a: ({ children, href }) => (
-                            <a href={href} className="font-semibold text-accent-dark underline underline-offset-2">
-                              {children}
-                            </a>
-                          ),
-                        }}
-                      >
-                        {m.content}
-                      </ReactMarkdown>
+                      (() => {
+                        const { body, question } = splitQuestion(m.content, i === s.messages.length - 1 && s.isStreaming);
+                        return (
+                          <>
+                            {body && <ReactMarkdown components={MD}>{body}</ReactMarkdown>}
+                            {m.properties && m.properties.length > 0 && <ChatCarousel items={m.properties} onGo={s.closeChat} />}
+                            {question && (
+                              <p className="mt-2.5 rounded-xl border-l-4 border-accent bg-white px-3 py-2.5 text-[0.95rem] font-semibold leading-snug text-navy shadow-card-sm">
+                                {question}
+                              </p>
+                            )}
+                          </>
+                        );
+                      })()
                     ) : (
                       i === s.messages.length - 1 && <Typing />
                     )}

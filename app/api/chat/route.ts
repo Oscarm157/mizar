@@ -3,6 +3,10 @@ import type { Tool } from "@anthropic-ai/sdk/resources";
 import { z } from "zod";
 import { PERSONA } from "@/lib/chat/persona";
 import { buildKnowledge } from "@/lib/chat/knowledge";
+import { getProperties } from "@/lib/properties";
+import { categoriaInfo, priceLabel, totalPrice } from "@/components/propiedades/data";
+import { coverImage } from "@/lib/cover-image";
+import { stateName } from "@/lib/mexicoStates";
 
 export const runtime = "nodejs";
 
@@ -66,7 +70,41 @@ const TOOLS: Tool[] = [
       required: ["id"],
     },
   },
+  {
+    name: "show_properties",
+    description:
+      "Muestra en el chat un carrusel de fichas (foto, precio y botón Ver propiedad) debajo de tu texto. Llámala SIEMPRE que recomiendes o menciones propiedades concretas del catálogo, de 1 a 6, con el slug de cada ficha (lo que va después de /propiedades/). No describas esas propiedades en el texto: las fichas ya muestran nombre, ciudad, precio y descuento.",
+    input_schema: {
+      type: "object",
+      properties: {
+        slugs: { type: "array", items: { type: "string" }, description: "Slugs de las fichas, la más recomendable primero" },
+      },
+      required: ["slugs"],
+    },
+  },
 ];
+
+/** Fichas resumidas para el carrusel del chat: solo propiedades publicadas (el slug se valida aquí). */
+async function chatCards(slugs: unknown) {
+  if (!Array.isArray(slugs)) return [];
+  const props = await getProperties();
+  const out: { slug: string; title: string; place: string; price: string; tag: string; off: number | null; image: string }[] = [];
+  for (const raw of slugs.slice(0, 6)) {
+    const slug = String(raw).replace(/^.*\/propiedades\//, "").trim();
+    const p = props.find((x) => x.slug === slug);
+    if (!p || out.some((c) => c.slug === p.slug)) continue;
+    out.push({
+      slug: p.slug,
+      title: p.title,
+      place: `${p.city}, ${stateName(p.estado)}`,
+      price: `${p.categoria === "desarrollo" && p.precioM2 && totalPrice(p) ? "Desde " : ""}${priceLabel(p)}${totalPrice(p) && p.moneda === "MXN" ? " MXN" : ""}`,
+      tag: categoriaInfo[p.categoria].short,
+      off: p.descuentoPct ?? null,
+      image: coverImage(p).src,
+    });
+  }
+  return out;
+}
 
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX = 15;
@@ -163,7 +201,13 @@ export async function POST(req: Request) {
           const final = await stream.finalMessage();
           add(final.usage);
           const tools = final.content.filter((b) => b.type === "tool_use");
-          for (const b of tools) if (b.type === "tool_use") emit({ type: "tool_call", tool: b.name, input: b.input });
+          for (const b of tools) {
+            if (b.type !== "tool_use") continue;
+            if (b.name === "show_properties") {
+              const items = await chatCards((b.input as { slugs?: unknown })?.slugs);
+              if (items.length) emit({ type: "properties", items });
+            } else emit({ type: "tool_call", tool: b.name, input: b.input });
+          }
           return { text, final, tools };
         };
 

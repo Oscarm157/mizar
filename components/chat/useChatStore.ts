@@ -18,7 +18,10 @@ export type Message = {
   fallback?: boolean;
   /** Gráfico explicativo que acompaña la respuesta (ver ChatGraphic). */
   graphic?: GraphicId;
+  /** Fichas resumidas que acompañan la respuesta, en carrusel. */
+  properties?: ChatCard[];
 };
+export type ChatCard = { slug: string; title: string; place: string; price: string; tag: string; off: number | null; image: string };
 export type LeadInfo = { name?: string; email?: string; phone?: string };
 export type Qualification = {
   perfil?: string;
@@ -136,6 +139,10 @@ export const useChatStore = create<ChatState>()(
               const evt = JSON.parse(raw);
               if (evt.type === "text") acc += evt.text;
               if (evt.type === "error") acc += evt.message;
+              if (evt.type === "properties" && Array.isArray(evt.items)) {
+                const properties = (evt.items as ChatCard[]).slice(0, 6);
+                set((s) => ({ messages: s.messages.map((m) => (m.id === assistantId ? { ...m, properties } : m)) }));
+              }
               if (evt.type === "tool_call" && evt.tool === "suggest_replies") {
                 set({ suggestedReplies: (evt.input?.options ?? []).slice(0, 4) });
               }
