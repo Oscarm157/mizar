@@ -68,7 +68,7 @@ export default function ConsentBanner() {
                   href="/cookies"
                   className="font-semibold text-brand underline-offset-2 hover:underline"
                 >
-                  Política de cookies
+                  Aviso de privacidad
                 </Link>
                 .
               </p>

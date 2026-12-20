@@ -33,7 +33,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Mizar Credit | Terrenos con financiamiento y propiedades en todo México",
   description:
-    "Lotes en Tijuana con 10% de enganche y hasta 120 meses sin intereses, casas con entrega inmediata y oportunidades en los 32 estados. Asesoría personal, escrituras en orden.",
+    "Lotes en Tijuana con 10% de enganche y hasta 120 meses sin intereses, casas con entrega inmediata y propiedades en varios estados del país. Asesoría personal, escrituras en orden.",
   alternates: { canonical: "/" },
 };
 
@@ -55,7 +55,7 @@ export default async function Home() {
         "Mizar Credit vende terrenos con financiamiento directo y propiedades con descuento en todo México: casas con entrega inmediata, desarrollos y cesiones de derechos.",
       "home.venados.title": "Los Venados",
       "home.venados.sub":
-        "218 lotes a minutos de Rancho Casián y la salida a Tecate. Terreno con escritura, en una zona que está creciendo.",
+        "218 lotes en la salida a Tecate, cerca de Rancho Casián. Terreno con escritura, en una zona que está creciendo.",
       "home.finder.title": "¿No sabes por dónde empezar?",
       "home.finder.sub": "Contesta tres preguntas y te decimos cuántas opciones hay para ti.",
       "home.cta.title": "¿Dudas? Te asesoramos sin costo",
@@ -91,7 +91,7 @@ export default async function Home() {
     ["Enganche", `${v.enganchePct}% para apartar`],
     ["Plazo", `${v.plazoMeses} meses sin intereses`],
     ["Papeles", "Escritura, no ejido"],
-    ["Ubicación", "Rancho Casián, salida a Tecate"],
+    ["Ubicación", "Salida a Tecate, cerca de Rancho Casián"],
   ];
 
   return (
@@ -144,7 +144,7 @@ export default async function Home() {
               <div>
                 <p className="inline-flex items-center gap-1.5 text-[1.05rem] font-semibold text-accent sm:text-[1.25rem]">Propiedades en todo México</p>
                 <h2 className="mt-4 text-balance font-display text-[1.95rem] font-bold leading-[1.1] tracking-tight sm:text-[2.4rem] lg:text-[2.6rem]">
-                  Busca entre {totalPublicadas > 0 && <span className="text-accent">+{totalPublicadas} </span>}propiedades
+                  Busca entre {totalPublicadas > 0 && <span className="text-accent">{totalPublicadas} </span>}propiedades
                 </h2>
                 <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">Casas, departamentos, terrenos y cesiones en todo México. Busca por ciudad o entra por categoría.</p>
                 <ul className="mt-6 flex flex-wrap gap-2">
@@ -261,7 +261,7 @@ export default async function Home() {
                   Foto de la zona
                 </span>
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 to-transparent px-4 pb-4 pt-12 text-[0.95rem] font-semibold text-white">
-                  218 lotes · Rancho Casián, salida a Tecate
+                  218 lotes · salida a Tecate, cerca de Rancho Casián
                 </span>
               </Link>
             </div>

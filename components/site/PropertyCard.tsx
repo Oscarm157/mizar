@@ -28,9 +28,9 @@ export default function PropertyCard({
   const mensual = monthlyPayment(p);
   const cover = coverImage(p);
   const isCesion = p.categoria === "cesion";
-  // Precio anterior: valor estimado (cesiones) o el que implica el descuento.
+  // Valor estimado guardado (el mismo de la ficha); si no hay, el que implica el descuento.
   const antes =
-    (isCesion && p.valorEstimado) ||
+    p.valorEstimado ||
     (p.descuentoPct && p.precio ? Math.round(p.precio / (1 - p.descuentoPct / 100) / 1000) * 1000 : null);
   // Texto en lugar de íconos: "160 m² terreno · 3 rec." se entiende sin adivinar.
   const specs = [
@@ -106,7 +106,7 @@ export default function PropertyCard({
 
         <div className={`mt-auto pt-4 ${wide ? "lg:mt-0" : ""}`}>
           <div className="flex flex-wrap items-baseline gap-x-2.5 border-t border-line pt-3.5">
-            <p className="text-[1.4rem] font-bold leading-tight tracking-tight text-navy">{priceLabel(p)}
+            <p className="text-[1.4rem] font-bold leading-tight tracking-tight text-navy">{p.categoria === "desarrollo" && p.precioM2 && totalPrice(p) ? "Desde " : ""}{priceLabel(p)}
               {p.moneda === "MXN" && totalPrice(p) ? <span className="ml-1 text-[0.75rem] font-semibold tracking-normal text-ink">MXN</span> : null}
             </p>
           </div>
@@ -120,7 +120,7 @@ export default function PropertyCard({
                 Ahorras {formatMoney(ahorro, p.moneda)}
               </span>
               <span className="whitespace-nowrap text-[0.92rem] font-medium text-ink">
-                Antes <span className="line-through decoration-accent decoration-2">{formatMoney(antes, p.moneda)}</span>
+                Valor estimado <span className="line-through decoration-accent decoration-2">{formatMoney(antes, p.moneda)}</span>
               </span>
             </p>
           ) : null}

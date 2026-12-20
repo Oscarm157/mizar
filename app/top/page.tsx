@@ -18,8 +18,8 @@ export default async function Page() {
       preset="top"
       crumb={{ href: "/top", label: "Propiedades TOP" }}
       eyebrow="Propiedades TOP"
-      title="Las mejores oportunidades de la semana"
-      sub="Seleccionadas por nuestro equipo: precio, ubicación y potencial de plusvalía."
+      title="Nuestra selección de propiedades"
+      sub="TOP son las opciones que nuestro equipo recomienda por precio, ubicación y potencial."
       items={items}
       label="Propiedades destacadas"
       faqKey="mizar"

@@ -9,7 +9,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Propiedades por estado",
-  description: "Encuentra lotes, casas y oportunidades de inversión en los 32 estados de México.",
+  description: "Encuentra lotes, casas y oportunidades de inversión en varios estados de México.",
   alternates: { canonical: "/estados" },
 };
 

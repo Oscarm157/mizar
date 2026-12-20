@@ -9,7 +9,7 @@ import LeadForm from "./LeadForm";
 const MOTIVOS: Record<string, string> = {
   vender: "Vender mi propiedad",
   lote: "Lote con financiamiento",
-  casa: "Casa o depa con entrega inmediata",
+  casa: "Casa o departamento con entrega inmediata",
   cesion: "Cesión de derechos",
 };
 

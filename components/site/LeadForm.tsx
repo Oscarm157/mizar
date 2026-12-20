@@ -10,7 +10,7 @@ import { trackEvent } from "@/lib/analytics";
 export const PERFILES = ["Inversionista", "Broker", "Comprador para vivir"] as const;
 export const INTERESES = [
   "Lote con financiamiento",
-  "Casa o depa con entrega inmediata",
+  "Casa o departamento con entrega inmediata",
   "Terreno o macrolote",
   "Compra-venta",
   "Cesión de derechos",

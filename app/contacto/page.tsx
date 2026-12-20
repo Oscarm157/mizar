@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default async function ContactoPage() {
   const c = await getContact();
   const canales = [
-    { icon: MessageCircle, label: "WhatsApp", value: "Respuesta en minutos", href: c.wa() },
+    { icon: MessageCircle, label: "WhatsApp", value: "Respuesta en minutos, en horario de oficina", href: c.wa() },
     { icon: Phone, label: "Teléfono", value: c.phoneDisplay, href: c.tel },
     { icon: Mail, label: "Correo", value: c.email, href: `mailto:${c.email}` },
   ];

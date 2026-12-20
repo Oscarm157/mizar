@@ -89,7 +89,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         {
           src: cover.src,
           alt: cover.zona ? `${stateName(p.estado)}, foto de la zona` : `${p.title}, ${p.city}`,
-          caption: cover.zona ? `Foto de la zona · las fotos de ${p.title} vienen pronto` : undefined,
+          caption: cover.zona ? "Foto de referencia de la zona. Próximamente, fotos del desarrollo." : undefined,
         },
       ];
 
@@ -462,7 +462,7 @@ const ETAPAS = [
     key: "intermedia",
     label: "Intermedia",
     titulo: "Etapa intermedia: buen descuento, camino avanzado",
-    texto: "Parte del proceso ya está recorrido. Como referencia, uno que inicia tarda de 24 a 30 meses y uno avanzado de 10 a 12, según la ciudad.",
+    texto: "Parte del proceso ya está recorrida. Como referencia, uno que inicia tarda de 24 a 30 meses y uno avanzado de 10 a 12, según la ciudad.",
   },
   {
     key: "final",
@@ -559,8 +559,9 @@ function CesionInfo({ etapa, descuentoPct, ahorro }: { etapa?: string | null; de
           {descuentoPct ? `Por qué cuesta ${descuentoPct}% menos` : "Por qué cuesta menos"}
         </h2>
         <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-white/80">
-          Compras ante notario los derechos del crédito hipotecario y de adjudicación de esta propiedad. Como entras antes
-          de que termine el proceso legal, pagas menos que su valor de mercado
+          {t.includes("sin posesi")
+            ? "La propiedad sigue ocupada: la compras a tu nombre y la recibes cuando se recupera la posesión. Por esa espera pagas menos que su valor de mercado"
+            : "Compras ante notario los derechos del crédito hipotecario y de adjudicación de esta propiedad. Como entras antes de que termine el proceso legal, pagas menos que su valor de mercado"}
           {ahorro ? (
             <>
               : <strong className="text-accent">{ahorro} de ahorro</strong>.

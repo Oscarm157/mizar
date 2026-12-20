@@ -86,7 +86,7 @@ export function KpiCards({ totals }: { totals: DashboardMetrics["totals"] }) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="flex min-h-[132px] flex-col bg-white p-5"
+              className={`flex min-h-[132px] flex-col bg-white p-5 ${c.hero ? "col-span-2 sm:col-span-1" : ""}`}
             >
               <p className="text-[12px] font-medium text-ink">{c.label}</p>
 

@@ -28,6 +28,9 @@ const tabClass = (active: boolean) =>
     active ? "text-navy after:bg-accent" : "text-navy/75 after:bg-transparent hover:text-navy hover:after:bg-accent/40"
   }`;
 
+const mRow = (active: boolean) =>
+  `flex items-center justify-between gap-3 border-b border-line py-3 text-[1.05rem] font-semibold ${active ? "text-accent" : "text-navy"}`;
+
 export default function Navbar({ dark = false }: { dark?: boolean }) {
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
@@ -163,36 +166,81 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
 
       {open && (
         <div className="fixed inset-0 top-16 z-[95] overflow-y-auto bg-white lg:hidden">
-          <nav className="container-x flex flex-col py-4" aria-label="Móvil">
-            {[{ label: "Inicio", href: "/" }, ...INVENTARIO, VENADOS, CONTACTO].map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="flex items-center justify-between border-b border-line py-4 text-[1.05rem] font-semibold text-navy"
-              >
-                {item.label}
-                <ChevronRight className="h-5 w-5 text-ink/50" />
+          <nav className="container-x flex min-h-full flex-col pb-4 pt-2" aria-label="Móvil">
+            <Link href="/" className={mRow(pathname === "/")}>
+              Inicio
+              <ChevronRight className="h-5 w-5 text-ink/50" />
+            </Link>
+
+            <p className="mt-3 text-[0.72rem] font-bold uppercase tracking-[0.08em] text-ink/70">Inventario de propiedades</p>
+            <div className="mt-1.5 divide-y divide-line overflow-hidden rounded-2xl border-2 border-line">
+              {INVENTARIO.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex items-center justify-between gap-3 px-4 py-2.5 ${active ? "bg-navy" : "bg-white active:bg-brand-light"}`}
+                  >
+                    <span className="min-w-0">
+                      <span className={`block text-[1rem] font-semibold leading-tight ${active ? "text-white" : "text-navy"}`}>{item.label}</span>
+                      <span className={`block truncate text-[0.8rem] ${active ? "text-white/75" : "text-ink/75"}`}>{item.hint}</span>
+                    </span>
+                    <ChevronRight className={`h-5 w-5 shrink-0 ${active ? "text-white/70" : "text-ink/50"}`} />
+                  </Link>
+                );
+              })}
+            </div>
+
+            <Link href={VENADOS.href} className={`mt-2 ${mRow(isActive(pathname, VENADOS.href))}`}>
+              <span>
+                <span className="block leading-tight">Desarrollo Los Venados</span>
+                <span className="block text-[0.8rem] font-normal text-ink/75">Terrenos a mensualidades en Tijuana</span>
+              </span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-ink/50" />
+            </Link>
+            <Link href={CONTACTO.href} className={mRow(isActive(pathname, CONTACTO.href))}>
+              {CONTACTO.label}
+              <ChevronRight className="h-5 w-5 text-ink/50" />
+            </Link>
+
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Link href="/calculadora" className="rounded-xl border-2 border-line px-3 py-2.5 text-center text-[0.9rem] font-semibold text-navy">
+                Calculadora
               </Link>
-            ))}
-            <Link href="/calculadora" className="flex items-center justify-between border-b border-line py-4 text-[1.05rem] font-semibold text-navy">
-              Calculadora de mensualidades
-              <ChevronRight className="h-5 w-5 text-ink/50" />
-            </Link>
-            <Link href="/estados" className="flex items-center justify-between border-b border-line py-4 text-[1.05rem] font-semibold text-navy">
-              Propiedades por estado
-              <ChevronRight className="h-5 w-5 text-ink/50" />
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                openChat();
-              }}
-              className="btn-accent mt-6 w-full !py-4"
-            >
-              <MessageCircle className="h-5 w-5" />
-              Chatear con la asesora Mariana
-            </button>
+              <Link href="/estados" className="rounded-xl border-2 border-line px-3 py-2.5 text-center text-[0.9rem] font-semibold text-navy">
+                Por estado
+              </Link>
+            </div>
+
+            <div className="mt-auto grid gap-2 pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  openChat();
+                }}
+                className="btn-accent w-full !py-3.5"
+              >
+                <MessageCircle className="h-5 w-5" />
+                Chatear con la asesora Mariana
+              </button>
+              <a
+                href={waLink()}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setOpen(false);
+                  openWhatsApp();
+                }}
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#17a34a] py-3.5 text-[1rem] font-bold text-white"
+              >
+                WhatsApp
+                <ArrowUpRight className="h-[1.15rem] w-[1.15rem]" strokeWidth={2.6} />
+              </a>
+            </div>
           </nav>
         </div>
       )}

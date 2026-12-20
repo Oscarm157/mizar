@@ -5,7 +5,7 @@ import PageHero from "@/components/site/PageHero";
 import { getContact } from "@/lib/site-contact";
 
 export const metadata: Metadata = {
-  title: "Política de privacidad",
+  title: "Aviso de privacidad",
   description: "Cómo Mizar Credit recopila, usa y protege tus datos personales.",
   alternates: { canonical: "/aviso-de-privacidad" },
 };
@@ -27,8 +27,8 @@ export default async function AvisoPrivacidadPage() {
       <main>
         <PageHero
           eyebrow="Legal"
-          title="Política de privacidad"
-          crumbs={[{ href: "/aviso-de-privacidad", label: "Política de privacidad" }]}
+          title="Aviso de privacidad"
+          crumbs={[{ href: "/aviso-de-privacidad", label: "Aviso de privacidad" }]}
         />
         <article className="container-x py-12 lg:py-16">
           <div className="mx-auto max-w-[70ch] space-y-6 text-[1rem] leading-relaxed text-ink">
@@ -37,9 +37,9 @@ export default async function AvisoPrivacidadPage() {
               personales.
             </p>
             <p>
-              Hemos adoptado esta Política de privacidad, que determina cómo procesamos la información recopilada
+              Hemos adoptado este Aviso de privacidad, que determina cómo procesamos la información recopilada
               por {site}, que también proporciona las razones por las que debemos recopilar ciertos datos
-              personales sobre ti. Por lo tanto, debes leer esta Política de privacidad antes de usar el sitio web
+              personales sobre ti. Por lo tanto, debes leer este Aviso de privacidad antes de usar el sitio web
               de {site}.
             </p>
             <p>Cuidamos tus datos personales y nos comprometemos a garantizar su confidencialidad y seguridad.</p>
