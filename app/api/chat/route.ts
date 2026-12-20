@@ -140,7 +140,7 @@ export async function POST(req: Request) {
 
       try {
         const run = async (msgs: Anthropic.MessageParam[]) => {
-          const stream = anthropic.messages.stream({ model: MODEL, max_tokens: 700, system, messages: msgs, tools: TOOLS });
+          const stream = anthropic.messages.stream({ model: MODEL, max_tokens: 900, system, messages: msgs, tools: TOOLS });
           let text = "";
           for await (const ev of stream) {
             if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
@@ -155,22 +155,25 @@ export async function POST(req: Request) {
           return { text, final, tools };
         };
 
-        const first = await run(trimmed);
-        // Si el modelo solo llamó herramientas sin texto, se le devuelve el
-        // resultado para que conteste al visitante.
-        if (!first.text && first.tools.length) {
-          await run([
-            ...trimmed,
-            { role: "assistant", content: first.final.content },
+        // Si el modelo se detiene para llamar una herramienta (a veces a media
+        // respuesta), se le devuelve el resultado para que termine de contestar.
+        // Sin esto la respuesta quedaba cortada.
+        let msgs: Anthropic.MessageParam[] = trimmed;
+        for (let i = 0; i < 4; i++) {
+          const turn = await run(msgs);
+          if (turn.final.stop_reason !== "tool_use" || !turn.tools.length) break;
+          msgs = [
+            ...msgs,
+            { role: "assistant", content: turn.final.content },
             {
               role: "user",
-              content: first.tools.map((b) => ({
+              content: turn.tools.map((b) => ({
                 type: "tool_result" as const,
                 tool_use_id: b.type === "tool_use" ? b.id : "",
-                content: "Guardado.",
+                content: "Guardado. Continúa tu respuesta donde la dejaste, sin repetir lo ya dicho.",
               })),
             },
-          ]);
+          ];
         }
       } catch (err) {
         console.error("chat error", err);
