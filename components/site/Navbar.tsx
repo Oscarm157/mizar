@@ -150,7 +150,7 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
                     <p className="text-[0.72rem] font-bold uppercase tracking-[0.16em] text-ink/70">Desarrollo destacado</p>
                     <Link href={VENADOS.href} className="group/card relative mt-3 block h-[15.5rem] overflow-hidden rounded-2xl bg-navy">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/img/propiedades/los-venados.webp" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                      <img src="/img/propiedades/los-venados-terreno.webp" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
                       <span className="absolute inset-0 bg-gradient-to-t from-navy via-navy/55 to-navy/10" />
                       <span className="absolute inset-x-0 bottom-0 p-5 text-white">
                         <span className="inline-block rounded-full bg-white/15 px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-[0.08em] backdrop-blur">Tijuana, B.C.</span>

@@ -251,10 +251,10 @@ export default function Cotizador({ asesor }: { asesor?: string }) {
 
       <div className="relative mt-3 h-[42mm] overflow-hidden rounded-xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/img/propiedades/los-venados.webp" alt="" className="h-full w-full object-cover" />
+        <img src="/img/propiedades/los-venados-terreno.webp" alt="" className="h-full w-full object-cover" />
         <div className="absolute inset-x-0 bottom-0 bg-navy/85 px-4 py-2 text-white">
           <p className="text-[15px] font-bold leading-tight">Desarrollo Los Venados</p>
-          <p className="text-[11px]">Vista aérea del terreno · Blvd. 2000, por la salida a Tecate, Tijuana, B.C.</p>
+          <p className="text-[11px]">Blvd. 2000, por la salida a Tecate, Tijuana, B.C.</p>
         </div>
       </div>
 
