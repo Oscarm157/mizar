@@ -194,8 +194,10 @@ export default function Calculadora({
 
   return (
     <div className={`grid gap-6 ${compact ? "" : "lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-10"}`}>
-      {/* Celular: el resultado viaja pegado arriba mientras mueves los controles. */}
-      <div className="sticky top-[4.25rem] z-20 -mb-2 flex items-center justify-between gap-3 rounded-2xl bg-navy px-4 py-3 text-white shadow-card lg:hidden">
+      {/* Celular: el resultado viaja pegado arriba mientras mueves los controles
+          y se suelta al llegar a la tarjeta de resultado (no se duplica). */}
+      <div className="flex flex-col gap-4 lg:contents">
+      <div className="sticky top-[4.25rem] z-20 flex items-center justify-between gap-3 rounded-xl bg-navy px-4 py-2 text-white shadow-card lg:hidden">
         <div>
           <p className="text-[0.75rem] text-white/70">Tu mensualidad</p>
           <p className="font-display text-[1.35rem] font-bold leading-tight tabular-nums">{fmt(r.mensualidad)}</p>
@@ -301,6 +303,7 @@ export default function Calculadora({
             </p>
           </div>
         </details>
+      </div>
       </div>
 
       <div className="flex flex-col rounded-3xl bg-navy p-5 text-white sm:p-6 lg:sticky lg:top-24">

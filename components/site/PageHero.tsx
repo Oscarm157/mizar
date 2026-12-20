@@ -27,7 +27,7 @@ export default function PageHero({
       <div
         className={`container-x relative pt-[5.5rem] ${
           compact
-            ? "pb-6 sm:pb-8 sm:pt-24 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pt-28"
+            ? "pb-5 sm:pb-8 sm:pt-24 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pt-28"
             : "pb-7 sm:pb-12 sm:pt-28 lg:pt-32"
         }`}
       >
@@ -60,7 +60,7 @@ export default function PageHero({
             {title}
           </h1>
           {sub && (
-            <p className="mt-2 max-w-2xl text-[0.98rem] leading-relaxed text-white/75 sm:text-[1.08rem]">
+            <p className="mt-2 line-clamp-2 max-w-2xl text-[0.95rem] leading-snug text-white/75 sm:line-clamp-none sm:text-[1.08rem] sm:leading-relaxed">
               {sub}
             </p>
           )}

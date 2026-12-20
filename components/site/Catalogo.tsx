@@ -373,15 +373,15 @@ function CatalogoInner({
 
       <div>
         {/* Búsqueda + orden */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <label className="relative flex-1">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <label className="relative min-w-0 flex-1">
             <span className="sr-only">Buscar</span>
             <Search className="pointer-events-none absolute left-4 top-1/2 h-[1.1rem] w-[1.1rem] -translate-y-1/2 text-ink/60" />
             <input
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Ciudad, estado o desarrollo"
+              placeholder="Ciudad o estado"
               className="h-12 w-full rounded-xl border border-line bg-white pl-11 pr-4 text-[1rem] text-navy placeholder:text-ink/60 focus:border-navy/40 focus:outline-none focus:ring-2 focus:ring-navy/10"
             />
           </label>
@@ -389,7 +389,7 @@ function CatalogoInner({
             <button
               type="button"
               onClick={() => setDrawer(true)}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-line bg-white px-4 text-[0.95rem] font-semibold text-navy sm:w-auto"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-line bg-white px-3.5 text-[0.95rem] font-semibold text-navy"
             >
               <SlidersHorizontal className="h-4 w-4" />
               Filtros

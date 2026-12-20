@@ -166,10 +166,25 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 <p className="mt-1.5 flex items-center gap-1.5 text-ink">
                   <MapPin className="h-4 w-4 shrink-0 text-violet" /> {place}
                 </p>
+                {/* Celular: el precio se ve sin bajar; el detalle y los botones van después de la foto. */}
+                <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 lg:hidden">
+                  <span className="font-display text-[1.65rem] font-bold leading-none tracking-tight text-navy">
+                    {priceLabel(p)}
+                    {p.moneda === "MXN" && total ? <span className="ml-1 text-[0.8rem] font-semibold tracking-normal text-ink">MXN</span> : null}
+                  </span>
+                  {p.descuentoPct ? (
+                    <span className="rounded-lg bg-accent px-2.5 py-1 text-[0.95rem] font-bold leading-none text-white">-{p.descuentoPct}%</span>
+                  ) : null}
+                  {mensual ? (
+                    <span className="rounded-md bg-accent-light px-2 py-1 text-[0.88rem] font-semibold text-accent-dark">
+                      {formatMoney(Math.round(mensual), p.moneda)} al mes
+                    </span>
+                  ) : null}
+                </p>
               </div>
 
               {specs.length > 0 && (
-                <dl className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4 border-y-2 border-line py-3 sm:flex sm:gap-0 sm:divide-x sm:divide-line sm:py-0">
+                <dl className="mt-3.5 grid grid-cols-3 gap-x-3 gap-y-2.5 border-y-2 border-line py-2.5 sm:mt-4 sm:flex sm:gap-0 sm:divide-x sm:divide-line sm:py-0">
                   {specs.map((s) => (
                     <div
                       key={s.label}
@@ -178,7 +193,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                       <dt className="flex items-center gap-1.5 text-[0.8rem] text-ink">
                         <s.icon className="hidden h-4 w-4 sm:block" /> <span className="truncate">{s.label}</span>
                       </dt>
-                      <dd className="mt-1 text-[1.15rem] font-semibold text-navy">{s.value}</dd>
+                      <dd className="text-[1.05rem] font-semibold text-navy sm:mt-1 sm:text-[1.15rem]">{s.value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -429,7 +444,7 @@ function PriceBox({
           prompt={`Quiero más información de ${p.title}`}
           className="btn w-full text-white ring-1 ring-white/40 hover:bg-white hover:text-navy"
         >
-          <MessageCircle className="h-4 w-4" /> Preguntar al asesor
+          <MessageCircle className="h-4 w-4" /> Preguntarle a Mariana
         </ChatButton>
       </div>
     </div>

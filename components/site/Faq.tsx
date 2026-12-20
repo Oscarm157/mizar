@@ -23,7 +23,7 @@ export default function Faq({ groups, initial }: { groups: FaqGroup[]; initial?:
               setOpen(0);
             }}
             className={`rounded-full px-4 py-2.5 text-left text-[0.88rem] lg:px-5 lg:py-3 lg:text-[0.9rem] font-semibold transition-colors lg:rounded-2xl ${
-              tab === g.key ? "bg-navy text-white" : "bg-surface text-navy hover:bg-brand-light"
+              tab === g.key ? "border-2 border-navy bg-navy text-white" : "border-2 border-line bg-white text-navy hover:bg-brand-light"
             }`}
           >
             {g.label}

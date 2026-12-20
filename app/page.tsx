@@ -329,7 +329,7 @@ export default async function Home() {
                 </span>
               </div>
               <div>
-                <p className="text-[0.95rem] font-semibold text-accent">Además: nuestro desarrollo de terrenos en Tijuana</p>
+                <p className="text-[0.95rem] font-semibold text-accent">Desarrollo Los Venados · terrenos a mensualidades en Tijuana</p>
                 <h2 className="mt-1 font-display text-[1.75rem] font-bold leading-[1.15] tracking-tight text-navy sm:text-[2.25rem]">
                   <EditableText id="home.venados.title" value={c["home.venados.title"]} />
                 </h2>

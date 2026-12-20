@@ -68,7 +68,7 @@ export default function Cotizador() {
             <span className={campo}>Cliente (opcional)</span>
             <input className="vt-input" value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Nombre del cliente" />
           </label>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
               <span className={campo}>Manzana</span>
               <select
@@ -100,7 +100,7 @@ export default function Cotizador() {
               </select>
             </label>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 items-end gap-3">
             <label className="block">
               <span className={campo}>Precio por m² (USD)</span>
               <input

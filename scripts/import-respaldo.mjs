@@ -118,7 +118,7 @@ await client.query(
     JSON.stringify([
       "Enganche desde 10%",
       "Hasta 10 años para pagar",
-      "Lotes desde 160 m²",
+      "La mayoría de los lotes mide 160 m²",
       "Lotes comerciales en manzana 1",
       "Servicios a pie de lote",
     ]),

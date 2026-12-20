@@ -332,11 +332,11 @@ export default function PropertyManager({
                         </span>
                       </div>
 
-                      <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
+                      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
                         <button
                           type="button"
                           onClick={() => setView({ mode: "form", editingId: p.id, draft: propertyToDraft(p) })}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line py-2 text-[0.8rem] font-semibold text-navy transition-colors hover:border-brand/40"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-line py-2 text-[0.8rem] font-semibold text-navy transition-colors hover:border-brand/40 sm:w-auto sm:flex-1"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           Editar
@@ -346,7 +346,7 @@ export default function PropertyManager({
                           disabled={isPending}
                           onClick={() => handleToggleDestacado(p)}
                           title={p.destacado ? "Quitar de TOP" : "Marcar como TOP"}
-                          className={`grid h-9 w-9 place-items-center rounded-lg border transition-colors disabled:opacity-50 ${
+                          className={`grid h-9 flex-1 place-items-center rounded-lg sm:w-9 sm:flex-none border transition-colors disabled:opacity-50 ${
                             p.destacado
                               ? "border-brand bg-brand-light text-brand"
                               : "border-line text-ink hover:border-brand/40"
@@ -360,7 +360,7 @@ export default function PropertyManager({
                             target="_blank"
                             rel="noopener noreferrer"
                             title="Ver en el sitio"
-                            className="grid h-9 w-9 place-items-center rounded-lg border border-line text-ink transition-colors hover:border-brand/40"
+                            className="grid h-9 flex-1 place-items-center rounded-lg sm:w-9 sm:flex-none border border-line text-ink transition-colors hover:border-brand/40"
                           >
                             <ExternalLink className="h-4 w-4" />
                           </a>
@@ -372,7 +372,7 @@ export default function PropertyManager({
                             if (window.confirm(`¿Eliminar "${p.title}"? No se puede deshacer.`)) handleDelete(p);
                           }}
                           title="Eliminar"
-                          className="grid h-9 w-9 place-items-center rounded-lg border border-line text-ink transition-colors hover:border-red-300 hover:text-red-600 disabled:opacity-50"
+                          className="grid h-9 flex-1 place-items-center rounded-lg sm:w-9 sm:flex-none border border-line text-ink transition-colors hover:border-red-300 hover:text-red-600 disabled:opacity-50"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

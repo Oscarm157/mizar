@@ -14,7 +14,7 @@ function Social({ href, label, d }: { href: string; label: string; d: string }) 
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-accent"
+      className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-accent"
     >
       <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden>
         <path d={d} />
@@ -60,7 +60,23 @@ export default async function Footer() {
           </div>
         </div>
 
-        <div>
+        <details className="group border-y border-white/15 sm:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 text-[0.98rem] font-semibold text-white [&::-webkit-details-marker]:hidden">
+            Propiedades <span className="text-[1.2rem] leading-none text-white/70 group-open:rotate-45">+</span>
+          </summary>
+          <ul className="space-y-1 pb-3 text-[0.95rem] text-white/80">
+            <li><Link className="block py-2" href="/propiedades">Todo el inventario</Link></li>
+            <li><Link className="block py-2" href="/top">Propiedades TOP</Link></li>
+            <li><Link className="block py-2" href="/entregas-inmediatas">Entregas inmediatas</Link></li>
+            <li><Link className="block py-2" href="/terrenos">Terrenos</Link></li>
+            <li><Link className="block py-2" href="/cesiones">Cesiones de derechos</Link></li>
+            <li><Link className="block py-2" href="/propiedades/los-venados">Lotes Los Venados</Link></li>
+            <li><Link className="block py-2" href="/estados">Propiedades por estado</Link></li>
+            <li><Link className="block py-2" href="/calculadora">Calculadora</Link></li>
+          </ul>
+        </details>
+
+        <div className="hidden sm:block">
           <p className="text-[0.95rem] font-semibold text-white">Propiedades</p>
           <ul className="mt-4 space-y-2.5 text-[0.92rem] text-white/75">
             <li><Link className="hover:text-white" href="/propiedades">Buscar propiedades</Link></li>
@@ -74,7 +90,7 @@ export default async function Footer() {
           </ul>
         </div>
 
-        <div>
+        <div className="hidden sm:block">
           <p className="text-[0.95rem] font-semibold text-white">Por estado</p>
           <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[0.88rem] text-white/75 lg:grid-cols-1">
             {estados.filter((e) => e.contador > 0).sort((a, b) => b.contador - a.contador).slice(0, 10).sort((a, b) => a.name.localeCompare(b.name, "es")).map((e) => (

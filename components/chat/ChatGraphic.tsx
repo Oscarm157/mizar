@@ -190,9 +190,9 @@ function Plusvalia() {
 
 function WideBox({ children, note }: { children: React.ReactNode; note?: string }) {
   return (
-    <figure className="mb-4 overflow-hidden rounded-2xl border-2 border-line bg-surface">
-      <div className="p-4 sm:p-5">{children}</div>
-      {note && <p className="border-t-2 border-line bg-white px-4 py-2.5 text-[0.84rem] leading-snug text-ink sm:px-5">{note}</p>}
+    <figure className="mb-4 overflow-hidden sm:rounded-2xl sm:border-2 sm:border-line sm:bg-surface">
+      <div className="sm:p-5">{children}</div>
+      {note && <p className="mt-2.5 text-[0.88rem] leading-snug text-ink sm:mt-0 sm:border-t-2 sm:border-line sm:bg-white sm:px-5 sm:py-2.5">{note}</p>}
     </figure>
   );
 }
@@ -241,9 +241,12 @@ function WideFinanciamiento() {
         <WideDato label="Enganche (10%)" value="4,000 USD" accent />
         <WideDato label="Cada mes, durante 10 años" value="300 USD" />
       </div>
-      <div className="mt-3 flex h-10 overflow-hidden rounded-lg text-[0.86rem] font-bold text-white">
+      <div className="mt-3 flex h-10 overflow-hidden rounded-lg text-[0.8rem] font-bold text-white sm:text-[0.86rem]">
         <span className="flex w-[14%] min-w-[4.5rem] items-center justify-center bg-accent">10% hoy</span>
-        <span className="flex flex-1 items-center justify-center bg-navy">El resto en 120 mensualidades fijas</span>
+        <span className="flex flex-1 items-center justify-center bg-navy px-2 text-center leading-tight">
+          <span className="sm:hidden">120 mensualidades fijas</span>
+          <span className="hidden sm:inline">El resto en 120 mensualidades fijas</span>
+        </span>
       </div>
     </WideBox>
   );

@@ -36,7 +36,7 @@ export default async function Page() {
       crumb={{ href: "/cesiones", label: "Cesiones" }}
       eyebrow="Cesiones de derechos"
       title="Remates hipotecarios con descuento"
-      sub="Adquiere los derechos de cobro y adjudicación de un inmueble hipotecado ante notario público."
+      sub="Por debajo de su valor comercial. De contado y ante notario."
       items={items}
       label="Cesiones de derechos"
       faqKey="cesiones"
