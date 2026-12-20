@@ -73,11 +73,12 @@ const ORDENES = [
 ];
 
 /** Tipos de inmueble en los que tiene sentido filtrar por recámaras. */
-const CON_RECAMARAS = ["casa", "departamento"];
+const CON_RECAMARAS = ["casa"];
 
 // Para quien busca, lote, terreno y macrolote son lo mismo: una sola casilla.
-const tipoGrupo = (t: string) => (["lote", "macrolote"].includes(t) ? "terreno" : t);
-const tipoGrupoLabel = (t: string) => (t === "terreno" ? "Terrenos y lotes" : tipoLabel[t as TipoInmueble] ?? t);
+// Casa y departamento también van juntos (vivienda).
+const tipoGrupo = (t: string) => (["lote", "macrolote"].includes(t) ? "terreno" : t === "departamento" ? "casa" : t);
+const tipoGrupoLabel = (t: string) => (t === "terreno" ? "Terrenos y lotes" : t === "casa" ? "Casas y departamentos" : tipoLabel[t as TipoInmueble] ?? t);
 
 const PAGE = 12;
 
