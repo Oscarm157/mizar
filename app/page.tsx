@@ -120,7 +120,7 @@ export default async function Home() {
                 <h1 className="mt-4 text-balance font-display text-[1.95rem] font-bold leading-[1.1] tracking-tight sm:text-[2.4rem] lg:text-[2.6rem]">
                   Tu terreno, casa o inversión, en un solo lugar
                 </h1>
-                <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">
+                <p className="mt-4 hidden max-w-xl sm:block text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">
                   Contamos con varias formas de comprar: puedes apartar tu lote con 10% de enganche,
                   estrenar casa sin esperar obra o invertir en cesiones de derechos a precio de remate.
                 </p>

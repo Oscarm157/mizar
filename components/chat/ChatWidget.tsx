@@ -63,12 +63,12 @@ function ChatCarousel({ items, onGo }: { items: ChatCard[]; onGo: () => void }) 
           onClick={() => {
             if (window.innerWidth < 768) onGo();
           }}
-          className="flex w-[200px] shrink-0 snap-start md:w-[210px] flex-col overflow-hidden rounded-xl border-2 border-line bg-white"
+          className="flex w-[68%] max-w-[230px] shrink-0 snap-start flex-col md:w-[210px] overflow-hidden rounded-xl border-2 border-line bg-white"
         >
           <span className="relative block h-[104px] w-full bg-surface">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={c.image} alt="" loading="lazy" className="h-full w-full object-cover" />
-            <span className="absolute left-2 top-2 rounded-md bg-navy/90 px-1.5 py-0.5 text-[0.66rem] font-semibold text-white">{c.tag}</span>
+            <span className="absolute left-2 top-2 max-w-[62%] truncate rounded-md bg-navy/90 px-1.5 py-0.5 text-[0.66rem] font-semibold text-white">{c.tag}</span>
             {c.off ? (
               <span className="absolute right-2 top-2 rounded-md bg-accent px-1.5 py-0.5 text-[0.7rem] font-bold text-white">-{c.off}%</span>
             ) : null}
@@ -202,7 +202,7 @@ export default function ChatWidget() {
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.28 }}
             style={panelStyle}
-            className={`fixed inset-0 z-[130] flex flex-col overflow-hidden bg-white md:inset-auto md:bottom-6 md:right-6 md:rounded-[1.5rem] md:border-2 md:border-line md:shadow-card-float md:transition-[width,height] md:duration-200 ${big ? "md:h-[calc(100dvh-48px)] md:w-[min(760px,calc(100vw-48px))]" : "md:h-[min(640px,calc(100dvh-48px))] md:w-[400px]"}`}
+            className={`fixed inset-0 z-[130] flex flex-col overflow-hidden bg-white md:inset-auto md:bottom-6 md:right-6 md:rounded-[1.5rem] md:border-2 md:border-line md:shadow-card-float md:transition-[width,height] md:duration-200 ${big ? "md:h-[calc(100dvh-48px)] md:w-[min(760px,calc(100vw-48px))]" : "md:h-[min(720px,calc(100dvh-48px))] md:w-[400px]"}`}
             role="dialog"
             aria-label="Asistente de Mizar"
           >
@@ -213,7 +213,7 @@ export default function ChatWidget() {
                 <div className="leading-tight">
                   <p className="text-[0.95rem] font-semibold">Mariana de Mizar</p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-[0.75rem] text-white/75">
-                    <span className="h-2 w-2 rounded-full bg-[#4ade80]" /> En línea, responde al momento
+                    <span className="h-2 w-2 rounded-full bg-[#4ade80]" /> <span className="whitespace-nowrap">En línea · responde al momento</span>
                   </p>
                 </div>
               </div>
