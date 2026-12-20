@@ -104,9 +104,9 @@ export default async function Home() {
             {/* 1. Quiénes somos y qué hacemos */}
             <div className="container-x grid h-full content-start gap-6 pb-8 pt-5 sm:content-normal sm:gap-7 sm:pt-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-28">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-accent">Más de 15 años vendiendo propiedades en todo México</p>
-                <h1 className="mt-4 text-balance font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight sm:text-[2.9rem] lg:text-[3.2rem]">
-                  Tu terreno, tu casa o tu inversión, a un precio que sí alcanza
+                <p className="inline-flex items-center gap-1.5 text-[1.05rem] font-semibold text-accent sm:text-[1.25rem]">Más de 15 años vendiendo propiedades en todo México</p>
+                <h1 className="mt-4 text-balance font-display text-[1.95rem] font-bold leading-[1.1] tracking-tight sm:text-[2.4rem] lg:text-[2.6rem]">
+                  Tu terreno, tu casa o tu inversión, en un solo lugar
                 </h1>
                 <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">
                   Contamos con varias formas de comprar: puedes apartar tu lote con 10% de enganche,
@@ -142,8 +142,8 @@ export default async function Home() {
             {/* 2. Las propiedades en general */}
             <div className="container-x grid h-full content-start gap-6 pb-8 pt-5 sm:content-normal sm:gap-7 sm:pt-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-28">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-accent">Propiedades en todo México</p>
-                <h2 className="mt-4 text-balance font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight sm:text-[2.9rem] lg:text-[3.2rem]">
+                <p className="inline-flex items-center gap-1.5 text-[1.05rem] font-semibold text-accent sm:text-[1.25rem]">Propiedades en todo México</p>
+                <h2 className="mt-4 text-balance font-display text-[1.95rem] font-bold leading-[1.1] tracking-tight sm:text-[2.4rem] lg:text-[2.6rem]">
                   Busca entre {totalPublicadas > 0 && <span className="text-accent">+{totalPublicadas} </span>}propiedades
                 </h2>
                 <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">Casas, departamentos, terrenos y cesiones en todo México. Busca por ciudad o entra por categoría.</p>
@@ -221,10 +221,10 @@ export default async function Home() {
             {/* 3. Los Venados: que quede claro que está en Tijuana */}
             <div className="container-x grid h-full content-start gap-6 pb-8 pt-5 sm:content-normal sm:gap-7 sm:pt-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-28">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-accent">
+                <p className="inline-flex items-center gap-1.5 text-[1.05rem] font-semibold text-accent sm:text-[1.25rem]">
                   <MapPin className="h-4 w-4" /> Desarrollo en Tijuana, Baja California
                 </p>
-                <h2 className="mt-4 text-balance font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight sm:text-[2.9rem] lg:text-[3.2rem]">
+                <h2 className="mt-4 text-balance font-display text-[1.95rem] font-bold leading-[1.1] tracking-tight sm:text-[2.4rem] lg:text-[2.6rem]">
                   <EditableText id="home.hero.title" value={c["home.hero.title"]} />
                 </h2>
                 <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">

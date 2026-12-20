@@ -106,12 +106,12 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
                         <Link
                           href={item.href}
                           aria-current={active ? "page" : undefined}
-                          className={`block border-l-[3px] px-4 py-2.5 transition-colors hover:bg-brand-light ${
+                          className={`group/item block border-l-[3px] px-4 py-2.5 transition-colors hover:border-accent hover:bg-navy focus-visible:bg-navy ${
                             active ? "border-accent bg-brand-light" : "border-transparent"
                           }`}
                         >
-                          <span className="block text-[0.95rem] font-semibold text-navy">{item.label}</span>
-                          <span className="block text-[0.82rem] text-ink">{item.hint}</span>
+                          <span className="block text-[0.95rem] font-semibold text-navy group-hover/item:text-white group-focus-visible/item:text-white">{item.label}</span>
+                          <span className="block text-[0.82rem] text-ink group-hover/item:text-white/80 group-focus-visible/item:text-white/80">{item.hint}</span>
                         </Link>
                       </li>
                     );
