@@ -11,7 +11,7 @@ import { waLink } from "@/lib/contact";
 // Menú: el inventario completo vive en un submenú; Los Venados conserva su pestaña propia.
 const INVENTARIO: { label: string; href: string; hint: string }[] = [
   { label: "Todo el inventario", href: "/propiedades", hint: "Todas las propiedades, con buscador" },
-  { label: "Propiedades TOP", href: "/top", hint: "Las mejores oportunidades" },
+  { label: "Propiedades TOP", href: "/top", hint: "Lo mejor del inventario para invertir" },
   { label: "Entregas inmediatas", href: "/entregas-inmediatas", hint: "Casas listas para vivir o rentar" },
   { label: "Terrenos", href: "/terrenos", hint: "Lotes, terrenos y desarrollos" },
   { label: "Cesiones de derechos", href: "/cesiones", hint: "Remates hipotecarios, de contado" },

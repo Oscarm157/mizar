@@ -13,7 +13,6 @@ import { ChevronDown, MapPinned, Search, SlidersHorizontal, X } from "lucide-rea
 import PropertyCard from "./PropertyCard";
 import { OrdenToggle, sortEstados, type OrdenEstados } from "./EstadosOrden";
 import {
-  CATEGORIAS,
   TIPOS,
   categoriaInfo,
   tipoLabel,
@@ -42,8 +41,28 @@ const RECAMARAS = [1, 2, 3, 4];
 const EXTRAS = [
   { id: "fin", label: "Con financiamiento directo", test: (p: Property) => p.financiamiento },
   { id: "desc", label: "Con descuento", test: (p: Property) => Boolean(p.descuentoPct) },
-  { id: "top", label: "Propiedades TOP", test: (p: Property) => p.destacado },
 ];
+
+// "Qué buscas": las mismas opciones del menú Inventario de propiedades.
+// Se suman entre sí (marcar dos muestra las de una u otra).
+const BUSCAS: { id: string; label: string; tip?: string; test: (p: Property) => boolean }[] = [
+  {
+    id: "top",
+    label: "Propiedades TOP",
+    tip: "Lo mejor del inventario: las oportunidades de inversión que nuestro equipo considera más atractivas hoy.",
+    test: (p) => p.destacado,
+  },
+  { id: "entrega-inmediata", label: "Entregas inmediatas", test: (p) => p.categoria === "entrega-inmediata" },
+  {
+    id: "terrenos",
+    label: "Terrenos",
+    test: (p) =>
+      p.categoria === "terreno" || p.categoria === "desarrollo" || ["lote", "terreno", "macrolote"].includes(p.tipo),
+  },
+  { id: "cesion", label: "Cesiones de derechos", test: (p) => p.categoria === "cesion" },
+];
+const buscaTest = (id: string) => BUSCAS.find((b) => b.id === id)?.test ?? ((p: Property) => p.categoria === id);
+const buscaLabel = (id: string) => BUSCAS.find((b) => b.id === id)?.label ?? categoriaInfo[id as Categoria]?.label ?? id;
 
 const ORDENES = [
   { id: "recomendadas", label: "Recomendadas" },
@@ -146,13 +165,13 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
     [counts, ordenEstados]
   );
   const tiposDisponibles = TIPOS.filter((t) => counts.tipo[t.value]);
-  const catsDisponibles = CATEGORIAS.filter((c) => counts.cat[c.value]);
+  const buscasDisponibles = BUSCAS.map((b) => ({ ...b, n: items.filter(b.test).length })).filter((b) => b.n);
   const hayRecamaras = items.some((p) => p.recamaras);
 
   const results = useMemo(() => {
     const needle = normalize(qParam.trim());
     const out = items.filter((p) => {
-      if (cats.length && !cats.includes(p.categoria)) return false;
+      if (cats.length && !cats.some((c) => buscaTest(c)(p))) return false;
       if (tipos.length && !tipos.includes(p.tipo)) return false;
       if (estados.length && !estados.includes(p.estado)) return false;
       if (rec && (p.recamaras ?? 0) < rec) return false;
@@ -183,7 +202,7 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
 
   const chips: { label: string; remove: () => void }[] = [
     ...(lockedCategoria ? [] : cats).map((c) => ({
-      label: categoriaInfo[c as Categoria]?.label ?? c,
+      label: buscaLabel(c),
       remove: () => update({ cat: toggle(cats, c) }),
     })),
     ...tipos.map((t) => ({ label: tipoLabel[t as TipoInmueble] ?? t, remove: () => update({ tipo: toggle(tipos, t) }) })),
@@ -207,15 +226,16 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
 
   const groups = (
     <div>
-      {!lockedCategoria && catsDisponibles.length > 1 && (
+      {!lockedCategoria && buscasDisponibles.length > 1 && (
         <Group title="Qué buscas" active={cats.length}>
-          {catsDisponibles.map((c) => (
+          {buscasDisponibles.map((b) => (
             <CheckRow
-              key={c.value}
-              label={c.label}
-              count={counts.cat[c.value]}
-              checked={cats.includes(c.value)}
-              onChange={() => update({ cat: toggle(cats, c.value) })}
+              key={b.id}
+              label={b.label}
+              tip={b.tip}
+              count={b.n}
+              checked={cats.includes(b.id)}
+              onChange={() => update({ cat: toggle(cats, b.id) })}
             />
           ))}
         </Group>
@@ -528,24 +548,47 @@ function Group({
 
 function CheckRow({
   label,
+  tip,
   count,
   checked,
   onChange,
 }: {
   label: string;
+  /** Explicación corta que aparece al pasar el cursor o enfocar el ícono de información. */
+  tip?: string;
   count?: number;
   checked: boolean;
   onChange: () => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[0.92rem] text-navy hover:bg-surface">
+    <label className="group/tip relative flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[0.92rem] text-navy hover:bg-surface">
       <input
         type="checkbox"
         checked={checked}
         onChange={onChange}
         className="h-[1.05rem] w-[1.05rem] shrink-0 rounded accent-navy"
       />
-      <span className="flex-1">{label}</span>
+      <span className="flex flex-1 items-center gap-1.5">
+        {label}
+        {tip && (
+          <span className="inline-flex">
+            <button
+              type="button"
+              aria-label={`Qué es ${label}: ${tip}`}
+              onClick={(e) => e.preventDefault()}
+              className="flex h-5 w-5 cursor-help items-center justify-center rounded-full border border-navy/40 text-[0.7rem] font-bold leading-none text-navy"
+            >
+              i
+            </button>
+            <span
+              role="tooltip"
+              className="pointer-events-none absolute inset-x-0 top-full z-20 mt-1 hidden rounded-xl bg-navy px-3 py-2 text-[0.8rem] font-medium leading-snug text-white shadow-card-float group-focus-within/tip:block group-hover/tip:block"
+            >
+              {tip}
+            </span>
+          </span>
+        )}
+      </span>
       {count != null && <span className="text-[0.82rem] tabular-nums text-ink/70">{count}</span>}
     </label>
   );
