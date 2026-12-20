@@ -189,6 +189,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 </dl>
               )}
 
+              <TipoOperacion
+                categoria={p.categoria}
+                etapa={p.etapaLegal}
+                enganchePct={p.enganchePct}
+                plazoMeses={p.plazoMeses}
+              />
+
               {isCesion && (
                 <CesionInfo
                   etapa={p.etapaLegal}
@@ -363,6 +370,8 @@ function PriceBox({
   wa: string;
 }) {
   const ahorro = p.valorEstimado && total && p.valorEstimado > total ? p.valorEstimado - total : 0;
+  // Desarrollo por lotes: el precio mostrado es el del lote tipo, no un precio único.
+  const desde = Boolean(p.precioM2 && p.terrenoM2 && !ahorro);
   return (
     <div className="rounded-3xl bg-navy p-6 text-white">
       {ahorro ? (
@@ -380,6 +389,7 @@ function PriceBox({
           ) : null}
         </div>
       ) : null}
+      {desde ? <p className="text-[0.85rem] font-medium text-white/75">Desde</p> : null}
       <p className={`font-display text-[2.2rem] font-bold leading-tight ${ahorro ? "mt-3" : ""}`}>
         {priceLabel(p)}
         {p.moneda === "MXN" && total ? <span className="ml-1.5 text-[0.85rem] font-semibold text-white/70">MXN</span> : null}
@@ -391,7 +401,10 @@ function PriceBox({
         </p>
       ) : null}
       {p.precioM2 && (
-        <p className="text-[0.88rem] text-white/70">{formatMoney(p.precioM2, p.moneda)} por m²</p>
+        <p className="text-[0.88rem] text-white/70">
+          {desde ? `Lote de ${p.terrenoM2} m² a ` : ""}
+          {formatMoney(p.precioM2, p.moneda)} por m²
+        </p>
       )}
       {mensual && (
         <div className="mt-4 rounded-2xl bg-white/10 p-4">
@@ -442,6 +455,82 @@ const ETAPAS = [
   },
 ];
 
+type Operacion = { nombre: string; que: string; datos: { t: string; d: string }[] };
+
+/** Qué tipo de compra es, en palabras simples: mucha gente nunca ha oído "cesión" o "sin posesión". */
+function operacionDe(
+  categoria: string,
+  etapa?: string | null,
+  enganchePct?: number | null,
+  plazoMeses?: number | null,
+): Operacion | null {
+  const e = (etapa ?? "").toLowerCase();
+  if (e.includes("sin posesi")) {
+    return {
+      nombre: "Compra-venta sin posesión",
+      que: "Compras la propiedad y queda a tu nombre, pero todavía está ocupada. La recibes físicamente después, cuando se recupera la posesión.",
+      datos: [
+        { t: "Cómo se paga", d: "De contado." },
+        { t: "Cuándo la recibes", d: "Depende del caso. Un asesor te dice el tiempo estimado antes de que decidas." },
+        { t: "Visita", d: "Solo por fuera: el interior no se puede ver." },
+      ],
+    };
+  }
+  if (e.includes("con posesi") || categoria === "entrega-inmediata") {
+    return {
+      nombre: "Compra-venta con posesión",
+      que: "Una compra-venta normal: firmas, la propiedad queda a tu nombre y te la entregan desocupada.",
+      datos: [
+        { t: "Cuándo la recibes", d: "En cuanto se firma." },
+        { t: "Visita", d: "Sí, puedes conocerla por dentro con un asesor." },
+      ],
+    };
+  }
+  if (categoria === "cesion") {
+    return {
+      nombre: "Cesión de derechos",
+      que: "No compras la casa directamente: compras ante notario los derechos del crédito hipotecario que el banco tiene sobre ella. Cuando termina el juicio, la propiedad se te adjudica.",
+      datos: [
+        { t: "Cómo se paga", d: "De contado. No aplica crédito bancario, Infonavit ni Fovissste." },
+        { t: "Cuándo la recibes", d: "Al terminar el juicio: de 10 a 30 meses según la etapa en la que va." },
+        { t: "Visita", d: "Solo por fuera: el interior no se puede ver." },
+      ],
+    };
+  }
+  if (categoria === "desarrollo" && plazoMeses) {
+    return {
+      nombre: "Lote a mensualidades",
+      que: "Compras tu terreno directo con Mizar: das un enganche y el resto lo pagas en mensualidades fijas.",
+      datos: [
+        { t: "Cómo se paga", d: `${enganchePct ?? 10}% de enganche y ${plazoMeses} mensualidades.` },
+        { t: "Financiamiento", d: "Directo con Mizar, sin banco y sin intereses." },
+        { t: "Visita", d: "Sí, puedes conocer el terreno con un asesor." },
+      ],
+    };
+  }
+  return null;
+}
+
+function TipoOperacion(props: { categoria: string; etapa?: string | null; enganchePct?: number | null; plazoMeses?: number | null }) {
+  const op = operacionDe(props.categoria, props.etapa, props.enganchePct, props.plazoMeses);
+  if (!op) return null;
+  return (
+    <section className="mt-8 rounded-2xl border-2 border-line bg-white px-5 py-5 sm:px-6">
+      <p className="text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-accent-dark">Tipo de operación</p>
+      <h2 className="mt-1 text-[1.3rem] font-bold text-navy">{op.nombre}</h2>
+      <p className="mt-1.5 max-w-2xl text-[0.98rem] leading-relaxed text-ink">{op.que}</p>
+      <dl className="mt-4 grid gap-4 border-t-2 border-line pt-4 sm:grid-cols-3">
+        {op.datos.map((d) => (
+          <div key={d.t}>
+            <dt className="font-semibold text-navy">{d.t}</dt>
+            <dd className="mt-1 text-[0.9rem] leading-relaxed text-ink">{d.d}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 /** Cómo funciona una cesión, en tono de oportunidad pero sin esconder nada. Textos del FAQ del cliente. */
 function CesionInfo({ etapa, descuentoPct, ahorro }: { etapa?: string | null; descuentoPct?: number | null; ahorro?: string }) {
   const t = (etapa ?? "").toLowerCase();
@@ -486,8 +575,6 @@ function CesionInfo({ etapa, descuentoPct, ahorro }: { etapa?: string | null; de
             <p className="mt-4 font-semibold text-navy">{ETAPAS[actual].titulo}</p>
             <p className="mt-1 text-[0.92rem] leading-relaxed text-ink">{ETAPAS[actual].texto}</p>
           </div>
-        ) : etapa ? (
-          <p className="font-semibold text-navy">{etapa}</p>
         ) : null}
 
         <dl className="mt-5 grid gap-4 border-t-2 border-line pt-5 sm:grid-cols-3">
@@ -498,7 +585,7 @@ function CesionInfo({ etapa, descuentoPct, ahorro }: { etapa?: string | null; de
             </dd>
           </div>
           <div>
-            <dt className="font-semibold text-navy">Se compra sin visita interior</dt>
+            <dt className="font-semibold text-navy">No se puede visitar el interior</dt>
             <dd className="mt-1 text-[0.9rem] leading-relaxed text-ink">
               La propiedad suele seguir habitada. Un asesor te muestra la zona y te explica el expediente.
             </dd>

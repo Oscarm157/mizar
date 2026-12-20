@@ -151,7 +151,7 @@ export default function LeadForm({
       {/* Honeypot: invisible para personas */}
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       <TurnstileWidget onToken={setToken} />
-      <button type="submit" disabled={state === "sending"} className="btn-accent w-full !py-3.5">
+      <button type="submit" disabled={state === "sending"} className={`${compact ? "btn-primary" : "btn-accent"} w-full !py-3.5`}>
         {state === "sending" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
         {state === "sending" ? "Enviando..." : "Quiero que me contacten"}
       </button>

@@ -111,7 +111,7 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
               openWhatsApp();
             }}
             aria-label="Contactar por WhatsApp"
-            className="hidden shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-[#128c4a] px-5 py-2.5 text-[0.95rem] font-semibold text-white shadow-card-sm transition-colors hover:bg-[#0e733c] sm:inline-flex"
+            className="hidden shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-[#25D366] px-5 py-2.5 text-[0.95rem] font-bold text-[#0b2e1a] shadow-card-sm transition-colors hover:bg-[#1fc15c] sm:inline-flex"
           >
             <WhatsAppIcon className="h-[1.15rem] w-[1.15rem] shrink-0" />
             <span className="xl:hidden 2xl:inline">Contactar por WhatsApp</span>

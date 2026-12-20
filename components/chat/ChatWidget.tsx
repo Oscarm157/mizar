@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { X, ArrowUp, MessageCircle, RotateCcw } from "lucide-react";
+import { X, ArrowUp, RotateCcw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
-import { LogoMark } from "@/components/Logo";
+import ChatGraphic from "./ChatGraphic";
 import { waLink } from "@/lib/contact";
 import { openLead } from "@/lib/ui-events";
 import { useChatStore, type Qualification } from "./useChatStore";
@@ -132,9 +132,8 @@ export default function ChatWidget() {
           >
             <div className="flex shrink-0 items-center justify-between gap-3 bg-mizar-gradient px-4 py-3.5 text-white">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/12">
-                  <LogoMark className="h-6 w-6" />
-                </span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/img/marca/mariana.webp" alt="" width={44} height={44} className="h-11 w-11 rounded-full border-2 border-white/60 object-cover" />
                 <div className="leading-tight">
                   <p className="text-[0.95rem] font-semibold">Mariana de Mizar</p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-[0.75rem] text-white/75">
@@ -189,6 +188,7 @@ export default function ChatWidget() {
                   </div>
                 ) : (
                   <div key={m.id} className="max-w-[90%] rounded-2xl rounded-tl-md bg-surface px-3.5 py-2.5 text-[0.9rem] leading-relaxed text-navy">
+                    {m.graphic && m.content && <ChatGraphic id={m.graphic} />}
                     {m.content ? (
                       <ReactMarkdown
                         components={{
@@ -281,16 +281,17 @@ export default function ChatWidget() {
           type="button"
           onClick={() => s.openChat()}
           aria-label="Chatea con la asesora Mariana, atención inmediata"
-          className="fixed bottom-6 right-6 z-[85] hidden cursor-pointer items-center gap-3 rounded-full border-2 border-navy bg-white p-1.5 text-left xl:py-2 xl:pl-2 xl:pr-5 text-navy shadow-card-float transition-colors hover:bg-brand-light md:flex"
+          className="fixed bottom-6 right-6 z-[85] hidden cursor-pointer items-center gap-3 rounded-full border-2 border-navy bg-white p-1.5 text-left 2xl:py-2 2xl:pl-2 2xl:pr-5 text-navy shadow-card-float transition-colors hover:bg-brand-light md:flex"
         >
-          <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-navy text-white">
-            <MessageCircle className="h-5 w-5" />
+          <span className="relative flex h-11 w-11 items-center justify-center rounded-full">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/img/marca/mariana.webp" alt="" width={44} height={44} className="h-11 w-11 rounded-full object-cover" />
             <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5">
               <span className="absolute inline-flex h-full w-full rounded-full bg-[#22c55e] opacity-60 motion-safe:animate-[ping_2.4s_cubic-bezier(0,0,0.2,1)_infinite]" />
               <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-white bg-[#22c55e]" />
             </span>
           </span>
-          <span className="hidden leading-tight xl:block">
+          <span className="hidden leading-tight 2xl:block">
             <span className="block text-[0.92rem] font-bold">Asesora Mariana</span>
             <span className="block text-[0.78rem] font-medium text-[#15803d]">Disponible · Atención inmediata</span>
           </span>

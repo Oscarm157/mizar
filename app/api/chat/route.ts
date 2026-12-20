@@ -54,6 +54,18 @@ const TOOLS: Tool[] = [
       required: ["options"],
     },
   },
+  {
+    name: "show_graphic",
+    description:
+      "Muestra en el chat un gráfico explicativo arriba de tu texto. Llámala cuando el visitante haga una de estas preguntas básicas: qué es o cómo funciona una cesión de derechos o un remate (cesion); cómo se paga o se financia un lote, enganche y mensualidades (financiamiento); qué es o a qué se dedica Mizar (mizar); qué es la plusvalía o cuánto puede subir de valor un terreno (plusvalia). Máximo un gráfico por respuesta y no repitas uno que ya mostraste en la conversación.",
+    input_schema: {
+      type: "object",
+      properties: {
+        id: { type: "string", enum: ["cesion", "financiamiento", "mizar", "plusvalia"] },
+      },
+      required: ["id"],
+    },
+  },
 ];
 
 const RATE_WINDOW_MS = 60_000;
@@ -140,7 +152,7 @@ export async function POST(req: Request) {
 
       try {
         const run = async (msgs: Anthropic.MessageParam[]) => {
-          const stream = anthropic.messages.stream({ model: MODEL, max_tokens: 900, system, messages: msgs, tools: TOOLS });
+          const stream = anthropic.messages.stream({ model: MODEL, max_tokens: 4096, output_config: { effort: "low" }, system, messages: msgs, tools: TOOLS });
           let text = "";
           for await (const ev of stream) {
             if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
@@ -155,6 +167,8 @@ export async function POST(req: Request) {
           return { text, final, tools };
         };
 
+        // max_tokens incluye el razonamiento interno del modelo (viene activo por
+        // defecto), así que un tope bajo cortaba la respuesta a media palabra.
         // Si el modelo se detiene para llamar una herramienta (a veces a media
         // respuesta), se le devuelve el resultado para que termine de contestar.
         // Sin esto la respuesta quedaba cortada.

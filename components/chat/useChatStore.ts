@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { readAttribution } from "@/lib/attribution";
 import { trackEvent } from "@/lib/analytics";
+import { isGraphicId, type GraphicId } from "./ChatGraphic";
 
 // Asistente conversacional de Mizar (portado del de BG Consulting): responde como
 // un ChatGPT de la empresa y, mientras platica, va calificando al visitante y
@@ -15,6 +16,8 @@ export type Message = {
   content: string;
   /** El asistente no respondió: la burbuja ofrece WhatsApp y el formulario. */
   fallback?: boolean;
+  /** Gráfico explicativo que acompaña la respuesta (ver ChatGraphic). */
+  graphic?: GraphicId;
 };
 export type LeadInfo = { name?: string; email?: string; phone?: string };
 export type Qualification = {
@@ -135,6 +138,11 @@ export const useChatStore = create<ChatState>()(
               if (evt.type === "error") acc += evt.message;
               if (evt.type === "tool_call" && evt.tool === "suggest_replies") {
                 set({ suggestedReplies: (evt.input?.options ?? []).slice(0, 4) });
+              }
+              if (evt.type === "tool_call" && evt.tool === "show_graphic" && isGraphicId(evt.input?.id)) {
+                const graphic = evt.input.id as GraphicId;
+                const shown = get().messages.some((m) => m.graphic === graphic);
+                if (!shown) set((s) => ({ messages: s.messages.map((m) => (m.id === assistantId ? { ...m, graphic } : m)) }));
               }
               if (evt.type === "tool_call" && evt.tool === "update_qualification") {
                 const next = { ...get().qualification };

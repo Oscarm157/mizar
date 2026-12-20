@@ -109,8 +109,8 @@ export default async function Home() {
                   Tu terreno, tu casa o tu inversión, a un precio que sí alcanza
                 </h1>
                 <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">
-                  Aparta tu lote con 10% de enganche, estrena casa sin esperar obra o invierte en
-                  cesiones de derechos a precio de remate. Tú eliges cómo comprar.
+                  Contamos con varias formas de comprar: puedes apartar tu lote con 10% de enganche,
+                  estrenar casa sin esperar obra o invertir en cesiones de derechos a precio de remate.
                 </p>
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
                   <Link href="/propiedades" className="btn-accent justify-center">
