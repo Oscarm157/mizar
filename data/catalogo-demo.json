@@ -1099,7 +1099,8 @@
       "name": "Baja California Sur",
       "active": true,
       "contador": 4,
-      "sort": 2
+      "sort": 2,
+      "image": "/img/estados/baja-california-sur.webp"
     },
     {
       "slug": "campeche",
@@ -1114,7 +1115,8 @@
       "name": "Chiapas",
       "active": false,
       "contador": 0,
-      "sort": 4
+      "sort": 4,
+      "image": "/img/estados/chiapas.webp"
     },
     {
       "slug": "chihuahua",
@@ -1129,7 +1131,8 @@
       "name": "Ciudad de México",
       "active": true,
       "contador": 1,
-      "sort": 6
+      "sort": 6,
+      "image": "/img/estados/ciudad-de-mexico.webp"
     },
     {
       "slug": "coahuila",
@@ -1144,14 +1147,16 @@
       "name": "Colima",
       "active": false,
       "contador": 0,
-      "sort": 8
+      "sort": 8,
+      "image": "/img/estados/colima.webp"
     },
     {
       "slug": "durango",
       "name": "Durango",
       "active": false,
       "contador": 0,
-      "sort": 9
+      "sort": 9,
+      "image": "/img/estados/durango.webp"
     },
     {
       "slug": "estado-de-mexico",
@@ -1174,7 +1179,8 @@
       "name": "Guerrero",
       "active": false,
       "contador": 0,
-      "sort": 12
+      "sort": 12,
+      "image": "/img/estados/guerrero.webp"
     },
     {
       "slug": "hidalgo",
@@ -1205,7 +1211,8 @@
       "name": "Morelos",
       "active": false,
       "contador": 0,
-      "sort": 16
+      "sort": 16,
+      "image": "/img/estados/morelos.webp"
     },
     {
       "slug": "nayarit",
@@ -1220,21 +1227,24 @@
       "name": "Nuevo León",
       "active": false,
       "contador": 0,
-      "sort": 18
+      "sort": 18,
+      "image": "/img/estados/nuevo-leon.webp"
     },
     {
       "slug": "oaxaca",
       "name": "Oaxaca",
       "active": false,
       "contador": 0,
-      "sort": 19
+      "sort": 19,
+      "image": "/img/estados/oaxaca.webp"
     },
     {
       "slug": "puebla",
       "name": "Puebla",
       "active": true,
       "contador": 1,
-      "sort": 20
+      "sort": 20,
+      "image": "/img/estados/puebla.webp"
     },
     {
       "slug": "queretaro",
@@ -1281,21 +1291,24 @@
       "name": "Tabasco",
       "active": false,
       "contador": 0,
-      "sort": 26
+      "sort": 26,
+      "image": "/img/estados/tabasco.webp"
     },
     {
       "slug": "tamaulipas",
       "name": "Tamaulipas",
       "active": false,
       "contador": 0,
-      "sort": 27
+      "sort": 27,
+      "image": "/img/estados/tamaulipas.webp"
     },
     {
       "slug": "tlaxcala",
       "name": "Tlaxcala",
       "active": false,
       "contador": 0,
-      "sort": 28
+      "sort": 28,
+      "image": "/img/estados/tlaxcala.webp"
     },
     {
       "slug": "veracruz",
