@@ -96,7 +96,7 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
               onClick={() => setSub((v) => !v)}
               className={tabClass(inInventario)}
             >
-              Inventario de propiedades
+              Inventario
               <ChevronDown className={`h-4 w-4 transition-transform ${sub ? "rotate-180" : ""}`} />
             </button>
             {sub && (
@@ -172,7 +172,7 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
               <ChevronRight className="h-5 w-5 text-ink/50" />
             </Link>
 
-            <p className="mt-3 text-[0.72rem] font-bold uppercase tracking-[0.08em] text-ink/70">Inventario de propiedades</p>
+            <p className="mt-3 text-[0.72rem] font-bold uppercase tracking-[0.08em] text-ink/70">Inventario</p>
             <div className="mt-1.5 divide-y divide-line overflow-hidden rounded-2xl border-2 border-line">
               {INVENTARIO.map((item) => {
                 const active = pathname === item.href;
