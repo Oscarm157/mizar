@@ -1,5 +1,6 @@
 "use client";
 
+import { defaultMapMode, RADIOS_KM } from "@/lib/mapa";
 import { useState } from "react";
 import { Check, ChevronDown, FileText, Plus, Send, Star, Undo2, X } from "lucide-react";
 import {
@@ -326,12 +327,58 @@ export default function PropertyForm({
                 onChange={(v) => set({ zona: v })}
                 placeholder="Ej. Rancho Casián"
               />
-              <Field
-                label="Dirección para el mapa (opcional)"
-                value={draft.mapUrl}
-                onChange={(v) => set({ mapUrl: v })}
-                placeholder="Si se deja vacío se usa colonia y ciudad"
-              />
+              <div>
+                <label className={labelClass} htmlFor="pf-mapmode">
+                  Mapa en la ficha
+                </label>
+                <Select
+                  id="pf-mapmode"
+                  value={draft.mapMode || defaultMapMode(draft.categoria)}
+                  onChange={(v) => set({ mapMode: v as "exacto" | "zona" | "oculto" })}
+                >
+                  <option value="zona">Zona aproximada (círculo, sin dirección)</option>
+                  <option value="exacto">Dirección exacta</option>
+                  <option value="oculto">No mostrar mapa</option>
+                </Select>
+              </div>
+              {(draft.mapMode || defaultMapMode(draft.categoria)) === "zona" && (
+                <div>
+                  <label className={labelClass} htmlFor="pf-mapradio">
+                    Radio de la zona
+                  </label>
+                  <Select id="pf-mapradio" value={draft.mapRadiusKm} onChange={(v) => set({ mapRadiusKm: v })}>
+                    {RADIOS_KM.map((km) => (
+                      <option key={km} value={String(km)}>
+                        {km} km
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              )}
+              {(draft.mapMode || defaultMapMode(draft.categoria)) !== "oculto" && (
+                <div className="sm:col-span-2">
+                  <Field
+                    label={
+                      (draft.mapMode || defaultMapMode(draft.categoria)) === "zona"
+                        ? "Punto de referencia (enlace de Google Maps o coordenadas)"
+                        : "Dirección para el mapa (opcional)"
+                    }
+                    value={draft.mapUrl}
+                    onChange={(v) => set({ mapUrl: v })}
+                    placeholder={
+                      (draft.mapMode || defaultMapMode(draft.categoria)) === "zona"
+                        ? "Ej. 25.7905, -108.9859"
+                        : "Si se deja vacío se usa colonia y ciudad"
+                    }
+                  />
+                  {(draft.mapMode || defaultMapMode(draft.categoria)) === "zona" && (
+                    <p className="mt-1.5 text-[0.8rem] leading-relaxed text-ink">
+                      Este punto nunca se publica. La ficha muestra un círculo del radio elegido, movido a propósito
+                      para que la propiedad quede dentro pero no en el centro. Sin punto, se muestra solo la ciudad.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           </AccordionSection>
 

@@ -5,6 +5,7 @@
 //
 // Nota: el driver neon-http no soporta transacciones interactivas; se usa
 // `db.batch([...])`, que ejecuta el lote como una sola transacción HTTP.
+import { effectiveMapMode } from "@/lib/mapa";
 import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
@@ -89,6 +90,8 @@ function rowToProperty(
     description: u(row.description),
     features: u(row.features),
     mapUrl: u(row.mapUrl),
+    mapMode: u(row.mapMode),
+    mapRadiusM: u(row.mapRadiusM),
     videoUrl: u(row.videoUrl),
     brochureName: u(row.brochureName),
     brochureUrl: u(row.brochureUrl),
@@ -171,6 +174,8 @@ function toValues(d: PropertyDraft) {
     description: n(d.description),
     features: d.features?.length ? d.features : null,
     mapUrl: n(d.mapUrl),
+    mapMode: n(d.mapMode),
+    mapRadiusM: n(d.mapRadiusM),
     videoUrl: n(d.videoUrl),
     brochureName: n(d.brochureName),
     brochureUrl: n(d.brochureUrl),
@@ -212,7 +217,8 @@ export async function getProperties(opts: PropertyFilter = {}): Promise<Property
 
   const q = db.select().from(properties).where(and(...conds)).orderBy(...DEFAULT_ORDER);
   const rows = opts.limit ? await q.limit(opts.limit) : await q;
-  return assemble(rows);
+  // Los listados llegan al navegador: la dirección solo viaja si la ficha la muestra exacta.
+  return (await assemble(rows)).map((p) => (effectiveMapMode(p) === "exacto" ? p : { ...p, mapUrl: undefined }));
 }
 
 export async function getAllProperties(): Promise<Property[]> {

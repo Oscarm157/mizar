@@ -145,6 +145,9 @@ export type Property = {
   description?: string;
   features?: string[];
   mapUrl?: string;
+  /** Cómo se muestra el mapa en la ficha; sin valor, depende de la categoría. */
+  mapMode?: "exacto" | "zona" | "oculto";
+  mapRadiusM?: number;
   videoUrl?: string;
   brochureName?: string;
   brochureUrl?: string;

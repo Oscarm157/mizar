@@ -108,6 +108,9 @@ export const properties = pgTable(
     description: text("description"),
     features: jsonb("features").$type<string[]>(),
     mapUrl: text("map_url"),
+    // exacto | zona | oculto. Vacío = según categoría (cesiones: zona).
+    mapMode: text("map_mode").$type<"exacto" | "zona" | "oculto">(),
+    mapRadiusM: integer("map_radius_m"),
     videoUrl: text("video_url"),
     brochureName: text("brochure_name"),
     brochureUrl: text("brochure_url"),

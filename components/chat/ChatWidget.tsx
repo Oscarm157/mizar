@@ -281,7 +281,7 @@ export default function ChatWidget() {
           type="button"
           onClick={() => s.openChat()}
           aria-label="Chatea con la asesora Mariana, atención inmediata"
-          className="fixed bottom-6 right-6 z-[85] hidden cursor-pointer items-center gap-3 rounded-full border-2 border-navy bg-white p-1.5 text-left 2xl:py-2 2xl:pl-2 2xl:pr-5 text-navy shadow-card-float transition-colors hover:bg-brand-light md:flex"
+          className="fixed bottom-6 right-6 z-[85] hidden cursor-pointer items-center gap-3 rounded-full border-2 border-navy bg-white py-2 pl-2 pr-5 text-left text-navy shadow-card-float transition-colors hover:bg-brand-light md:flex"
         >
           <span className="relative flex h-11 w-11 items-center justify-center rounded-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -291,7 +291,7 @@ export default function ChatWidget() {
               <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-white bg-[#22c55e]" />
             </span>
           </span>
-          <span className="hidden leading-tight 2xl:block">
+          <span className="leading-tight">
             <span className="block text-[0.92rem] font-bold">Asesora Mariana</span>
             <span className="block text-[0.78rem] font-medium text-[#15803d]">Disponible · Atención inmediata</span>
           </span>

@@ -1,3 +1,4 @@
+import { mapaDeFicha } from "@/lib/mapa";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -108,8 +109,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     (x) => !(p.financiamiento && /enganche|años para pagar|mensualidad|meses/i.test(x))
   );
 
-  // Si la ficha trae un enlace de Google Maps con coordenadas, el mapa apunta ahí.
-  const coords = p.mapUrl?.match(/(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/)?.slice(1, 3).join(",");
+  // Mapa según lo elegido en el CRM: exacto, zona aproximada u oculto.
+  const mapa = mapaDeFicha(p, place);
 
   const wa = contact.wa(`Hola, me interesa "${p.title}" (${SITE.url}/propiedades/${p.slug})`);
 
@@ -144,9 +145,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-10">
             {/* ---------- Columna principal ---------- */}
             <div className="min-w-0">
-              <Gallery gallery={gallery} />
-
-              <div className="mt-6">
+              {/* Lo básico (qué es, dónde y medidas) va arriba de la foto para verse sin bajar */}
+              <div>
                 <div className="flex flex-wrap gap-2">
                   <span className="rounded-full bg-brand-light px-3 py-1 text-[0.75rem] font-semibold text-navy">
                     {cat.short}
@@ -160,25 +160,20 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                     </span>
                   )}
                 </div>
-                <h1 className="mt-3 text-balance font-display text-[1.8rem] font-bold leading-tight tracking-tight text-navy sm:text-[2.4rem]">
+                <h1 className="mt-2.5 text-balance font-display text-[1.7rem] font-bold leading-tight tracking-tight text-navy sm:text-[2.1rem]">
                   {p.title}
                 </h1>
-                <p className="mt-2 flex items-center gap-1.5 text-ink">
+                <p className="mt-1.5 flex items-center gap-1.5 text-ink">
                   <MapPin className="h-4 w-4 shrink-0 text-violet" /> {place}
                 </p>
               </div>
 
-              {/* Precio en móvil (en escritorio vive en la columna lateral) */}
-              <div className="mt-6 lg:hidden">
-                <PriceBox p={p} total={total} mensual={mensual} wa={wa} />
-              </div>
-
               {specs.length > 0 && (
-                <dl className="mt-8 grid grid-cols-3 gap-x-3 gap-y-5 border-y border-line py-4 sm:flex sm:gap-0 sm:divide-x sm:divide-line sm:py-0">
+                <dl className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4 border-y-2 border-line py-3 sm:flex sm:gap-0 sm:divide-x sm:divide-line sm:py-0">
                   {specs.map((s) => (
                     <div
                       key={s.label}
-                      className="min-w-0 sm:flex-1 sm:px-5 sm:py-4 sm:first:pl-0"
+                      className="min-w-0 sm:flex-1 sm:px-5 sm:py-3 sm:first:pl-0"
                     >
                       <dt className="flex items-center gap-1.5 text-[0.8rem] text-ink">
                         <s.icon className="hidden h-4 w-4 sm:block" /> <span className="truncate">{s.label}</span>
@@ -188,6 +183,16 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                   ))}
                 </dl>
               )}
+
+              <div className="mt-5">
+                <Gallery gallery={gallery} />
+              </div>
+
+              {/* Precio en móvil (en escritorio vive en la columna lateral) */}
+              <div className="mt-6 lg:hidden">
+                <PriceBox p={p} total={total} mensual={mensual} wa={wa} />
+              </div>
+
 
               <TipoOperacion
                 categoria={p.categoria}
@@ -288,14 +293,11 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 </div>
               </section>
 
-              <section className="mt-12">
-                <LocationMap
-                  title={p.title}
-                  query={place}
-                  mapQuery={coords ?? `${place}, México`}
-                  connectivity={[]}
-                />
-              </section>
+              {mapa.mode !== "oculto" && (
+                <section className="mt-12">
+                  <LocationMap title={p.title} query={place} mapa={mapa} />
+                </section>
+              )}
             </div>
 
             {/* ---------- Columna lateral (escritorio) ---------- */}
@@ -554,8 +556,8 @@ function CesionInfo({ etapa, descuentoPct, ahorro }: { etapa?: string | null; de
         </p>
       </div>
 
-      <div className="px-5 py-5 sm:px-6">
-        {actual >= 0 ? (
+      {actual >= 0 && (
+        <div className="px-5 py-5 sm:px-6">
           <div>
             <p className="text-[0.85rem] font-semibold text-ink">Avance del proceso legal</p>
             <ol className="mt-2 grid grid-cols-3 gap-1.5">
@@ -575,29 +577,8 @@ function CesionInfo({ etapa, descuentoPct, ahorro }: { etapa?: string | null; de
             <p className="mt-4 font-semibold text-navy">{ETAPAS[actual].titulo}</p>
             <p className="mt-1 text-[0.92rem] leading-relaxed text-ink">{ETAPAS[actual].texto}</p>
           </div>
-        ) : null}
-
-        <dl className="mt-5 grid gap-4 border-t-2 border-line pt-5 sm:grid-cols-3">
-          <div>
-            <dt className="font-semibold text-navy">Pago de contado</dt>
-            <dd className="mt-1 text-[0.9rem] leading-relaxed text-ink">
-              Operación directa, sin trámites de crédito: no aplica banco, Infonavit ni Fovissste.
-            </dd>
-          </div>
-          <div>
-            <dt className="font-semibold text-navy">No se puede visitar el interior</dt>
-            <dd className="mt-1 text-[0.9rem] leading-relaxed text-ink">
-              La propiedad suele seguir habitada. Un asesor te muestra la zona y te explica el expediente.
-            </dd>
-          </div>
-          <div>
-            <dt className="font-semibold text-navy">Te acompañamos en lo legal</dt>
-            <dd className="mt-1 text-[0.9rem] leading-relaxed text-ink">
-              Te explicamos en qué etapa va el caso y el tiempo estimado de adjudicación.
-            </dd>
-          </div>
-        </dl>
-      </div>
+        </div>
+      )}
     </section>
   );
 }

@@ -50,6 +50,9 @@ export type Draft = {
   description: string;
   features: string[];
   mapUrl: string;
+  /** "" = según la categoría */
+  mapMode: "" | "exacto" | "zona" | "oculto";
+  mapRadiusKm: string;
   videoUrl: string;
   brochureName: string;
   brochureUrl: string;
@@ -91,6 +94,8 @@ export const emptyDraft: Draft = {
   description: "",
   features: [],
   mapUrl: "",
+  mapMode: "",
+  mapRadiusKm: "2",
   videoUrl: "",
   brochureName: "",
   brochureUrl: "",
@@ -231,6 +236,8 @@ export function buildProperty(d: Draft): Property {
     description: d.description.trim() || undefined,
     features: d.features.length ? d.features : undefined,
     mapUrl: d.mapUrl.trim() || undefined,
+    mapMode: d.mapMode || undefined,
+    mapRadiusM: d.mapMode === "zona" || (!d.mapMode && d.categoria === "cesion") ? (num(d.mapRadiusKm) ?? 2) * 1000 : undefined,
     videoUrl: toEmbedUrl(d.videoUrl.trim()) || undefined,
     brochureName: d.brochureName.trim() || undefined,
     brochureUrl: d.brochureUrl.trim() || undefined,
@@ -297,6 +304,8 @@ export function propertyToDraft(p: Property): Draft {
     description: p.description ?? "",
     features: p.features ?? [],
     mapUrl: p.mapUrl ?? "",
+    mapMode: p.mapMode ?? "",
+    mapRadiusKm: str(p.mapRadiusM ? p.mapRadiusM / 1000 : 2),
     videoUrl: p.videoUrl ?? "",
     brochureName: p.brochureName ?? "",
     brochureUrl: p.brochureUrl ?? "",

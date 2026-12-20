@@ -44,7 +44,7 @@ export default function Gallery({ gallery }: { gallery: GalleryItem[] }) {
         {/* Main image */}
         <div
           onClick={() => setLightboxOpen(true)}
-          className="relative aspect-[16/11] cursor-pointer overflow-hidden rounded-2xl border border-line bg-surface"
+          className="relative aspect-[16/11] cursor-pointer overflow-hidden rounded-2xl border border-line bg-surface lg:aspect-auto lg:h-[min(58vh,34rem)]"
         >
           <Image
             src={current.src}

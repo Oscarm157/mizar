@@ -4,7 +4,8 @@
 // desarrollos se redactaron con lo dicho en la reunión del 10 dic 2026.
 // TODO(cliente): revisar y completar las de terrenos/desarrollos.
 
-export type FaqItem = { q: string; a: string };
+/** `graphic`: gráfico de apoyo que explica la respuesta (ver components/chat/ChatGraphic). */
+export type FaqItem = { q: string; a: string; graphic?: "cesion" | "financiamiento" | "mizar" | "plusvalia" };
 export type FaqGroup = { key: string; label: string; items: FaqItem[] };
 
 export const FAQ: FaqGroup[] = [
@@ -14,6 +15,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: "¿A qué se dedica Mizar Credit?",
+        graphic: "mizar",
         a: "Somos una empresa inmobiliaria con más de 15 años. Tenemos tres líneas: terrenos a mensualidades sin banco, casas con entrega inmediata y cesiones de derechos (propiedades de remate hipotecario, de contado y a menor precio).",
       },
       {
@@ -36,6 +38,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: "¿Cómo funciona el financiamiento de los lotes?",
+        graphic: "financiamiento",
         a: "El precio del lote es su tamaño en m² por el precio por m². Das 10% de enganche y el resto lo pagas en mensualidades fijas directas con el desarrollador, hasta 120 meses (10 años). Sin buró ni banco de por medio.",
       },
       {
@@ -62,6 +65,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: "¿Qué es una cesión de derechos?",
+        graphic: "cesion",
         a: "Es el documento legal, que expide un Notario Público en el que se hace constar que se es dueño de los derechos de cobro, crédito, litigiosos y adjudicatarios del inmueble hipotecado.",
       },
       {

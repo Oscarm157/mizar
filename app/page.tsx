@@ -346,7 +346,7 @@ export default async function Home() {
 
         {/* ---------- ESTADOS ---------- */}
         {estadosConFoto.length > 0 && (
-          <section className="py-14 sm:py-20">
+          <section className="pb-10 pt-14 sm:pb-12 sm:pt-20">
             <div className="container-x">
               <SectionHead
                 title="Nuestras ubicaciones"
@@ -363,7 +363,7 @@ export default async function Home() {
         )}
 
         {/* ---------- DUEÑOS DE TERRENO Y BROKERS ---------- */}
-        <section className="py-14 sm:py-20">
+        <section className="pb-14 sm:pb-20">
           <div className="container-x">
             <Aliados />
           </div>

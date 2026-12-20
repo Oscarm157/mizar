@@ -1,5 +1,6 @@
 "use client";
 
+import ChatGraphic from "@/components/chat/ChatGraphic";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -52,7 +53,14 @@ export default function Faq({ groups, initial }: { groups: FaqGroup[]; initial?:
                     transition={{ duration: 0.25 }}
                     className="overflow-hidden"
                   >
-                    <p className="px-5 pb-5 text-[0.93rem] leading-relaxed text-ink sm:px-6">{item.a}</p>
+                    <div className="px-5 pb-5 sm:px-6">
+                      {item.graphic && (
+                        <div className="max-w-md">
+                          <ChatGraphic id={item.graphic} />
+                        </div>
+                      )}
+                      <p className="text-[0.93rem] leading-relaxed text-ink">{item.a}</p>
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
