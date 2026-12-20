@@ -217,9 +217,14 @@ export async function POST(req: Request) {
         // respuesta), se le devuelve el resultado para que termine de contestar.
         // Sin esto la respuesta quedaba cortada.
         let msgs: Anthropic.MessageParam[] = trimmed;
+        let said = "";
         for (let i = 0; i < 4; i++) {
           const turn = await run(msgs);
           if (turn.final.stop_reason !== "tool_use" || !turn.tools.length) break;
+          // Si ya escribió una respuesta completa antes de llamar la herramienta, ahí termina:
+          // al continuar, el modelo a veces repetía todo el texto.
+          said += turn.text;
+          if (/[.?!)]\s*$/.test(said) && said.trim().length > 40) break;
           msgs = [
             ...msgs,
             { role: "assistant", content: turn.final.content },

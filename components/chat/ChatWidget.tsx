@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { X, ArrowUp, ArrowRight, RotateCcw, Maximize2, Minimize2 } from "lucide-react";
+import { Minus, ArrowUp, ArrowRight, RotateCcw, Maximize2, Minimize2 } from "lucide-react";
 import Link from "next/link";
 import ReactMarkdown, { type Components } from "react-markdown";
 import ChatGraphic from "./ChatGraphic";
@@ -147,9 +147,22 @@ export default function ChatWidget() {
     return () => vv.removeEventListener("resize", update);
   }, []);
 
+  // Al llegar una respuesta, la vista queda al inicio de esa respuesta (no al final):
+  // el visitante lee desde arriba y baja a su ritmo. Solo se mueve cuando entra un
+  // mensaje nuevo, no mientras el texto se va escribiendo.
+  const lastId = s.messages[s.messages.length - 1]?.id;
+  const lastRole = s.messages[s.messages.length - 1]?.role;
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [s.messages, s.isTyping]);
+    if (lastRole === "assistant" && lastId) {
+      // Si justo antes está la pregunta del visitante, se deja a la vista como contexto.
+      const prev = s.messages[s.messages.length - 2];
+      const anchor = prev?.role === "user" ? prev.id : lastId;
+      document.getElementById(`chat-msg-${anchor}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      endRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastId, lastRole, s.isTyping, s.isOpen]);
 
   useEffect(() => {
     if (!s.isOpen) return;
@@ -219,8 +232,8 @@ export default function ChatWidget() {
                 >
                   {big ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
                 </button>
-                <button type="button" onClick={s.closeChat} aria-label="Cerrar chat" className="rounded-full p-2 hover:bg-white/10">
-                  <X className="h-5 w-5" />
+                <button type="button" onClick={s.closeChat} aria-label="Minimizar chat" title="Minimizar" className="rounded-full p-2 hover:bg-white/10">
+                  <Minus className="h-5 w-5" strokeWidth={2.6} />
                 </button>
               </div>
             </div>
@@ -255,11 +268,11 @@ export default function ChatWidget() {
 
               {s.messages.map((m, i) =>
                 m.role === "user" ? (
-                  <div key={m.id} className="flex justify-end">
+                  <div key={m.id} id={`chat-msg-${m.id}`} className="flex scroll-mt-3 justify-end">
                     <div className="max-w-[82%] rounded-2xl rounded-tr-md bg-navy px-3.5 py-2.5 text-[0.9rem] leading-relaxed text-white">{m.content}</div>
                   </div>
                 ) : (
-                  <div key={m.id} className="max-w-[90%] rounded-2xl rounded-tl-md bg-surface px-3.5 py-2.5 text-[0.9rem] leading-relaxed text-navy">
+                  <div key={m.id} id={`chat-msg-${m.id}`} className="max-w-[90%] scroll-mt-3 rounded-2xl rounded-tl-md bg-surface px-3.5 py-2.5 text-[0.9rem] leading-relaxed text-navy">
                     {m.graphic && m.content && <ChatGraphic id={m.graphic} />}
                     {m.content ? (
                       (() => {
