@@ -23,7 +23,7 @@ const PERFILES: Option<Perfil>[] = [
 
 const QUE: Option<Categoria>[] = [
   { value: "desarrollo", label: "Lote con financiamiento", hint: "10% de enganche, hasta 10 años" },
-  { value: "entrega-inmediata", label: "Casa lista", hint: "Entrega inmediata, llave en mano" },
+  { value: "entrega-inmediata", label: "Casa lista", hint: "Entrega inmediata, compra-venta directa" },
   { value: "terreno", label: "Terreno o macrolote", hint: "Para construir o desarrollar" },
   { value: "cesion", label: "Con descuento", hint: "Cesiones de derechos, de contado" },
 ];

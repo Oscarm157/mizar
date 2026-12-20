@@ -8,9 +8,11 @@ import Logo from "@/components/Logo";
 import { openChat } from "@/lib/ui-events";
 
 // Pestañas acordadas con el cliente (lámina "Pestañas"): cesiones al final.
-export const NAV = [
+export const NAV: { label: string; href: string; full?: string }[] = [
   { label: "Inicio", href: "/" },
+  // "Propiedades" concentra todo el inventario con buscador; las demás son una sola categoría cada una.
   { label: "Propiedades", href: "/propiedades" },
+  { label: "TOP", href: "/top", full: "Propiedades TOP" },
   { label: "Entregas inmediatas", href: "/entregas-inmediatas" },
   { label: "Desarrollos", href: "/desarrollos" },
   { label: "Terrenos", href: "/terrenos" },
@@ -69,7 +71,7 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-full px-3.5 py-2 text-[0.86rem] font-medium transition-colors ${
+                className={`rounded-full px-3 py-2 text-[0.86rem] font-medium transition-colors ${
                   solid
                     ? active
                       ? "bg-brand-light text-navy"
@@ -119,7 +121,7 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
                   isActive(pathname, item.href) ? "text-accent" : "text-navy"
                 }`}
               >
-                {item.label}
+                {item.full ?? item.label}
                 <ChevronRight className="h-5 w-5 text-ink/50" />
               </Link>
             ))}

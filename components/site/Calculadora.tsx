@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ChevronDown, TrendingUp } from "lucide-react";
 import { formatMoney, type Moneda } from "@/components/propiedades/data";
@@ -75,7 +75,7 @@ function Chips<T extends string | number>({
 }) {
   return (
     <div role="group" aria-label={label}>
-      <span className="text-[0.85rem] font-medium text-ink">{label}</span>
+      <span className="block text-[1rem] font-semibold text-navy">{label}</span>
       <div className={`mt-2.5 grid gap-2 ${cols}`}>
         {options.map((o) => (
           <button
@@ -83,8 +83,8 @@ function Chips<T extends string | number>({
             type="button"
             aria-pressed={value === o}
             onClick={() => onChange(o)}
-            className={`rounded-xl border px-2 py-2.5 text-[0.9rem] font-semibold transition-colors ${
-              value === o ? "border-navy bg-navy text-white" : "border-line text-navy hover:border-navy/40"
+            className={`rounded-xl border-2 px-2 py-2.5 text-[0.92rem] font-semibold transition-colors ${
+              value === o ? "border-navy bg-navy text-white" : "border-line text-navy hover:border-navy/50"
             }`}
           >
             {render(o)}
@@ -169,6 +169,16 @@ export default function Calculadora({
     setM2(l.m2);
     setTipoIdx(l.tipoIdx);
   }
+  // El plano interactivo manda aquí el lote elegido ("manzana-lote").
+  const elegirLoteRef = useRef(elegirLote);
+  useEffect(() => {
+    elegirLoteRef.current = elegirLote;
+  });
+  useEffect(() => {
+    const on = (e: Event) => elegirLoteRef.current(String((e as CustomEvent).detail));
+    window.addEventListener("mizar:lote", on);
+    return () => window.removeEventListener("mizar:lote", on);
+  }, []);
   const plazoTxt = (p: number) => `${p / 12} ${p === 12 ? "año" : "años"}`;
 
   const resumen = `Corrida${defaults.titulo ? ` de ${defaults.titulo}` : ""}: ${
@@ -197,12 +207,12 @@ export default function Calculadora({
           <p className="text-[1rem] font-semibold tabular-nums">{fmt(r.enganche)}</p>
         </div>
       </div>
-      <div className="space-y-6 rounded-3xl border border-line bg-white p-5 sm:p-7">
+      <div className="divide-y-2 divide-line overflow-hidden rounded-3xl border-2 border-line bg-white [&>*]:p-5 sm:[&>*]:p-6">
         {!fijo && (
           <>
             {tipos.length > 1 && (
               <div role="group" aria-label="Tipo de lote">
-                <span className="text-[0.85rem] font-medium text-ink">Tipo de lote</span>
+                <span className="block text-[1rem] font-semibold text-navy">Tipo de lote</span>
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
                   {tipos.map((t, i) => (
                     <button
@@ -210,7 +220,7 @@ export default function Calculadora({
                       type="button"
                       aria-pressed={tipoIdx === i}
                       onClick={() => touch(elegirTipo)(i)}
-                      className={`rounded-2xl border p-3 text-left transition-colors ${
+                      className={`rounded-2xl border-2 p-3 text-left transition-colors ${
                         tipoIdx === i ? "border-navy bg-navy text-white" : "border-line text-navy hover:border-navy/40"
                       }`}
                     >
@@ -248,7 +258,7 @@ export default function Calculadora({
                     <select
                       value={loteSel}
                       onChange={(e) => (e.target.value ? touch(elegirLote)(e.target.value) : setLoteSel(""))}
-                      className="h-12 w-full appearance-none rounded-xl border border-line bg-white pl-4 pr-10 text-[0.95rem] font-medium text-navy focus:border-navy focus:outline-none"
+                      className="h-12 w-full appearance-none rounded-xl border-2 border-line bg-white pl-4 pr-10 text-[0.95rem] font-medium text-navy focus:border-navy focus:outline-none"
                     >
                       <option value="">Elegir manzana y lote</option>
                       {manzanas.map((m) => (
@@ -269,7 +279,7 @@ export default function Calculadora({
               </div>
             ) : (
               <p className="flex items-baseline justify-between gap-3">
-                <span className="text-[0.85rem] font-medium text-ink">Tamaño del lote</span>
+                <span className="block text-[1rem] font-semibold text-navy">Tamaño del lote</span>
                 <span className="text-[1rem] font-semibold text-navy tabular-nums">{m2Txt} m²</span>
               </p>
             )}
@@ -292,12 +302,12 @@ export default function Calculadora({
           cols="grid-cols-3"
         />
         {/* La cuenta a la vista: regla de tres, sin letra chiquita */}
-        <details open={!detalleCerrado} className="group rounded-2xl bg-surface text-[0.9rem] leading-relaxed text-ink">
-          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-semibold text-navy [&::-webkit-details-marker]:hidden">
+        <details open={!detalleCerrado} className="group bg-surface text-[0.9rem] leading-relaxed text-ink">
+          <summary className="flex cursor-pointer list-none items-center justify-between text-[1rem] font-semibold text-navy [&::-webkit-details-marker]:hidden">
             Así se calcula
             <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
           </summary>
-          <div className="px-4 pb-4">
+          <div className="pt-3">
             {!fijo && (
               <p className="tabular-nums">
                 {m2Txt} m² × {fmt(tipo.precioM2)} = <span className="font-semibold text-navy">{fmt(r.total)}</span>

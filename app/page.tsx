@@ -220,7 +220,7 @@ export default async function Home() {
                   </Link>
                 }
               />
-              <PropertyRail items={topItems} />
+              <PropertyRail items={topItems} sortable />
             </div>
           </section>
         )}

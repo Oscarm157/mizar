@@ -136,7 +136,7 @@ export default function ChatWidget() {
                   <LogoMark className="h-6 w-6" />
                 </span>
                 <div className="leading-tight">
-                  <p className="text-[0.95rem] font-semibold">Asesor Mizar</p>
+                  <p className="text-[0.95rem] font-semibold">Miriam · Mizar Credit</p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-[0.75rem] text-white/75">
                     <span className="h-2 w-2 rounded-full bg-[#4ade80]" /> En línea, responde al momento
                   </p>
@@ -168,7 +168,7 @@ export default function ChatWidget() {
             <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
               {s.messages.length === 0 && (
                 <div>
-                  <p className="text-[1.05rem] font-semibold text-navy">Hola, soy el asesor virtual de Mizar.</p>
+                  <p className="text-[1.05rem] font-semibold text-navy">Hola, soy Miriam, la asistente virtual de Mizar Credit.</p>
                   <p className="mt-1.5 text-[0.92rem] leading-relaxed text-ink">
                     Te ayudo a encontrar lote, terreno o casa, a calcular tu enganche y a resolver dudas. Pregúntame lo que quieras.
                   </p>

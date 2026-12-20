@@ -37,7 +37,7 @@ export default function PropertyCard({
     p.terrenoM2 ? { label: formatM2(p.terrenoM2)!, short: "terreno", title: "Terreno" } : null,
     p.construccionM2 ? { label: formatM2(p.construccionM2)!, short: "constr.", title: "Construido" } : null,
     p.recamaras && p.recamaras <= 8 ? { label: String(p.recamaras), short: "rec.", title: "Recámaras" } : null,
-    formatBanos(p.banos) ? { label: formatBanos(p.banos)!, short: "baños", title: "Baños" } : null,
+    formatBanos(p.banos) && Number(p.banos) <= 8 ? { label: formatBanos(p.banos)!, short: "baños", title: "Baños" } : null,
   ].filter(Boolean) as { label: string; short: string; title: string }[];
 
   const ahorro = antes && p.precio && antes > p.precio ? antes - p.precio : null;
@@ -83,7 +83,7 @@ export default function PropertyCard({
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-[0.82rem] font-semibold text-accent-dark">{etiqueta}</span>
           {p.descuentoPct ? (
-            <span className="shrink-0 rounded-md bg-accent px-2 py-0.5 text-[0.8rem] font-bold text-white">-{p.descuentoPct}%</span>
+            <span className="shrink-0 rounded-lg bg-accent px-2.5 py-1 text-[1rem] font-bold leading-none text-white">-{p.descuentoPct}%</span>
           ) : null}
         </div>
 
@@ -119,8 +119,8 @@ export default function PropertyCard({
               <span className="rounded-md bg-accent-light px-2 py-1 text-[0.85rem] font-semibold text-accent-dark">
                 Ahorras {formatMoney(ahorro, p.moneda)}
               </span>
-              <span className="whitespace-nowrap text-[0.82rem] text-ink">
-                Antes <span className="line-through">{formatMoney(antes, p.moneda)}</span>
+              <span className="whitespace-nowrap text-[0.92rem] font-medium text-ink">
+                Antes <span className="line-through decoration-accent decoration-2">{formatMoney(antes, p.moneda)}</span>
               </span>
             </p>
           ) : null}

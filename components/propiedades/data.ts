@@ -36,7 +36,7 @@ export const CATEGORIAS: CategoriaInfo[] = [
     label: "Entregas inmediatas",
     short: "Entrega inmediata",
     href: "/entregas-inmediatas",
-    tagline: "Casas y departamentos listos para habitar o rentar, con llave en mano.",
+    tagline: "Casas y departamentos disponibles para compra-venta sin complicaciones.",
   },
   {
     value: "desarrollo",

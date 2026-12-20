@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -21,6 +20,7 @@ import { coverImage } from "@/lib/cover-image";
 import LocationMap from "@/components/propiedad-detalle/LocationMap";
 import Calculadora, { LOTES_VENADOS } from "@/components/site/Calculadora";
 import LeadForm from "@/components/site/LeadForm";
+import PlanoLotes from "@/components/site/PlanoLotes";
 import PropertyRail from "@/components/site/PropertyRail";
 import SectionHead from "@/components/site/SectionHead";
 import { ChatButton } from "@/components/site/HeroActions";
@@ -189,7 +189,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 </dl>
               )}
 
-              {isCesion && <CesionInfo etapa={p.etapaLegal} />}
+              {isCesion && (
+                <CesionInfo
+                  etapa={p.etapaLegal}
+                  descuentoPct={p.descuentoPct}
+                  ahorro={p.valorEstimado && total && p.valorEstimado > total ? formatMoney(p.valorEstimado - total, p.moneda) : undefined}
+                />
+              )}
 
               {p.description && (
                 <section className="mt-10">
@@ -224,21 +230,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                   <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-ink">
                     218 lotes en 9 manzanas. La mayoría mide 160 m² (8 × 20 m); también hay lotes de 103 a 645 m².
                   </p>
-                  <a
-                    href="/docs/los-venados-lotificacion.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 block overflow-hidden rounded-2xl border border-line bg-white"
-                  >
-                    <Image
-                      src="/img/los-venados/lotificacion.webp"
-                      alt="Plano de lotificación de Los Venados, con manzanas y lotes"
-                      width={2400}
-                      height={1274}
-                      sizes="(max-width: 1024px) 100vw, 760px"
-                      className="h-auto w-full"
-                    />
-                  </a>
+                  <div className="mt-4">
+                    <PlanoLotes />
+                  </div>
                   <div className="mt-4 flex flex-wrap gap-3">
                     <a
                       href="/docs/los-venados-lotificacion.pdf"
@@ -247,9 +241,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                       className="btn-outline"
                     >
                       <FileText className="h-4 w-4" /> Abrir el plano en PDF
-                    </a>
-                    <a href="#calculadora" className="btn-outline">
-                      Calcular un lote del plano
                     </a>
                   </div>
                 </section>
@@ -350,7 +341,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                   </Link>
                 }
               />
-              <PropertyRail items={others} />
+              <PropertyRail items={others} sortable />
             </div>
           </section>
         )}
@@ -371,22 +362,34 @@ function PriceBox({
   mensual?: number;
   wa: string;
 }) {
+  const ahorro = p.valorEstimado && total && p.valorEstimado > total ? p.valorEstimado - total : 0;
   return (
     <div className="rounded-3xl bg-navy p-6 text-white">
-      {p.valorEstimado && total && p.valorEstimado > total ? (
-        <p className="text-[0.85rem] text-white/60">
-          Valor estimado <span className="line-through">{formatMoney(p.valorEstimado, p.moneda)}</span>
+      {ahorro ? (
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[0.85rem] font-medium text-white/75">Valor estimado</p>
+            <p className="text-[1.35rem] font-semibold leading-tight text-white/85 line-through decoration-accent decoration-2">
+              {formatMoney(p.valorEstimado!, p.moneda)}
+            </p>
+          </div>
           {p.descuentoPct ? (
-            <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[0.75rem] font-bold text-white no-underline">
+            <span className="shrink-0 rounded-xl bg-accent px-3 py-1.5 font-display text-[1.5rem] font-bold leading-none text-white">
               -{p.descuentoPct}%
             </span>
           ) : null}
-        </p>
+        </div>
       ) : null}
-      <p className="mt-1 font-display text-[2rem] font-bold leading-tight">
+      <p className={`font-display text-[2.2rem] font-bold leading-tight ${ahorro ? "mt-3" : ""}`}>
         {priceLabel(p)}
         {p.moneda === "MXN" && total ? <span className="ml-1.5 text-[0.85rem] font-semibold text-white/70">MXN</span> : null}
       </p>
+      {ahorro ? (
+        <p className="mt-2 rounded-xl bg-white px-3.5 py-2.5 text-[1rem] font-bold text-accent-dark">
+          Ahorras {formatMoney(ahorro, p.moneda)}
+          <span className="font-medium text-navy"> contra su valor estimado</span>
+        </p>
+      ) : null}
       {p.precioM2 && (
         <p className="text-[0.88rem] text-white/70">{formatMoney(p.precioM2, p.moneda)} por m²</p>
       )}
@@ -422,77 +425,92 @@ const ETAPAS = [
   {
     key: "inicial",
     label: "Inicial",
-    avance: "10 a 20%",
-    espera: "Un juicio que va iniciando tarda en promedio de 24 a 30 meses, según la ciudad.",
+    titulo: "Etapa inicial: el mayor descuento",
+    texto: "Entras al principio del proceso, por eso el precio es el más bajo. En promedio la adjudicación tarda de 24 a 30 meses, según la ciudad.",
   },
   {
     key: "intermedia",
     label: "Intermedia",
-    avance: "30 a 60%",
-    espera: "Como referencia, un juicio que inicia tarda de 24 a 30 meses y uno avanzado de 10 a 12, según la ciudad.",
+    titulo: "Etapa intermedia: buen descuento, camino avanzado",
+    texto: "Parte del proceso ya está recorrido. Como referencia, uno que inicia tarda de 24 a 30 meses y uno avanzado de 10 a 12, según la ciudad.",
   },
   {
     key: "final",
     label: "Final",
-    avance: "70 a 90%",
-    espera: "Un juicio avanzado tarda en promedio de 10 a 12 meses más, según la ciudad.",
+    titulo: "Etapa final: lo más cerca de la adjudicación",
+    texto: "La mayor parte del proceso ya está recorrida. En promedio faltan de 10 a 12 meses, según la ciudad.",
   },
 ];
 
-/** Qué se compra en una cesión y en qué punto del juicio va. Textos del FAQ del cliente. */
-function CesionInfo({ etapa }: { etapa?: string | null }) {
+/** Cómo funciona una cesión, en tono de oportunidad pero sin esconder nada. Textos del FAQ del cliente. */
+function CesionInfo({ etapa, descuentoPct, ahorro }: { etapa?: string | null; descuentoPct?: number | null; ahorro?: string }) {
   const t = (etapa ?? "").toLowerCase();
   const actual = ETAPAS.findIndex((e) => t.includes(e.key));
   return (
-    <section className="mt-8 rounded-2xl border border-line bg-canvas p-5 sm:p-6">
-      <h2 className="text-[1.2rem] font-bold text-navy">Qué estás comprando</h2>
-      <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-ink">
-        No compras la casa todavía: compras ante notario los derechos del crédito hipotecario y de adjudicación del
-        inmueble. Por eso el precio está por debajo del valor de mercado.
-      </p>
+    <section className="mt-8 overflow-hidden rounded-2xl border-2 border-line bg-white">
+      <div className="bg-navy px-5 py-5 text-white sm:px-6">
+        <h2 className="font-display text-[1.35rem] font-bold leading-tight">
+          {descuentoPct ? `Por qué cuesta ${descuentoPct}% menos` : "Por qué cuesta menos"}
+        </h2>
+        <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-white/80">
+          Compras ante notario los derechos del crédito hipotecario y de adjudicación de esta propiedad. Como entras antes
+          de que termine el proceso legal, pagas menos que su valor de mercado
+          {ahorro ? (
+            <>
+              : <strong className="text-accent">{ahorro} de ahorro</strong>.
+            </>
+          ) : (
+            "."
+          )}
+        </p>
+      </div>
 
-      {actual >= 0 ? (
-        <div className="mt-5">
-          <p className="text-[0.8rem] font-semibold text-ink">Avance del juicio</p>
-          <ol className="mt-2 grid grid-cols-3 gap-1.5">
-            {ETAPAS.map((e, i) => (
-              <li key={e.key} aria-current={i === actual ? "step" : undefined}>
-                <span
-                  className={`block h-2 rounded-full ${
-                    i < actual ? "bg-accent/40" : i === actual ? "bg-accent" : "bg-line"
-                  }`}
-                />
-                <span className={`mt-2 block text-[0.9rem] leading-tight ${i === actual ? "font-bold text-navy" : "text-ink/70"}`}>
-                  {e.label}
-                </span>
-                {i === actual ? (
-                  <span className="mt-0.5 block text-[0.78rem] font-semibold text-accent-dark">Esta propiedad</span>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-          <p className="mt-3 text-[0.9rem] leading-relaxed text-navy">
-            Lleva {ETAPAS[actual].avance} del juicio recorrido. {ETAPAS[actual].espera}
-          </p>
-        </div>
-      ) : etapa ? (
-        <p className="mt-4 font-semibold text-navy">{etapa}</p>
-      ) : null}
+      <div className="px-5 py-5 sm:px-6">
+        {actual >= 0 ? (
+          <div>
+            <p className="text-[0.85rem] font-semibold text-ink">Avance del proceso legal</p>
+            <ol className="mt-2 grid grid-cols-3 gap-1.5">
+              {ETAPAS.map((e, i) => (
+                <li key={e.key} aria-current={i === actual ? "step" : undefined}>
+                  <span
+                    className={`block h-2.5 rounded-full ${
+                      i < actual ? "bg-accent/40" : i === actual ? "bg-accent" : "bg-line"
+                    }`}
+                  />
+                  <span className={`mt-2 block text-[0.9rem] leading-tight ${i === actual ? "font-bold text-navy" : "text-ink/70"}`}>
+                    {e.label}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 font-semibold text-navy">{ETAPAS[actual].titulo}</p>
+            <p className="mt-1 text-[0.92rem] leading-relaxed text-ink">{ETAPAS[actual].texto}</p>
+          </div>
+        ) : etapa ? (
+          <p className="font-semibold text-navy">{etapa}</p>
+        ) : null}
 
-      <dl className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
-        <div>
-          <dt className="font-semibold text-navy">Solo de contado</dt>
-          <dd className="mt-1 text-[0.9rem] leading-relaxed text-ink">
-            El inmueble tiene un gravamen, así que no aplica crédito bancario, Infonavit ni Fovissste.
-          </dd>
-        </div>
-        <div>
-          <dt className="font-semibold text-navy">No se puede ver por dentro</dt>
-          <dd className="mt-1 text-[0.9rem] leading-relaxed text-ink">
-            Normalmente sigue habitado por el deudor. Un asesor te explica el expediente y la zona.
-          </dd>
-        </div>
-      </dl>
+        <dl className="mt-5 grid gap-4 border-t-2 border-line pt-5 sm:grid-cols-3">
+          <div>
+            <dt className="font-semibold text-navy">Pago de contado</dt>
+            <dd className="mt-1 text-[0.9rem] leading-relaxed text-ink">
+              Operación directa, sin trámites de crédito: no aplica banco, Infonavit ni Fovissste.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-navy">Se compra sin visita interior</dt>
+            <dd className="mt-1 text-[0.9rem] leading-relaxed text-ink">
+              La propiedad suele seguir habitada. Un asesor te muestra la zona y te explica el expediente.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-navy">Te acompañamos en lo legal</dt>
+            <dd className="mt-1 text-[0.9rem] leading-relaxed text-ink">
+              Te explicamos en qué etapa va el caso y el tiempo estimado de adjudicación.
+            </dd>
+          </div>
+        </dl>
+      </div>
     </section>
   );
 }

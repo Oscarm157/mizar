@@ -7,7 +7,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Casas con entrega inmediata",
   description:
-    "Casas y departamentos listos para habitar o rentar en todo México, con escrituras en orden y precio por debajo del valor de mercado.",
+    "Casas y departamentos con entrega inmediata en todo México, disponibles para compra-venta sin complicaciones y precio por debajo del valor de mercado.",
   alternates: { canonical: "/entregas-inmediatas" },
 };
 
@@ -18,8 +18,8 @@ export default async function Page() {
       current="/entregas-inmediatas"
       crumb={{ href: "/entregas-inmediatas", label: "Entregas inmediatas" }}
       eyebrow="Entregas inmediatas"
-      title="Casas listas para habitar o rentar"
-      sub="Llave en mano, con posesión inmediata y precio por debajo del valor de mercado."
+      title="Casas y departamentos con entrega inmediata"
+      sub="Disponibles para compra-venta sin complicaciones, a precio por debajo del valor de mercado."
       items={items}
       label="Casas con entrega inmediata"
       faqKey="mizar"

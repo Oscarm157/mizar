@@ -336,11 +336,11 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
               className="h-12 w-full rounded-xl border border-line bg-white pl-11 pr-4 text-[1rem] text-navy placeholder:text-ink/60 focus:border-navy/40 focus:outline-none focus:ring-2 focus:ring-navy/10"
             />
           </label>
-          <div className="grid grid-cols-2 gap-2 sm:flex lg:block">
+          <div className="lg:hidden">
             <button
               type="button"
               onClick={() => setDrawer(true)}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 text-[0.95rem] font-semibold text-navy lg:hidden"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-line bg-white px-4 text-[0.95rem] font-semibold text-navy sm:w-auto"
             >
               <SlidersHorizontal className="h-4 w-4" />
               Filtros
@@ -350,22 +350,25 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
                 </span>
               )}
             </button>
-            <label className="relative block sm:w-48">
-              <span className="sr-only">Ordenar</span>
-              <select
-                value={orden}
-                onChange={(e) => update({ orden: e.target.value === "recomendadas" ? null : e.target.value })}
-                className="h-12 w-full appearance-none rounded-xl border border-line bg-white pl-3.5 pr-8 text-[0.95rem] font-medium text-navy focus:border-navy/40 focus:outline-none"
-              >
-                {ORDENES.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink" />
-            </label>
           </div>
+        </div>
+
+        {/* Orden rápido: pastillas a la vista en vez de un menú. */}
+        <div className="no-scrollbar -mx-5 mt-3 flex items-center gap-1.5 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="group" aria-label="Ordenar">
+          <span className="shrink-0 text-[0.82rem] text-ink">Ordenar</span>
+          {ORDENES.filter((o) => o.id !== "descuento" || items.some((p) => p.descuentoPct)).map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={orden === o.id}
+              onClick={() => update({ orden: o.id === "recomendadas" ? null : o.id })}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-[0.82rem] font-semibold transition-colors ${
+                orden === o.id ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-navy/50"
+              }`}
+            >
+              {o.label}
+            </button>
+          ))}
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">

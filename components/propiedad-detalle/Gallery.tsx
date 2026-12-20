@@ -161,7 +161,19 @@ export default function Gallery({ gallery }: { gallery: GalleryItem[] }) {
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
               className="relative h-full max-h-[80vh] w-full max-w-5xl"
-              onClick={(e) => e.stopPropagation()}
+              // La foto va "contenida" dentro de este recuadro: solo el área que
+              // de verdad ocupa la foto evita el cierre; las franjas vacías cierran.
+              onClick={(e) => {
+                const img = e.currentTarget.querySelector("img");
+                if (!img || !img.naturalWidth) return e.stopPropagation();
+                const box = e.currentTarget.getBoundingClientRect();
+                const k = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
+                const w = img.naturalWidth * k;
+                const h = img.naturalHeight * k;
+                const x = e.clientX - (box.left + (box.width - w) / 2);
+                const y = e.clientY - (box.top + (box.height - h) / 2);
+                if (x >= 0 && x <= w && y >= 0 && y <= h) e.stopPropagation();
+              }}
               drag={gallery.length > 1 ? "x" : false}
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.1}

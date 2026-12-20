@@ -19,7 +19,7 @@ export const INTERESES = [
 ];
 
 const field =
-  "w-full rounded-xl border border-line bg-white px-4 py-3 text-[0.95rem] text-navy outline-none transition-colors placeholder:text-ink/45 focus:border-navy focus:ring-2 focus:ring-navy/10";
+  "w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-[0.95rem] text-navy outline-none transition-colors placeholder:text-ink/60 focus:border-navy focus:ring-2 focus:ring-navy/10";
 
 export default function LeadForm({
   interes,
@@ -105,19 +105,20 @@ export default function LeadForm({
   return (
     <form onSubmit={submit} className="space-y-3.5">
       <fieldset hidden={!!perfilInicial && !(PERFILES as readonly string[]).includes(perfilInicial)}>
-        <legend className="mb-2 text-[0.82rem] font-medium text-ink">Soy</legend>
-        <div className="grid grid-cols-3 gap-2">
+        <legend className="mb-2 text-[0.92rem] font-semibold text-navy">¿Para qué la buscas?</legend>
+        {/* Control segmentado: una sola caja con tres opciones, no tres botones sueltos. */}
+        <div className="grid grid-cols-3 gap-1 rounded-xl border-2 border-line bg-surface p-1">
           {PERFILES.map((p) => (
             <button
               key={p}
               type="button"
               onClick={() => setPerfil(p)}
               aria-pressed={perfil === p}
-              className={`rounded-xl border px-2 py-2.5 text-[0.8rem] font-semibold leading-tight transition-colors ${
-                perfil === p ? "border-navy bg-navy text-white" : "border-line text-navy hover:border-navy/40"
+              className={`rounded-lg px-1.5 py-2.5 text-[0.82rem] font-semibold leading-tight transition-colors ${
+                perfil === p ? "bg-navy text-white shadow-card-sm" : "text-navy hover:bg-white"
               }`}
             >
-              {p === "Comprador para vivir" ? "Para vivir" : p === "Inversionista" ? "Inversión" : p}
+              {p === "Comprador para vivir" ? "Para vivir" : p === "Inversionista" ? "Para invertir" : "Soy broker"}
             </button>
           ))}
         </div>

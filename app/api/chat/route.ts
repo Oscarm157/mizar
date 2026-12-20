@@ -101,7 +101,7 @@ export async function POST(req: Request) {
     trimmed.push({
       role: "user",
       content:
-        "(Nota interna: el visitante no ha respondido en un rato. Envía UN mensaje breve y cordial que lo reenganche con la siguiente pregunta útil. No saludes de nuevo, máximo dos oraciones.)",
+        "(Nota interna: el visitante no ha respondido en un rato. Envía UN mensaje breve y cordial ofreciendo ayuda con lo que estaba viendo. No pidas sus datos ni saludes de nuevo, máximo dos oraciones.)",
     });
   }
 
