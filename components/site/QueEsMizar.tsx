@@ -47,19 +47,19 @@ const LINEAS = [
   {
     Dibujo: Lotes,
     nombre: "Terrenos a mensualidades",
-    queEs: "Das 10% de enganche y pagas el resto en mensualidades fijas, sin banco.",
+    queEs: "Aparta con 10% y paga a meses, sin banco ni intereses.",
     href: "/desarrollos",
   },
   {
     Dibujo: Casa,
     nombre: "Casas con entrega inmediata",
-    queEs: "Casas y departamentos disponibles ya, por debajo del precio de mercado.",
+    queEs: "Listas para vivir o rentar, por debajo del precio de mercado.",
     href: "/entregas-inmediatas",
   },
   {
     Dibujo: Descuento,
-    nombre: "Propiedades con gran descuento",
-    queEs: "Cesiones de derechos: compras de contado, ante notario, muy por debajo de su valor.",
+    nombre: "Cesiones de derechos",
+    queEs: "Vienen de remates hipotecarios, por eso cuestan menos. De contado y ante notario.",
     href: "/cesiones",
   },
 ];
@@ -67,9 +67,11 @@ const LINEAS = [
 /** Las tres líneas como diagrama: un tronco (la empresa) y tres ramas. Va en la primera lámina del inicio. */
 export default function LineasMizar() {
   return (
-    <ol className="relative rounded-3xl bg-white p-5 text-navy shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)] sm:p-7">
+    <div className="rounded-3xl bg-white p-5 text-navy shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)] sm:p-7">
+      <p className="mb-3 font-display text-[1.15rem] font-bold leading-tight sm:mb-4 sm:text-[1.4rem]">¿Cómo quieres comprar?</p>
+      <ol>
       {LINEAS.map((l, i) => (
-        <li key={l.nombre} className="border-b-2 border-line py-3 first:pt-0 sm:py-4 last:border-0 last:pb-0">
+        <li key={l.nombre} className="border-t-2 border-line py-3 last:pb-0 sm:py-4">
           <Link href={l.href} className="group flex items-center gap-4 sm:gap-5">
             <l.Dibujo />
             <span className="min-w-0 flex-1">
@@ -83,6 +85,7 @@ export default function LineasMizar() {
           </Link>
         </li>
       ))}
-    </ol>
+      </ol>
+    </div>
   );
 }

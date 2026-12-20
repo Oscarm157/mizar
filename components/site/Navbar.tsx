@@ -75,7 +75,7 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
           <Logo dark={!solid} />
         </Link>
 
-        <nav className="hidden items-stretch gap-6 self-stretch xl:flex 2xl:gap-8" aria-label="Principal">
+        <nav className="hidden items-stretch gap-5 self-stretch xl:flex 2xl:gap-8" aria-label="Principal">
           {NAV.slice(1).map((item) => {
             const active = isActive(pathname, item.href);
             return (
@@ -101,7 +101,7 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <a
             href={waLink()}
             target="_blank"
@@ -110,10 +110,12 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
               e.preventDefault();
               openWhatsApp();
             }}
-            className="btn-accent hidden !px-5 !py-2.5 !text-[0.95rem] sm:inline-flex"
+            aria-label="Contactar por WhatsApp"
+            className="hidden shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-[#128c4a] px-5 py-2.5 text-[0.95rem] font-semibold text-white shadow-card-sm transition-colors hover:bg-[#0e733c] sm:inline-flex"
           >
-            <WhatsAppIcon className="h-[1.15rem] w-[1.15rem]" />
-            Contactar por WhatsApp
+            <WhatsAppIcon className="h-[1.15rem] w-[1.15rem] shrink-0" />
+            <span className="xl:hidden 2xl:inline">Contactar por WhatsApp</span>
+            <span className="hidden xl:inline 2xl:hidden">WhatsApp</span>
           </a>
           <button
             type="button"

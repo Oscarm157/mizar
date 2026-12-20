@@ -14,7 +14,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: "¿A qué se dedica Mizar Credit?",
-        a: "Somos una empresa inmobiliaria con más de 15 años. Tenemos tres líneas: terrenos a mensualidades sin banco, casas con entrega inmediata y propiedades con gran descuento (cesiones de derechos).",
+        a: "Somos una empresa inmobiliaria con más de 15 años. Tenemos tres líneas: terrenos a mensualidades sin banco, casas con entrega inmediata y cesiones de derechos (propiedades de remate hipotecario, de contado y a menor precio).",
       },
       {
         q: "¿Me van a pedir un anticipo para ver opciones?",

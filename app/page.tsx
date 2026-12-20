@@ -100,20 +100,28 @@ export default async function Home() {
       <main>
         {/* ---------- HERO: tres láminas ---------- */}
         <section className="bg-navy text-white">
-          <HeroSlider labels={["Nosotros", "Propiedades", "Los Venados"]}>
+          <HeroSlider labels={["Nosotros", "Propiedades", "Desarrollo Los Venados"]}>
             {/* 1. Quiénes somos y qué hacemos */}
             <div className="container-x grid h-full content-start gap-6 pb-8 pt-5 sm:content-normal sm:gap-7 sm:pt-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-28">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-accent">Inmobiliaria con más de 15 años</p>
+                <p className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-accent">Más de 15 años vendiendo propiedades en todo México</p>
                 <h1 className="mt-4 text-balance font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight sm:text-[2.9rem] lg:text-[3.2rem]">
-                  Una empresa inmobiliaria, tres formas de comprar
+                  Tu terreno, tu casa o tu inversión, a un precio que sí alcanza
                 </h1>
                 <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">
-                  Empezamos con carteras hipotecarias y fuimos creciendo. Hoy vendemos terrenos, casas y propiedades con
-                  descuento en todo México.
+                  Aparta tu lote con 10% de enganche, estrena casa sin esperar obra o invierte en
+                  cesiones de derechos a precio de remate. Tú eliges cómo comprar.
                 </p>
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+                  <Link href="/propiedades" className="btn-accent justify-center">
+                    Ver propiedades
+                  </Link>
+                  <ChatButton className="inline-flex cursor-pointer items-center justify-center gap-1.5 py-2 text-[0.95rem] font-semibold text-white underline-offset-4 hover:underline">
+                    Pregúntale a Mariana <ArrowRight className="h-4 w-4" />
+                  </ChatButton>
+                </div>
                 <p className="mt-5 border-l-4 border-accent pl-3 text-[0.95rem] font-semibold leading-snug sm:hidden">
-                  +15 años · +20 ciudades · oficinas en Tijuana y Aguascalientes
+                  +20 ciudades · oficinas en Tijuana y Aguascalientes
                 </p>
                 <dl className="mt-7 hidden max-w-lg grid-cols-3 gap-4 sm:grid border-l-4 border-accent pl-4">
                   {[
