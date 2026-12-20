@@ -94,10 +94,10 @@ export default function ChatWidget() {
     return () => clearTimeout(t);
   }, [s.isOpen]);
 
-  // Un solo recordatorio amable si el visitante deja de contestar.
+  // Un solo recordatorio amable por conversación, al minuto de silencio.
   useEffect(() => {
     if (!s.isOpen || s.isStreaming || s.isTyping || s.leadSaved) return;
-    const t = setTimeout(() => s.sendNudge(), 40000);
+    const t = setTimeout(() => s.sendNudge(), 60000);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.messages, s.isOpen, s.isStreaming, s.isTyping, s.leadSaved]);
@@ -193,9 +193,19 @@ export default function ChatWidget() {
                       <ReactMarkdown
                         components={{
                           p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-                          strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
-                          ul: ({ children }) => <ul className="mb-2 list-disc space-y-1 pl-4">{children}</ul>,
-                          a: ({ children, href }) => <a href={href} className="font-semibold text-violet underline">{children}</a>,
+                          strong: ({ children }) => <strong className="font-bold">{children}</strong>,
+                          // Las listas son el "desglose": cada renglón separado por una línea, como un recibo.
+                          ul: ({ children }) => (
+                            <ul className="mb-2 divide-y divide-line rounded-xl border-2 border-line bg-white px-3 last:mb-0">{children}</ul>
+                          ),
+                          ol: ({ children }) => <ol className="mb-2 list-decimal space-y-1 pl-5 last:mb-0">{children}</ol>,
+                          li: ({ children }) => <li className="py-1.5 tabular-nums">{children}</li>,
+                          hr: () => <hr className="my-2 border-line" />,
+                          a: ({ children, href }) => (
+                            <a href={href} className="font-semibold text-accent-dark underline underline-offset-2">
+                              {children}
+                            </a>
+                          ),
                         }}
                       >
                         {m.content}
@@ -270,14 +280,20 @@ export default function ChatWidget() {
         <button
           type="button"
           onClick={() => s.openChat()}
-          aria-label="Pregúntale a un asesor"
-          className="fixed bottom-6 right-6 z-[85] hidden items-center gap-2.5 rounded-full bg-navy p-1.5 text-[0.9rem] font-semibold text-white shadow-card-float transition-transform hover:scale-[1.03] md:flex 2xl:py-3 2xl:pl-3 2xl:pr-5"
+          aria-label="Chatea con la asesora Miriam, atención inmediata"
+          className="fixed bottom-6 right-6 z-[85] hidden cursor-pointer items-center gap-3 rounded-full border-2 border-navy bg-white p-1.5 text-left xl:py-2 xl:pl-2 xl:pr-5 text-navy shadow-card-float transition-colors hover:bg-brand-light md:flex"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent 2xl:h-9 2xl:w-9">
+          <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-navy text-white">
             <MessageCircle className="h-5 w-5" />
+            <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-[#22c55e] opacity-60 motion-safe:animate-[ping_2.4s_cubic-bezier(0,0,0.2,1)_infinite]" />
+              <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-white bg-[#22c55e]" />
+            </span>
           </span>
-          {/* El texto solo cabe sin tapar contenido en pantallas muy anchas. */}
-          <span className="hidden 2xl:inline">Pregúntale a un asesor</span>
+          <span className="hidden leading-tight xl:block">
+            <span className="block text-[0.92rem] font-bold">Asesora Miriam</span>
+            <span className="block text-[0.78rem] font-medium text-[#15803d]">Disponible · Atención inmediata</span>
+          </span>
         </button>
       )}
     </>

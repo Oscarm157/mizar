@@ -23,10 +23,9 @@ export default async function CalculadoraPage() {
         <PageHero
           eyebrow="Calculadora"
           title="¿Cuánto pagarías al mes por tu lote?"
-          sub="Metros × precio por m² = total. Das el enganche y el resto lo pagas en mensualidades fijas, sin intereses."
           crumbs={[{ href: "/calculadora", label: "Calculadora" }]}
         />
-        <section className="py-10 sm:py-14">
+        <section className="py-6 sm:py-8">
           <div className="container-x">
             <Calculadora
               defaults={{

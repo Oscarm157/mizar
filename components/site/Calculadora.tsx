@@ -76,14 +76,14 @@ function Chips<T extends string | number>({
   return (
     <div role="group" aria-label={label}>
       <span className="block text-[1rem] font-semibold text-navy">{label}</span>
-      <div className={`mt-2.5 grid gap-2 ${cols}`}>
+      <div className={`mt-2 grid gap-2 ${cols}`}>
         {options.map((o) => (
           <button
             key={String(o)}
             type="button"
             aria-pressed={value === o}
             onClick={() => onChange(o)}
-            className={`rounded-xl border-2 px-2 py-2.5 text-[0.92rem] font-semibold transition-colors ${
+            className={`cursor-pointer whitespace-nowrap rounded-xl border-2 px-1 py-2 text-[0.92rem] font-semibold transition-colors ${
               value === o ? "border-navy bg-navy text-white" : "border-line text-navy hover:border-navy/50"
             }`}
           >
@@ -145,10 +145,8 @@ export default function Calculadora({
   }, [fijo, m2, tipo.precioM2, enganchePct, plazo, plusvalia]);
 
   const fmt = (n: number) => formatMoney(Math.round(n), moneda);
-  const lotes = tipo.lotes ?? [];
   const tamanos = tipo.tamanos ?? [];
   const todos = tipos.flatMap((t, i) => (t.lotes ?? []).map((l) => ({ ...l, tipoIdx: i })));
-  const manzanas = [...new Set(todos.map((l) => l.manzana))].sort((a, b) => a - b);
   const loteTxt = loteSel ? `manzana ${loteSel.split("-")[0]}, lote ${loteSel.split("-")[1]}, ` : "";
   const m2Txt = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 2 }).format(m2);
 
@@ -207,32 +205,27 @@ export default function Calculadora({
           <p className="text-[1rem] font-semibold tabular-nums">{fmt(r.enganche)}</p>
         </div>
       </div>
-      <div className="divide-y-2 divide-line overflow-hidden rounded-3xl border-2 border-line bg-white [&>*]:p-5 sm:[&>*]:p-6">
+      <div className="divide-y-2 divide-line overflow-hidden rounded-3xl border-2 border-line bg-white [&>*]:px-5 [&>*]:py-3.5 sm:[&>*]:px-6">
         {!fijo && (
           <>
             {tipos.length > 1 && (
               <div role="group" aria-label="Tipo de lote">
                 <span className="block text-[1rem] font-semibold text-navy">Tipo de lote</span>
-                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                <div className="mt-2 grid grid-cols-2 gap-2">
                   {tipos.map((t, i) => (
                     <button
                       key={t.label}
                       type="button"
                       aria-pressed={tipoIdx === i}
                       onClick={() => touch(elegirTipo)(i)}
-                      className={`rounded-2xl border-2 p-3 text-left transition-colors ${
+                      className={`cursor-pointer rounded-2xl border-2 px-3 py-2 text-left transition-colors ${
                         tipoIdx === i ? "border-navy bg-navy text-white" : "border-line text-navy hover:border-navy/40"
                       }`}
                     >
-                      <span className="block font-semibold">{t.label}</span>
+                      <span className="block font-semibold leading-tight">{t.label}</span>
                       <span className={`block text-[0.85rem] ${tipoIdx === i ? "text-white/75" : "text-ink"}`}>
-                        {fmt(t.precioM2)} por m²
+                        {fmt(t.precioM2)} por m²{t.nota ? ` · ${t.nota}` : ""}
                       </span>
-                      {t.nota && (
-                        <span className={`mt-0.5 block text-[0.8rem] ${tipoIdx === i ? "text-white/60" : "text-ink/70"}`}>
-                          {t.nota}
-                        </span>
-                      )}
                     </button>
                   ))}
                 </div>
@@ -246,36 +239,22 @@ export default function Calculadora({
                   value={loteSel ? -1 : m2}
                   onChange={touch(elegirTamano)}
                   render={(t) => `${t} m²`}
-                  cols="grid-cols-3"
+                  cols={tamanos.length > 4 ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-4"}
                 />
-                <p className="mt-2 text-[0.82rem] leading-snug text-ink">
-                  Son los tamaños del plano: {lotes.length} lotes de {Math.round(Math.min(...lotes.map((l) => l.m2)))} a{" "}
-                  {Math.round(Math.max(...lotes.map((l) => l.m2)))} m². La mayoría mide {baseM2} m².
-                </p>
-                <label className="mt-4 block">
-                  <span className="text-[0.85rem] font-medium text-ink">¿Ya viste un lote en el plano?</span>
-                  <span className="relative mt-2 block">
-                    <select
-                      value={loteSel}
-                      onChange={(e) => (e.target.value ? touch(elegirLote)(e.target.value) : setLoteSel(""))}
-                      className="h-12 w-full appearance-none rounded-xl border-2 border-line bg-white pl-4 pr-10 text-[0.95rem] font-medium text-navy focus:border-navy focus:outline-none"
+                {loteSel ? (
+                  <p className="mt-3 flex items-center justify-between gap-3 rounded-xl border-2 border-navy bg-brand-light px-4 py-3 text-[0.95rem] font-semibold text-navy">
+                    <span>
+                      Lote del plano: manzana {loteSel.split("-")[0]}, lote {loteSel.split("-")[1]} · {m2Txt} m²
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => elegirTamano(baseM2)}
+                      className="shrink-0 cursor-pointer text-[0.88rem] font-semibold text-accent-dark underline underline-offset-4"
                     >
-                      <option value="">Elegir manzana y lote</option>
-                      {manzanas.map((m) => (
-                        <optgroup key={m} label={`Manzana ${m}`}>
-                          {todos
-                            .filter((l) => l.manzana === m)
-                            .map((l) => (
-                              <option key={l.lote} value={`${l.manzana}-${l.lote}`}>
-                                M{l.manzana} · Lote {l.lote} · {l.m2} m²
-                              </option>
-                            ))}
-                        </optgroup>
-                      ))}
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink" />
-                  </span>
-                </label>
+                      Quitar
+                    </button>
+                  </p>
+                ) : null}
               </div>
             ) : (
               <p className="flex items-baseline justify-between gap-3">
@@ -299,7 +278,7 @@ export default function Calculadora({
           value={plazo}
           onChange={touch(setPlazo)}
           render={plazoTxt}
-          cols="grid-cols-3"
+          cols={plazos.length > 4 ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-4"}
         />
         {/* La cuenta a la vista: regla de tres, sin letra chiquita */}
         <details open={!detalleCerrado} className="group bg-surface text-[0.9rem] leading-relaxed text-ink">
@@ -324,25 +303,25 @@ export default function Calculadora({
         </details>
       </div>
 
-      <div className="flex flex-col rounded-3xl bg-navy p-5 text-white sm:p-7">
+      <div className="flex flex-col rounded-3xl bg-navy p-5 text-white sm:p-6 lg:sticky lg:top-24">
         <p className="text-[0.85rem] text-white/70">Tu mensualidad</p>
         <motion.p
           key={Math.round(r.mensualidad)}
           initial={reduce ? false : { opacity: 0.4, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="font-display text-[2.6rem] font-bold leading-tight tracking-tight sm:text-[3rem]"
+          className="font-display text-[2.25rem] font-bold leading-tight tracking-tight sm:text-[2.5rem]"
         >
           {fmt(r.mensualidad)}
         </motion.p>
         <p className="text-[0.85rem] text-white/70">
           {plazo} pagos fijos ({plazoTxt(plazo)}), sin intereses
         </p>
-        <dl className="mt-5 divide-y divide-white/15 border-y border-white/15 text-[0.95rem]">
-          <div className="flex justify-between gap-3 py-3">
+        <dl className="mt-4 divide-y divide-white/15 border-y border-white/15 text-[0.95rem]">
+          <div className="flex justify-between gap-3 py-2.5">
             <dt className="text-white/70">Enganche ({enganchePct}%)</dt>
             <dd className="font-semibold">{fmt(r.enganche)}</dd>
           </div>
-          <div className="flex justify-between gap-3 py-3">
+          <div className="flex justify-between gap-3 py-2.5">
             <dt className="text-white/70">Precio total</dt>
             <dd className="font-semibold">{fmt(r.total)}</dd>
           </div>
@@ -350,24 +329,24 @@ export default function Calculadora({
 
         {/* Plusvalía: la cifra que más vende, explicada sin tecnicismos */}
         {plusvalia > 0 && (
-          <div className="mt-6 rounded-2xl bg-white/[0.07] p-4 sm:p-5">
+          <div className="mt-4 rounded-2xl bg-white/[0.07] p-4">
             <p className="flex items-center gap-2 text-[0.9rem] font-medium text-white/85">
               <TrendingUp className="h-4 w-4 text-accent" />
-              Lo que podría ganar tu terreno en {HORIZONTE} años
+              Lo que podrías ganar tú en {HORIZONTE} años
             </p>
             <motion.p
               key={Math.round(r.ganancia)}
               initial={reduce ? false : { opacity: 0.4, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-1 font-display text-[2.2rem] font-bold leading-tight tracking-tight text-accent sm:text-[2.5rem]"
+              className="mt-1 font-display text-[1.9rem] font-bold leading-tight tracking-tight text-accent sm:text-[2.1rem]"
             >
               +{fmt(r.ganancia)}
             </motion.p>
             <p className="text-[0.9rem] text-white/75">
-              Hoy cuesta {fmt(r.total)}; en {HORIZONTE} años valdría cerca de{" "}
+              Inviertes {fmt(r.total)} y en {HORIZONTE} años tu terreno valdría cerca de{" "}
               <span className="font-semibold text-white">{fmt(r.final)}</span>.
             </p>
-            <div className="mt-4 flex h-20 items-end gap-1" aria-hidden>
+            <div className="mt-3 flex h-12 items-end gap-1" aria-hidden>
               {r.proyeccion.map((v, i) => (
                 <motion.div
                   key={i}
@@ -401,7 +380,7 @@ export default function Calculadora({
               descarga: { href: corridaHref, label: "Descargar mi corrida (PDF)" },
             });
           }}
-          className="btn-accent mt-6 w-full justify-center !py-3.5 text-center"
+          className="btn-accent mt-4 w-full justify-center !py-3 text-center"
         >
           Recibir mi corrida en PDF
         </button>

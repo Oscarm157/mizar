@@ -1,18 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Check, ChevronDown, Mail, Phone, Search } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Mail, MapPin, Phone, Search } from "lucide-react";
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
 import SectionHead from "@/components/site/SectionHead";
 import PropertyRail from "@/components/site/PropertyRail";
+import LineasMizar from "@/components/site/QueEsMizar";
+import HeroSlider from "@/components/site/HeroSlider";
 import Calculadora, { LOTES_VENADOS } from "@/components/site/Calculadora";
 import EstadosStrips from "@/components/site/EstadosStrips";
 import Faq from "@/components/site/Faq";
 import Aliados from "@/components/site/Aliados";
 import LeadForm from "@/components/site/LeadForm";
 import { ChatButton } from "@/components/site/HeroActions";
-import Reveal from "@/components/Reveal";
 import { EditableText } from "@/components/editable/Editable";
 import { CATEGORIAS, formatAmount, formatMoney, totalPrice } from "@/components/propiedades/data";
 import { CONTACT, telHref } from "@/lib/contact";
@@ -97,69 +98,69 @@ export default async function Home() {
     <>
       <Navbar dark />
       <main>
-        {/* ---------- HERO ---------- */}
+        {/* ---------- HERO: tres láminas ---------- */}
         <section className="bg-navy text-white">
-          <div className="container-x grid gap-7 pb-8 pt-[5.5rem] sm:pt-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-28">
-            <div>
-              <Reveal immediate>
-                <Link
-                  href={venadosHref}
-                  className="inline-flex items-center gap-1.5 text-[0.9rem] font-medium text-accent underline-offset-4 hover:underline"
-                >
-                  <EditableText id="home.hero.eyebrow" value={c["home.hero.eyebrow"]} />
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Reveal>
-              <Reveal immediate delay={0.05}>
-                <h1 className="mt-4 text-balance font-display text-[2.3rem] font-bold leading-[1.08] tracking-tight sm:text-[2.9rem] lg:text-[3.2rem]">
-                  <EditableText id="home.hero.title" value={c["home.hero.title"]} />
+          <HeroSlider labels={["Nosotros", "Propiedades", "Los Venados"]}>
+            {/* 1. Quiénes somos y qué hacemos */}
+            <div className="container-x grid h-full content-start gap-6 pb-8 pt-5 sm:content-normal sm:gap-7 sm:pt-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-28">
+              <div>
+                <p className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-accent">Inmobiliaria con más de 15 años</p>
+                <h1 className="mt-4 text-balance font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight sm:text-[2.9rem] lg:text-[3.2rem]">
+                  Una empresa inmobiliaria, tres formas de comprar
                 </h1>
-              </Reveal>
-              <Reveal immediate delay={0.1}>
                 <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">
-                  <EditableText id="home.hero.sub" value={c["home.hero.sub"]} multiline />
+                  Empezamos con carteras hipotecarias y fuimos creciendo. Hoy vendemos terrenos, casas y propiedades con
+                  descuento en todo México.
                 </p>
-              </Reveal>
-              {/* El gancho del reel: cuánto pagas al mes, a la vista sin scroll. */}
-              <Reveal immediate delay={0.12}>
-                <p className="mt-6 flex items-baseline gap-2 border-l-4 border-accent pl-4">
-                  <span className="font-display text-[2.4rem] font-bold leading-none text-white sm:text-[2.8rem]">
-                    {formatAmount(vMensual)}
-                  </span>
-                  <span className="text-[0.95rem] leading-tight text-white/80">
-                    {v.moneda} al mes
-                    <br />
-                    lote de {v.m2} m², {v.plazoMeses} meses
-                  </span>
+                <p className="mt-5 border-l-4 border-accent pl-3 text-[0.95rem] font-semibold leading-snug sm:hidden">
+                  +15 años · +20 ciudades · oficinas en Tijuana y Aguascalientes
                 </p>
-              </Reveal>
-              <Reveal immediate delay={0.15}>
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-                  <Link href="#calculadora" className="btn-accent justify-center">
-                    Calcular mi mensualidad
-                  </Link>
-                  <Link
-                    href="/propiedades"
-                    className="hidden items-center justify-center gap-1.5 py-2 text-[0.95rem] font-semibold text-white underline-offset-4 hover:underline sm:inline-flex"
-                  >
-                    Ver todas las propiedades <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </Reveal>
+                <dl className="mt-7 hidden max-w-lg grid-cols-3 gap-4 sm:grid border-l-4 border-accent pl-4">
+                  {[
+                    ["+15", "años de experiencia"],
+                    ["+20", "ciudades"],
+                    ["2", "oficinas: Tijuana y Aguascalientes"],
+                  ].map(([n, t]) => (
+                    <div key={t}>
+                      <dd className="font-display text-[1.9rem] font-bold leading-none sm:text-[2.25rem]">{n}</dd>
+                      <dt className="mt-1.5 text-[0.82rem] leading-snug text-white/75 sm:text-[0.9rem]">{t}</dt>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              <LineasMizar />
             </div>
 
-            {/* Buscador: lo que la mayoría viene a hacer. Formulario GET, sin JS. */}
-            <Reveal immediate delay={0.1}>
+            {/* 2. Las propiedades en general */}
+            <div className="container-x grid h-full content-start gap-6 pb-8 pt-5 sm:content-normal sm:gap-7 sm:pt-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-28">
+              <div>
+                <p className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-accent">Propiedades en todo México</p>
+                <h2 className="mt-4 text-balance font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight sm:text-[2.9rem] lg:text-[3.2rem]">
+                  Busca entre {totalPublicadas > 0 && <span className="text-accent">+{totalPublicadas} </span>}propiedades
+                </h2>
+                <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">Casas, departamentos, terrenos y cesiones en todo México. Busca por ciudad o entra por categoría.</p>
+                <ul className="mt-6 flex flex-wrap gap-2">
+                  {CATEGORIAS.filter((cat) => (catCounts as Record<string, number>)[cat.value]).map((cat) => (
+                    <li key={cat.value}>
+                      <Link
+                        href={`/propiedades?cat=${cat.value}`}
+                        className="inline-flex items-center gap-2 rounded-full border-2 border-white/25 px-4 py-2 text-[0.92rem] font-semibold text-white transition-colors hover:border-white/60"
+                      >
+                        {cat.label}
+                        <span className="text-accent">{(catCounts as Record<string, number>)[cat.value]}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
               <form
                 action="/propiedades"
                 method="get"
                 role="search"
                 className="flex flex-col rounded-3xl bg-white p-5 text-navy shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)] sm:p-7"
               >
-                <p className="font-display text-[1.15rem] font-bold leading-tight sm:text-[1.5rem]">
-                  Busca entre {totalPublicadas > 0 && <span className="text-accent">+{totalPublicadas}</span>} propiedades
-                </p>
-                <p className="order-last mt-4 text-[0.9rem] leading-relaxed text-ink sm:order-none sm:mt-1.5">{c["home.identidad"]}</p>
+                <p className="font-display text-[1.15rem] font-bold leading-tight sm:text-[1.4rem]">¿Dónde buscas?</p>
                 <label className="relative mt-4 block">
                   <span className="sr-only">Ciudad, estado o desarrollo</span>
                   <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[1.1rem] w-[1.1rem] -translate-y-1/2 text-ink" />
@@ -167,7 +168,7 @@ export default async function Home() {
                     type="search"
                     name="q"
                     placeholder="Ciudad, estado o desarrollo"
-                    className="h-12 w-full rounded-xl border border-line bg-white pl-10 pr-3 text-[1rem] text-navy placeholder:text-ink/70 focus:border-navy focus:outline-none"
+                    className="h-12 w-full rounded-xl border-2 border-line bg-white pl-10 pr-3 text-[1rem] text-navy placeholder:text-ink/70 focus:border-navy focus:outline-none"
                   />
                 </label>
                 <div className="mt-2 flex gap-2">
@@ -176,7 +177,7 @@ export default async function Home() {
                     <select
                       name="cat"
                       defaultValue=""
-                      className="h-12 w-full appearance-none rounded-xl border border-line bg-white pl-4 pr-10 text-[0.95rem] font-medium text-navy focus:border-navy focus:outline-none"
+                      className="h-12 w-full appearance-none rounded-xl border-2 border-line bg-white pl-4 pr-10 text-[0.95rem] font-medium text-navy focus:border-navy focus:outline-none"
                     >
                       <option value="">Todo</option>
                       {CATEGORIAS.filter((cat) => (catCounts as Record<string, number>)[cat.value]).map((cat) => (
@@ -192,8 +193,71 @@ export default async function Home() {
                   </button>
                 </div>
               </form>
-            </Reveal>
-          </div>
+                {topItems.length >= 3 && (
+                  <ul className="mt-3 hidden grid-cols-3 gap-3 sm:grid">
+                    {topItems.slice(0, 3).map((p) => (
+                      <li key={p.slug}>
+                        <Link href={`/propiedades/${p.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-white/10">
+                          <Image src={p.image} alt="" fill sizes="180px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                          <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-navy/90 to-transparent px-2.5 pb-2 pt-6 text-[0.8rem] font-semibold text-white">
+                            {p.title}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+
+            {/* 3. Los Venados: que quede claro que está en Tijuana */}
+            <div className="container-x grid h-full content-start gap-6 pb-8 pt-5 sm:content-normal sm:gap-7 sm:pt-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-28">
+              <div>
+                <p className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-accent">
+                  <MapPin className="h-4 w-4" /> Desarrollo en Tijuana, Baja California
+                </p>
+                <h2 className="mt-4 text-balance font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight sm:text-[2.9rem] lg:text-[3.2rem]">
+                  <EditableText id="home.hero.title" value={c["home.hero.title"]} />
+                </h2>
+                <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">
+                  <EditableText id="home.hero.sub" value={c["home.hero.sub"]} multiline />
+                </p>
+                <p className="mt-6 flex items-baseline gap-2 border-l-4 border-accent pl-4">
+                  <span className="font-display text-[1.9rem] font-bold leading-none text-white sm:text-[2.25rem]">
+                    {formatAmount(vMensual)}
+                  </span>
+                  <span className="text-[0.95rem] leading-tight text-white/80">
+                    {v.moneda} al mes
+                    <br />
+                    lote de {v.m2} m², {v.plazoMeses} meses
+                  </span>
+                </p>
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+                  <Link href="#calculadora" className="btn-accent justify-center">
+                    Calcular mi mensualidad
+                  </Link>
+                  <Link
+                    href={venadosHref}
+                    className="inline-flex items-center justify-center gap-1.5 py-2 text-[0.95rem] font-semibold text-white underline-offset-4 hover:underline"
+                  >
+                    Ver Los Venados <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+              <Link href={venadosHref} className="relative block aspect-[4/3] overflow-hidden rounded-3xl bg-white/10 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)]">
+                <Image src={venadosFoto} alt="Tijuana, Baja California" fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover" />
+                <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[0.9rem] font-bold text-navy">
+                  <MapPin className="h-4 w-4 text-accent" /> Tijuana, B.C.
+                </span>
+                <span className="absolute right-4 top-4 rounded-md bg-navy/75 px-2 py-1 text-[0.75rem] font-medium text-white">
+                  Foto de la zona
+                </span>
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 to-transparent px-4 pb-4 pt-12 text-[0.95rem] font-semibold text-white">
+                  218 lotes · Rancho Casián, salida a Tecate
+                </span>
+              </Link>
+            </div>
+          </HeroSlider>
 
           {/* Tres compromisos en una sola línea */}
           <div className="container-x pb-8 lg:pb-10">
@@ -240,7 +304,7 @@ export default async function Home() {
               </div>
               <div>
                 <p className="text-[0.95rem] font-semibold text-accent">Desarrollo en venta</p>
-                <h2 className="mt-1 font-display text-[2.2rem] font-bold leading-tight tracking-tight text-navy sm:text-[2.8rem]">
+                <h2 className="mt-1 font-display text-[1.75rem] font-bold leading-[1.15] tracking-tight text-navy sm:text-[2.25rem]">
                   <EditableText id="home.venados.title" value={c["home.venados.title"]} />
                 </h2>
                 <p className="mt-3 max-w-lg text-[1.02rem] leading-relaxed text-ink">
@@ -261,9 +325,9 @@ export default async function Home() {
             </div>
 
             <div className="mt-14 sm:mt-20">
-              <h3 className="font-display text-[1.5rem] font-bold tracking-tight text-navy sm:text-[1.9rem]">
+              <h2 className="font-display text-[1.75rem] font-bold leading-[1.15] tracking-tight text-navy sm:text-[2.25rem]">
                 Arma tu plan de pagos
-              </h3>
+              </h2>
               <p className="mb-6 mt-2 text-[0.98rem] text-ink">
                 Elige el tipo de lote, el enganche y el plazo. Te mandamos la corrida exacta por WhatsApp.
               </p>
@@ -274,7 +338,7 @@ export default async function Home() {
 
         {/* ---------- ESTADOS ---------- */}
         {estadosConFoto.length > 0 && (
-          <section className="py-16 sm:py-24">
+          <section className="py-14 sm:py-20">
             <div className="container-x">
               <SectionHead
                 title="Nuestras ubicaciones"
@@ -298,25 +362,25 @@ export default async function Home() {
         </section>
 
         {/* ---------- FAQ ---------- */}
-        <section className="bg-surface py-16 sm:py-24">
+        <section className="bg-surface py-14 sm:py-20">
           <div className="container-x max-w-4xl">
             <SectionHead title="Preguntas frecuentes" />
             <Faq groups={FAQ} initial="terrenos" />
             <p className="mt-8 text-[0.95rem] text-ink">
               ¿No encuentras tu respuesta?{" "}
               <ChatButton className="font-semibold text-accent underline-offset-4 hover:underline">
-                Pregúntale al asesor
+                Pregúntale a Miriam
               </ChatButton>
             </p>
           </div>
         </section>
 
         {/* ---------- CONTACTO ---------- */}
-        <section id="contacto" className="scroll-mt-20 pt-16 sm:py-24">
+        <section id="contacto" className="scroll-mt-20 pt-14 sm:py-20">
           <div className="container-x">
             <div className="-mx-5 grid gap-8 bg-navy px-5 py-10 text-white sm:mx-0 sm:gap-10 sm:rounded-3xl sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-14 lg:p-14">
               <div>
-                <h2 className="text-balance font-display text-[1.9rem] font-bold leading-tight tracking-tight sm:text-[2.5rem]">
+                <h2 className="text-balance font-display text-[1.75rem] font-bold leading-[1.15] tracking-tight sm:text-[2.25rem]">
                   <EditableText id="home.cta.title" value={c["home.cta.title"]} />
                 </h2>
                 <p className="mt-3 max-w-md text-[1rem] leading-relaxed text-white/75">

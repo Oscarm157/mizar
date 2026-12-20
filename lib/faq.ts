@@ -14,7 +14,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: "¿A qué se dedica Mizar Credit?",
-        a: "Comercializamos terrenos y lotes con financiamiento directo, casas con entrega inmediata, compra-ventas tradicionales y cesiones de derechos de remates hipotecarios en todo México. Te acompañamos desde la búsqueda hasta la escritura.",
+        a: "Somos una empresa inmobiliaria con más de 15 años. Tenemos tres líneas: terrenos a mensualidades sin banco, casas con entrega inmediata y propiedades con gran descuento (cesiones de derechos).",
       },
       {
         q: "¿Me van a pedir un anticipo para ver opciones?",

@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X, MessageCircle, ChevronRight } from "lucide-react";
 import Logo from "@/components/Logo";
-import { openChat } from "@/lib/ui-events";
+import { openChat, openWhatsApp } from "@/lib/ui-events";
+import { waLink } from "@/lib/contact";
 
 // Pestañas acordadas con el cliente (lámina "Pestañas"): cesiones al final.
 export const NAV: { label: string; href: string; full?: string }[] = [
@@ -19,6 +20,14 @@ export const NAV: { label: string; href: string; full?: string }[] = [
   { label: "Cesiones", href: "/cesiones" },
   { label: "Contacto", href: "/contacto" },
 ];
+
+function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm4.52 11.86c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.98-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.16 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.16 1.75 2.67 4.23 3.74 2.07.82 2.49.65 2.94.61.45-.04 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z" />
+    </svg>
+  );
+}
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -51,12 +60,14 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
   }, [open]);
 
   // Sobre un hero oscuro el header arranca transparente y se vuelve blanco al hacer scroll.
-  const solid = scrolled || !dark;
+  // Blanco sólido siempre: mismo header en todas las páginas.
+  void dark;
+  const solid = true;
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-[90] transition-colors duration-300 ${
-        solid ? "border-b border-line/70 bg-white/95 backdrop-blur" : "bg-transparent"
+        solid ? `border-b-2 border-line bg-white ${scrolled ? "shadow-[0_6px_20px_-12px_rgba(1,31,91,0.35)]" : ""}` : "border-b-2 border-transparent bg-transparent"
       }`}
     >
       <div className="container-x flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
@@ -64,21 +75,24 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
           <Logo dark={!solid} />
         </Link>
 
-        <nav className="hidden items-center gap-1 xl:flex" aria-label="Principal">
+        <nav className="hidden items-stretch gap-6 self-stretch xl:flex 2xl:gap-8" aria-label="Principal">
           {NAV.slice(1).map((item) => {
             const active = isActive(pathname, item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-full px-3 py-2 text-[0.86rem] font-medium transition-colors ${
+                aria-current={active ? "page" : undefined}
+                className={`relative flex items-center whitespace-nowrap text-[0.95rem] font-semibold transition-colors after:absolute after:inset-x-0 after:-bottom-[2px] after:h-[3px] after:rounded-full after:transition-colors ${
+                  active ? "after:bg-accent" : "after:bg-transparent hover:after:bg-accent/40"
+                } ${
                   solid
                     ? active
-                      ? "bg-brand-light text-navy"
-                      : "text-ink hover:bg-surface hover:text-navy"
+                      ? "text-navy"
+                      : "text-navy/75 hover:text-navy"
                     : active
-                      ? "bg-white/15 text-white"
-                      : "text-white/80 hover:bg-white/10 hover:text-white"
+                      ? "text-white"
+                      : "text-white/85 hover:text-white"
                 }`}
               >
                 {item.label}
@@ -88,14 +102,19 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => openChat()}
-            className="btn-accent hidden !px-4 !py-2.5 text-[0.86rem] sm:inline-flex"
+          <a
+            href={waLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => {
+              e.preventDefault();
+              openWhatsApp();
+            }}
+            className="btn-accent hidden !px-5 !py-2.5 !text-[0.95rem] sm:inline-flex"
           >
-            <MessageCircle className="h-4 w-4" />
-            Hablar con un asesor
-          </button>
+            <WhatsAppIcon className="h-[1.15rem] w-[1.15rem]" />
+            Contactar por WhatsApp
+          </a>
           <button
             type="button"
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
@@ -142,7 +161,7 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
               className="btn-accent mt-6 w-full !py-4"
             >
               <MessageCircle className="h-5 w-5" />
-              Hablar con un asesor
+              Chatear con la asesora Miriam
             </button>
           </nav>
         </div>

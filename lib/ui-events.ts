@@ -27,3 +27,8 @@ export function openChat(prompt?: string) {
 export function openLead(ctx: LeadContext = {}) {
   window.dispatchEvent(new CustomEvent("mizar:lead", { detail: ctx }));
 }
+
+/** Abre WhatsApp con el número vigente (lo conoce SiteOverlays, que lo lee del admin). */
+export function openWhatsApp() {
+  window.dispatchEvent(new CustomEvent("mizar:whatsapp"));
+}

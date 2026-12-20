@@ -13,7 +13,7 @@ import {
   ExternalLink,
   Menu,
   X,
-  MessageSquare, MapPin } from "lucide-react";
+  MessageSquare, MapPin, Calculator } from "lucide-react";
 import { Pencil } from "lucide-react";
 import Logo from "@/components/Logo";
 import { enterEditMode } from "@/app/admin/actions";
@@ -55,6 +55,7 @@ export function AppSidebar({
   if (showDashboard) items.push({ href: "/admin", label: "Dashboard", icon: LayoutDashboard });
   items.push({ href: "/admin/leads", label: "Leads", icon: Users2 });
   items.push({ href: "/admin/propiedades", label: "Propiedades", icon: Building2 });
+  items.push({ href: "/admin/cotizador", label: "Cotizador", icon: Calculator });
   if (showUsers) items.push({ href: "/admin/estados", label: "Estados", icon: MapPin });
   if (showBlog) items.push({ href: "/admin/blog", label: "Blog", icon: Newspaper });
   if (showUsers) items.push({ href: "/admin/usuarios", label: "Usuarios", icon: UserCog });

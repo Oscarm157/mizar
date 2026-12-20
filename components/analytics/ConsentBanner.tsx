@@ -55,10 +55,10 @@ export default function ConsentBanner() {
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-x-0 bottom-0 z-[60] px-4 pb-4 sm:px-6 sm:pb-6"
+          className="fixed inset-x-0 bottom-[4.5rem] z-[95] px-3 md:bottom-0 md:right-auto md:max-w-md md:px-6 md:pb-6"
         >
-          <div className="mx-auto flex max-w-5xl flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-[0_18px_60px_-24px_rgba(10,16,32,0.35)] sm:flex-row sm:items-center sm:gap-6 sm:p-6">
-            <div className="flex-1 text-sm leading-relaxed text-ink">
+          <div className="flex flex-col gap-3 rounded-2xl border-2 border-line bg-white p-4 shadow-[0_18px_60px_-24px_rgba(10,16,32,0.35)]">
+            <div className="text-[0.85rem] leading-snug text-ink">
               <p className="mb-1 font-semibold text-navy">Cookies y medición</p>
               <p>
                 Usamos cookies esenciales para que el sitio funcione y, con tu
@@ -73,25 +73,25 @@ export default function ConsentBanner() {
                 .
               </p>
             </div>
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-shrink-0">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => decide(false, false)}
-                className="rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-surface"
+                className="cursor-pointer rounded-lg border-2 border-line bg-white px-2 py-2.5 text-[0.82rem] font-semibold text-navy transition-colors hover:bg-surface"
               >
                 Rechazar
               </button>
               <button
                 type="button"
                 onClick={() => decide(false, false)}
-                className="rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-surface"
+                className="cursor-pointer rounded-lg border-2 border-line bg-white px-2 py-2.5 text-[0.82rem] font-semibold text-navy transition-colors hover:bg-surface"
               >
                 Solo esenciales
               </button>
               <button
                 type="button"
                 onClick={() => decide(true, true)}
-                className="rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
+                className="cursor-pointer rounded-lg bg-navy px-2 py-2.5 text-[0.82rem] font-semibold text-white transition-colors hover:bg-brand-dark"
               >
                 Aceptar
               </button>

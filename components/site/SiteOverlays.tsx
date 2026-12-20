@@ -29,6 +29,12 @@ export default function SiteOverlays({ waHref, telHref }: { waHref: string; telH
     document.body.style.overflow = lead ? "hidden" : "";
   }, [lead]);
 
+  useEffect(() => {
+    const onWa = () => window.open(waHref, "_blank", "noopener,noreferrer");
+    window.addEventListener("mizar:whatsapp", onWa);
+    return () => window.removeEventListener("mizar:whatsapp", onWa);
+  }, [waHref]);
+
   if (pathname.startsWith("/admin")) return null;
 
   return (
@@ -88,7 +94,7 @@ export default function SiteOverlays({ waHref, telHref }: { waHref: string; telH
         </a>
         <button type="button" onClick={() => openChat()} className="flex flex-col items-center gap-0.5 py-2.5 text-[0.7rem] font-semibold text-navy">
           <MessageCircle className="h-6 w-6 text-accent" />
-          Asesor IA
+          Miriam
         </button>
         <Link href="/calculadora" className="flex flex-col items-center gap-0.5 py-2.5 text-[0.7rem] font-semibold text-navy">
           <Calculator className="h-6 w-6 text-violet" />

@@ -241,7 +241,6 @@ export const useChatStore = create<ChatState>()(
             messages: [...s.messages, { id: uid(), role: "user", content: text }],
             isTyping: true,
             suggestedReplies: [],
-            nudgeCount: 0,
           }));
           const api = get().messages.map((m) => ({ role: m.role, content: m.content }));
           await streamTurn(api);
@@ -266,6 +265,7 @@ export const useChatStore = create<ChatState>()(
         leadInfo: s.leadInfo,
         leadSaved: s.leadSaved,
         qualification: s.qualification,
+        nudgeCount: s.nudgeCount,
       }),
     }
   )
