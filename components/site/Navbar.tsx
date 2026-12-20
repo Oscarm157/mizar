@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X, MessageCircle, ChevronRight, ChevronDown, ArrowUpRight } from "lucide-react";
+import { Menu, X, MessageCircle, ChevronRight, ChevronDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import Logo from "@/components/Logo";
 import { openChat, openWhatsApp } from "@/lib/ui-events";
 import { waLink } from "@/lib/contact";
@@ -15,6 +15,25 @@ const INVENTARIO: { label: string; href: string; hint: string }[] = [
   { label: "Entregas inmediatas", href: "/entregas-inmediatas", hint: "Casas listas para vivir o rentar" },
   { label: "Terrenos", href: "/terrenos", hint: "Lotes, terrenos y desarrollos" },
   { label: "Cesiones de derechos", href: "/cesiones", hint: "Remates hipotecarios, de contado" },
+];
+// Menú amplio de escritorio: las mismas rutas, en dos columnas con su explicación.
+const MEGA: { title: string; items: { label: string; href: string; hint: string }[] }[] = [
+  {
+    title: "Propiedades",
+    items: [
+      { label: "Todo el inventario", href: "/propiedades", hint: "Todas las propiedades, con buscador por ciudad, tipo y precio." },
+      { label: "Propiedades TOP", href: "/top", hint: "Las opciones que nuestro equipo recomienda para invertir." },
+      { label: "Entregas inmediatas", href: "/entregas-inmediatas", hint: "Casas y departamentos listos para vivir o rentar." },
+    ],
+  },
+  {
+    title: "Terrenos e inversión",
+    items: [
+      { label: "Terrenos", href: "/terrenos", hint: "Lotes, terrenos y desarrollos, varios con pago a mensualidades." },
+      { label: "Cesiones de derechos", href: "/cesiones", hint: "Propiedades de remate hipotecario, de contado y ante notario." },
+      { label: "Propiedades por estado", href: "/estados", hint: "Elige tu estado y ve lo que hay disponible ahí." },
+    ],
+  },
 ];
 const VENADOS = { label: "Lotes Los Venados", href: "/propiedades/los-venados" };
 const CONTACTO = { label: "Contacto", href: "/contacto" };
@@ -79,7 +98,7 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
 
         <nav className="hidden items-stretch gap-8 self-stretch lg:flex 2xl:gap-10" aria-label="Principal">
           <div
-            className="relative flex items-stretch"
+            className="flex items-stretch"
             onMouseEnter={() => setSub(true)}
             onMouseLeave={() => setSub(false)}
             onBlur={(e) => {
@@ -100,26 +119,53 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
               <ChevronDown className={`h-4 w-4 transition-transform ${sub ? "rotate-180" : ""}`} />
             </button>
             {sub && (
-              <div className="absolute left-0 top-full w-[21rem] pt-1">
-                <ul className="overflow-hidden rounded-2xl border-2 border-line bg-white py-1.5 shadow-card-float">
-                  {INVENTARIO.map((item) => {
-                    const active = item.href === "/propiedades" ? pathname === "/propiedades" : isActive(pathname, item.href);
-                    return (
-                      <li key={item.href}>
-                        <Link
-                          href={item.href}
-                          aria-current={active ? "page" : undefined}
-                          className={`group/item block border-l-[3px] px-4 py-2.5 transition-colors hover:border-accent hover:bg-navy focus-visible:bg-navy ${
-                            active ? "border-accent bg-brand-light" : "border-transparent"
-                          }`}
-                        >
-                          <span className="block text-[0.95rem] font-semibold text-navy group-hover/item:text-white group-focus-visible/item:text-white">{item.label}</span>
-                          <span className="block text-[0.82rem] text-ink group-hover/item:text-white/80 group-focus-visible/item:text-white/80">{item.hint}</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
+              <div className="fixed inset-x-0 top-[4.5rem] border-b-2 border-line bg-white shadow-[0_24px_40px_-24px_rgba(1,31,91,0.45)]">
+                <div className="container-x grid grid-cols-[1fr_1fr_20rem] gap-10 py-8 xl:gap-14">
+                  {MEGA.map((col) => (
+                    <div key={col.title}>
+                      <p className="text-[0.72rem] font-bold uppercase tracking-[0.16em] text-navy">{col.title}</p>
+                      <ul className="mt-3 divide-y divide-line">
+                        {col.items.map((item) => {
+                          const active = item.href === "/propiedades" ? pathname === "/propiedades" : isActive(pathname, item.href);
+                          return (
+                            <li key={item.href}>
+                              <Link
+                                href={item.href}
+                                aria-current={active ? "page" : undefined}
+                                className="group/item -mx-3 my-1 block rounded-xl px-3 py-2.5 transition-colors hover:bg-navy focus-visible:bg-navy"
+                              >
+                                <span className={`flex items-center gap-2 text-[1.02rem] font-semibold group-hover/item:text-white group-focus-visible/item:text-white ${active ? "text-accent-dark" : "text-navy"}`}>
+                                  {item.label}
+                                  <ArrowRight className="h-4 w-4 -translate-x-1 opacity-0 transition-all group-hover/item:translate-x-0 group-hover/item:opacity-100" />
+                                </span>
+                                <span className="mt-0.5 block text-[0.88rem] leading-snug text-ink group-hover/item:text-white/80 group-focus-visible/item:text-white/80">{item.hint}</span>
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                  <div>
+                    <p className="text-[0.72rem] font-bold uppercase tracking-[0.16em] text-ink/70">Desarrollo destacado</p>
+                    <Link href={VENADOS.href} className="group/card relative mt-3 block h-[15.5rem] overflow-hidden rounded-2xl bg-navy">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/img/estados/baja-california.webp" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105" />
+                      <span className="absolute inset-0 bg-gradient-to-t from-navy via-navy/55 to-navy/10" />
+                      <span className="absolute inset-x-0 bottom-0 p-5 text-white">
+                        <span className="inline-block rounded-full bg-white/15 px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-[0.08em] backdrop-blur">Tijuana, B.C.</span>
+                        <span className="mt-2 block font-display text-[1.3rem] font-bold leading-tight">Los Venados</span>
+                        <span className="mt-1 block text-[0.88rem] text-white/85">Lotes desde 40,000 USD · 10% de enganche y 120 mensualidades</span>
+                        <span className="mt-3 inline-flex items-center gap-1.5 text-[0.92rem] font-semibold">
+                          Ver desarrollo <ArrowRight className="h-4 w-4 text-accent transition-transform group-hover/card:translate-x-0.5" />
+                        </span>
+                      </span>
+                    </Link>
+                    <Link href="/propiedades" className="mt-4 inline-flex items-center gap-1.5 text-[0.95rem] font-semibold text-navy hover:text-accent-dark">
+                      Ver todo el inventario <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                </div>
               </div>
             )}
           </div>
