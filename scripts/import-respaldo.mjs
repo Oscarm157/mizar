@@ -110,7 +110,7 @@ await client.query(
      moneda, precio_m2, financiamiento, enganche_pct, plazo_meses, plusvalia_pct, destacado, sort, image,
      description, features)
    values ('los-venados','published','desarrollo','lote','Lotes Los Venados','baja-california','Tijuana',
-     'Cerro de los Venados, salida a Tecate','Los Venados',160,'USD',250,true,10,120,null,true,-1,
+     'Blvd. 2000, salida a Tecate','Los Venados',160,'USD',250,true,10,120,null,true,-1,
      '/img/placeholder-desarrollo.svg',$1,$2)
    on conflict (slug) do nothing`,
   [

@@ -12,6 +12,7 @@ import Calculadora, { LOTES_VENADOS } from "@/components/site/Calculadora";
 import EstadosStrips from "@/components/site/EstadosStrips";
 import Faq from "@/components/site/Faq";
 import Aliados from "@/components/site/Aliados";
+import VideoButton from "@/components/site/VideoButton";
 import LeadForm from "@/components/site/LeadForm";
 import { ChatButton } from "@/components/site/HeroActions";
 import { EditableText } from "@/components/editable/Editable";
@@ -55,7 +56,7 @@ export default async function Home() {
         "Mizar Credit vende terrenos con financiamiento directo y propiedades con descuento en todo México: casas con entrega inmediata, desarrollos y cesiones de derechos.",
       "home.venados.title": "Los Venados",
       "home.venados.sub":
-        "218 lotes en la salida a Tecate, cerca de Rancho Casián. Terreno con escritura, en una zona que está creciendo.",
+        "218 lotes sobre el Blvd. 2000, por la salida a Tecate. Terreno con escritura, en una zona que está creciendo.",
       "home.finder.title": "¿No sabes por dónde empezar?",
       "home.finder.sub": "Contesta tres preguntas y te decimos cuántas opciones hay para ti.",
       "home.cta.title": "¿Dudas? Te asesoramos sin costo",
@@ -91,7 +92,7 @@ export default async function Home() {
     ["Enganche", `${v.enganchePct}% para apartar`],
     ["Plazo", `${v.plazoMeses} meses sin intereses`],
     ["Papeles", "Escritura, no ejido"],
-    ["Ubicación", "Salida a Tecate, cerca de Rancho Casián"],
+    ["Ubicación", "Blvd. 2000, salida a Tecate"],
   ];
 
   return (
@@ -269,10 +270,10 @@ export default async function Home() {
                   <MapPin className="h-4 w-4 text-accent" /> Tijuana, B.C.
                 </span>
                 <span className="absolute right-4 top-4 rounded-md bg-navy/75 px-2 py-1 text-[0.75rem] font-medium text-white">
-                  Foto de la zona
+                  Vista aérea del terreno
                 </span>
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 to-transparent px-4 pb-4 pt-12 text-[0.95rem] font-semibold text-white">
-                  218 lotes · salida a Tecate, cerca de Rancho Casián
+                  218 lotes · Blvd. 2000, salida a Tecate
                 </span>
               </Link>
             </div>
@@ -321,12 +322,24 @@ export default async function Home() {
           <div className="container-x">
             <div className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-14">
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface lg:aspect-[5/4]">
-                <Image src={venadosFoto} alt="Tijuana, Baja California" fill sizes="(max-width: 1024px) 100vw, 600px" className="object-cover" />
+                <Image src={venadosFoto} alt="Vista aérea del terreno de Los Venados, en Tijuana" fill sizes="(max-width: 1024px) 100vw, 600px" className="object-cover" />
                 <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-[0.8rem] font-semibold text-navy">
                   Tijuana, B.C.
                 </span>
-                <span className="absolute bottom-3 left-3 rounded-md bg-navy/75 px-2 py-1 text-[0.72rem] font-medium text-white">
-                  Foto de la zona
+                <span className="absolute right-3 top-3 flex h-9 w-9 flex-col items-center justify-center rounded-full bg-navy/80 text-[0.62rem] font-bold leading-none text-white" title="El norte queda hacia arriba">
+                  <span className="text-accent">▲</span>N
+                </span>
+                <span className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-2 bg-gradient-to-t from-navy/90 via-navy/55 to-transparent px-3 pb-3 pt-10">
+                  <span className="text-white">
+                    <span className="block text-[0.95rem] font-bold leading-tight">Vista aérea del terreno</span>
+                    <span className="block text-[0.8rem] text-white/85">Blvd. 2000, por la salida a Tecate</span>
+                  </span>
+                  <VideoButton
+                    src="/video/los-venados.mp4"
+                    poster="/video/los-venados.jpg"
+                    label="Ver video del terreno"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-3.5 text-[0.85rem] font-semibold text-navy"
+                  />
                 </span>
               </div>
               <div>

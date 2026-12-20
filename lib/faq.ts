@@ -69,7 +69,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: "¿Dónde está Los Venados?",
-        a: "En Tijuana, Baja California, por la salida a Tecate, cerca de Rancho Casián. En la ficha del desarrollo está el mapa y el plano con todos los lotes.",
+        a: "En Tijuana, Baja California, sobre el Blvd. 2000, por la salida a Tecate (cerca de Rancho Casián). En la ficha del desarrollo está el mapa y el plano con todos los lotes.",
       },
       {
         q: "¿Los lotes tienen escritura?",

@@ -28,7 +28,7 @@ function venados(): string {
     .map((m) => `Manzana ${m}: ${LOTES_LOS_VENADOS.filter((l) => l.manzana === m).map((l) => `L${l.lote} ${l.m2}`).join(", ")}`)
     .join("\n");
   return [
-    "Fraccionamiento de lotes en Tijuana, Baja California, en la zona de la salida a Tecate, cerca de Rancho Casián. Ubicación en Google Maps: https://www.google.com/maps?q=32.41572189331055,-116.92540740966797",
+    "Fraccionamiento de lotes en Tijuana, Baja California, sobre el Blvd. 2000, en la zona de la salida a Tecate, cerca de Rancho Casián. Ubicación en Google Maps: https://www.google.com/maps?q=32.41572189331055,-116.92540740966797",
     `Son ${LOTES_LOS_VENADOS.length} lotes en 9 manzanas. ${tipo} lotes miden 160 m² (8 × 20 m), que es el lote tipo. No existen lotes más chicos que el menor del plano: no ofrezcas tamaños que no estén en la lista.`,
     `Habitacionales (manzanas 2 a 9): ${hab.length} lotes de ${rango(hab)}, a 250 USD por m². Lote tipo de 160 m²: 40,000 USD, enganche 4,000 USD y 120 mensualidades de 300 USD.`,
     `Comerciales (manzana 1): ${com.length} lotes de ${rango(com)}, a 350 USD por m². Lote de 160 m²: 56,000 USD, enganche 5,600 USD y 120 mensualidades de 420 USD.`,

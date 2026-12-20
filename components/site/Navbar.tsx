@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X, MessageCircle, ChevronRight, ChevronDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { Menu, X, MessageCircle, ChevronRight, ChevronDown, ArrowRight, ArrowUpRight, Phone } from "lucide-react";
 import Logo from "@/components/Logo";
 import { openChat, openWhatsApp } from "@/lib/ui-events";
-import { waLink } from "@/lib/contact";
+import { CONTACT, telHref, waLink } from "@/lib/contact";
 
 // Menú: el inventario completo vive en un submenú; Los Venados conserva su pestaña propia.
 const INVENTARIO: { label: string; href: string; hint: string }[] = [
@@ -182,6 +182,15 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <a
+            href={telHref()}
+            title={`Llamar al ${CONTACT.phoneDisplay}`}
+            aria-label={`Llámanos al ${CONTACT.phoneDisplay}`}
+            className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-navy px-4 py-2 text-[0.95rem] font-bold text-navy transition-colors hover:bg-navy hover:text-white lg:inline-flex"
+          >
+            <Phone className="h-4 w-4 shrink-0" strokeWidth={2.4} />
+            Llámanos
+          </a>
           <a
             href={waLink()}
             target="_blank"

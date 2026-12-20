@@ -287,16 +287,35 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               {p.videoUrl && (
                 <section className="mt-10">
                   <h2 className="text-[1.3rem] font-bold text-navy">Video</h2>
-                  <div className="mt-4 aspect-video overflow-hidden rounded-2xl bg-surface">
-                    <iframe
-                      src={p.videoUrl}
-                      title={`Video de ${p.title}`}
-                      className="h-full w-full"
-                      loading="lazy"
-                      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  </div>
+                  {/\.(mp4|webm)$/i.test(p.videoUrl) ? (
+                    <div className="mt-4 grid gap-5 rounded-2xl border-2 border-line bg-white p-4 sm:grid-cols-[minmax(0,260px)_1fr] sm:items-center sm:p-5">
+                      <video
+                        src={p.videoUrl}
+                        poster={p.videoUrl.replace(/\.(mp4|webm)$/i, ".jpg")}
+                        controls
+                        playsInline
+                        preload="none"
+                        className="mx-auto aspect-[9/16] w-full max-w-[260px] rounded-xl bg-black object-cover"
+                      />
+                      <div>
+                        <p className="text-[1.1rem] font-bold leading-tight text-navy">Conoce {p.title} en menos de un minuto</p>
+                        <p className="mt-2 text-[0.95rem] leading-relaxed text-ink">
+                          Un recorrido por el terreno: ubicación, tamaño de los lotes y forma de pago.
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-4 aspect-video overflow-hidden rounded-2xl bg-surface">
+                      <iframe
+                        src={p.videoUrl}
+                        title={`Video de ${p.title}`}
+                        className="h-full w-full"
+                        loading="lazy"
+                        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    </div>
+                  )}
                 </section>
               )}
 
