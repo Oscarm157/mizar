@@ -55,7 +55,7 @@ export default async function ContactoPage() {
                   <ChatButton className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface">
                     <MessageCircle className="h-5 w-5 shrink-0 text-accent" />
                     <span className="w-20 shrink-0 text-[0.88rem] text-ink">Chat 24/7</span>
-                    <span className="min-w-0 font-semibold leading-snug text-navy">Miriam, asistente virtual</span>
+                    <span className="min-w-0 font-semibold leading-snug text-navy">Mariana, asistente virtual</span>
                   </ChatButton>
                 </li>
               </ul>

@@ -369,7 +369,7 @@ export default async function Home() {
             <p className="mt-8 text-[0.95rem] text-ink">
               ¿No encuentras tu respuesta?{" "}
               <ChatButton className="font-semibold text-accent underline-offset-4 hover:underline">
-                Pregúntale a Miriam
+                Pregúntale a Mariana
               </ChatButton>
             </p>
           </div>

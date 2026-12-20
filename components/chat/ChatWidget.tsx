@@ -136,7 +136,7 @@ export default function ChatWidget() {
                   <LogoMark className="h-6 w-6" />
                 </span>
                 <div className="leading-tight">
-                  <p className="text-[0.95rem] font-semibold">Miriam · Mizar Credit</p>
+                  <p className="text-[0.95rem] font-semibold">Mariana de Mizar</p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-[0.75rem] text-white/75">
                     <span className="h-2 w-2 rounded-full bg-[#4ade80]" /> En línea, responde al momento
                   </p>
@@ -168,7 +168,7 @@ export default function ChatWidget() {
             <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
               {s.messages.length === 0 && (
                 <div>
-                  <p className="text-[1.05rem] font-semibold text-navy">Hola, soy Miriam, la asistente virtual de Mizar Credit.</p>
+                  <p className="text-[1.05rem] font-semibold text-navy">Hola, soy Mariana de Mizar, tu asistente virtual.</p>
                   <p className="mt-1.5 text-[0.92rem] leading-relaxed text-ink">
                     Te ayudo a encontrar lote, terreno o casa, a calcular tu enganche y a resolver dudas. Pregúntame lo que quieras.
                   </p>
@@ -280,7 +280,7 @@ export default function ChatWidget() {
         <button
           type="button"
           onClick={() => s.openChat()}
-          aria-label="Chatea con la asesora Miriam, atención inmediata"
+          aria-label="Chatea con la asesora Mariana, atención inmediata"
           className="fixed bottom-6 right-6 z-[85] hidden cursor-pointer items-center gap-3 rounded-full border-2 border-navy bg-white p-1.5 text-left xl:py-2 xl:pl-2 xl:pr-5 text-navy shadow-card-float transition-colors hover:bg-brand-light md:flex"
         >
           <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-navy text-white">
@@ -291,7 +291,7 @@ export default function ChatWidget() {
             </span>
           </span>
           <span className="hidden leading-tight xl:block">
-            <span className="block text-[0.92rem] font-bold">Asesora Miriam</span>
+            <span className="block text-[0.92rem] font-bold">Asesora Mariana</span>
             <span className="block text-[0.78rem] font-medium text-[#15803d]">Disponible · Atención inmediata</span>
           </span>
         </button>

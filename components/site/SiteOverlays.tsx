@@ -94,7 +94,7 @@ export default function SiteOverlays({ waHref, telHref }: { waHref: string; telH
         </a>
         <button type="button" onClick={() => openChat()} className="flex flex-col items-center gap-0.5 py-2.5 text-[0.7rem] font-semibold text-navy">
           <MessageCircle className="h-6 w-6 text-accent" />
-          Miriam
+          Mariana
         </button>
         <Link href="/calculadora" className="flex flex-col items-center gap-0.5 py-2.5 text-[0.7rem] font-semibold text-navy">
           <Calculator className="h-6 w-6 text-violet" />

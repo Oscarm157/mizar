@@ -161,7 +161,7 @@ export default function Navbar({ dark = false }: { dark?: boolean }) {
               className="btn-accent mt-6 w-full !py-4"
             >
               <MessageCircle className="h-5 w-5" />
-              Chatear con la asesora Miriam
+              Chatear con la asesora Mariana
             </button>
           </nav>
         </div>
