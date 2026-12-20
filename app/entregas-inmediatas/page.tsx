@@ -16,6 +16,7 @@ export default async function Page() {
   return (
     <CategoryPage
       current="/entregas-inmediatas"
+      preset="entrega-inmediata"
       crumb={{ href: "/entregas-inmediatas", label: "Entregas inmediatas" }}
       eyebrow="Entregas inmediatas"
       title="Casas y departamentos con entrega inmediata"

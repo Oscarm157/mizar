@@ -72,6 +72,9 @@ const ORDENES = [
   { id: "m2", label: "Más metros" },
 ];
 
+/** Tipos de inmueble en los que tiene sentido filtrar por recámaras. */
+const CON_RECAMARAS = ["casa", "departamento"];
+
 const PAGE = 12;
 
 function priceMxn(p: Property): number | undefined {
@@ -95,7 +98,7 @@ function haystack(p: Property): string {
 const list = (v: string | null) => (v ? v.split(",").filter(Boolean) : []);
 const toggle = (arr: string[], v: string) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
-export default function Catalogo(props: { items: Property[]; lockedCategoria?: Categoria }) {
+export default function Catalogo(props: { items: Property[]; lockedCategoria?: Categoria; presetCat?: string }) {
   return (
     <Suspense fallback={<Grid items={props.items.slice(0, PAGE)} />}>
       <CatalogoInner {...props} />
@@ -103,12 +106,29 @@ export default function Catalogo(props: { items: Property[]; lockedCategoria?: C
   );
 }
 
-function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCategoria?: Categoria }) {
+function CatalogoInner({
+  items,
+  lockedCategoria,
+  presetCat,
+}: {
+  items: Property[];
+  lockedCategoria?: Categoria;
+  presetCat?: string;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
 
-  const cats = lockedCategoria ? [lockedCategoria] : list(params.get("cat"));
+  // En las páginas de categoría (/cesiones, /top…) la casilla de esa categoría
+  // llega marcada. "todo" en la URL significa que el visitante la desmarcó.
+  const cats = lockedCategoria
+    ? [lockedCategoria]
+    : params.has("cat")
+      ? list(params.get("cat")).filter((c) => c !== "todo")
+      : presetCat
+        ? [presetCat]
+        : [];
+  const setCats = (next: string[]) => update({ cat: next.length ? next : presetCat ? "todo" : null });
   const tipos = list(params.get("tipo"));
   const estados = list(params.get("estado"));
   const precios = list(params.get("precio"));
@@ -203,7 +223,7 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
   const chips: { label: string; remove: () => void }[] = [
     ...(lockedCategoria ? [] : cats).map((c) => ({
       label: buscaLabel(c),
-      remove: () => update({ cat: toggle(cats, c) }),
+      remove: () => setCats(toggle(cats, c)),
     })),
     ...tipos.map((t) => ({ label: tipoLabel[t as TipoInmueble] ?? t, remove: () => update({ tipo: toggle(tipos, t) }) })),
     ...estados.map((e) => ({ label: stateName(e), remove: () => update({ estado: toggle(estados, e) }) })),
@@ -235,22 +255,46 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
               tip={b.tip}
               count={b.n}
               checked={cats.includes(b.id)}
-              onChange={() => update({ cat: toggle(cats, b.id) })}
+              onChange={() => setCats(toggle(cats, b.id))}
             />
           ))}
         </Group>
       )}
       {tiposDisponibles.length > 1 && (
-        <Group title="Tipo de inmueble" active={tipos.length}>
+        <Group title="Tipo de inmueble" active={tipos.length + (rec ? 1 : 0)}>
           {tiposDisponibles.map((t) => (
             <CheckRow
               key={t.value}
               label={t.label}
               count={counts.tipo[t.value]}
               checked={tipos.includes(t.value)}
-              onChange={() => update({ tipo: toggle(tipos, t.value) })}
+              onChange={() => {
+                const next = toggle(tipos, t.value);
+                // Recámaras solo aplica a casa o departamento: si ya no hay ninguno, se quita.
+                update({ tipo: next, ...(next.some((x) => CON_RECAMARAS.includes(x)) ? {} : { rec: null }) });
+              }}
             />
           ))}
+          {hayRecamaras && tipos.some((x) => CON_RECAMARAS.includes(x)) && (
+            <div className="mx-2 mt-2 rounded-lg border border-line bg-surface p-2.5">
+              <p className="mb-2 text-[0.82rem] font-semibold text-navy">Recámaras (mínimo)</p>
+              <div className="flex gap-2">
+                {RECAMARAS.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => update({ rec: rec === n ? null : n })}
+                    aria-pressed={rec === n}
+                    className={`h-9 flex-1 rounded-lg border text-[0.88rem] font-semibold transition-colors ${
+                      rec === n ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-navy/40"
+                    }`}
+                  >
+                    {n}+
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </Group>
       )}
       <Group title="Precio" active={precios.length} defaultOpen={false}>
@@ -289,25 +333,6 @@ function CatalogoInner({ items, lockedCategoria }: { items: Property[]; lockedCa
               {todosEstados ? "Ver menos" : `Ver los ${estadosDisponibles.length} estados`}
             </button>
           )}
-        </Group>
-      )}
-      {hayRecamaras && (
-        <Group title="Recámaras" active={rec ? 1 : 0} defaultOpen={false}>
-          <div className="flex gap-2 px-2">
-            {RECAMARAS.map((n) => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => update({ rec: rec === n ? null : n })}
-                aria-pressed={rec === n}
-                className={`h-9 flex-1 rounded-lg border text-[0.88rem] font-semibold transition-colors ${
-                  rec === n ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-navy/40"
-                }`}
-              >
-                {n}+
-              </button>
-            ))}
-          </div>
         </Group>
       )}
       <Group title="Opciones" active={extras.length} defaultOpen={false}>

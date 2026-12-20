@@ -297,8 +297,26 @@ export default async function Home() {
           </section>
         )}
 
+        {/* ---------- ESTADOS ---------- */}
+        {estadosConFoto.length > 0 && (
+          <section className="py-14 sm:py-20">
+            <div className="container-x">
+              <SectionHead
+                title="Propiedades por estado"
+                sub="Tenemos propiedades en estos estados. Elige el tuyo y ve lo que hay disponible ahí."
+                action={
+                  <Link href="/estados" className="btn-outline">
+                    Ver todos los estados <ArrowRight className="h-4 w-4" />
+                  </Link>
+                }
+              />
+            </div>
+            <EstadosStrips estados={estadosConFoto} />
+          </section>
+        )}
+
         {/* ---------- LOS VENADOS ---------- */}
-        <section id="calculadora" className="scroll-mt-20 py-14 sm:py-20">
+        <section id="calculadora" className="scroll-mt-20 border-y-2 border-line bg-surface py-14 sm:py-20">
           <div className="container-x">
             <div className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-14">
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface lg:aspect-[5/4]">
@@ -311,7 +329,7 @@ export default async function Home() {
                 </span>
               </div>
               <div>
-                <p className="text-[0.95rem] font-semibold text-accent">Desarrollo en venta</p>
+                <p className="text-[0.95rem] font-semibold text-accent">Además: nuestro desarrollo de terrenos en Tijuana</p>
                 <h2 className="mt-1 font-display text-[1.75rem] font-bold leading-[1.15] tracking-tight text-navy sm:text-[2.25rem]">
                   <EditableText id="home.venados.title" value={c["home.venados.title"]} />
                 </h2>
@@ -334,7 +352,7 @@ export default async function Home() {
 
             <div className="mt-14 sm:mt-20">
               <h2 className="font-display text-[1.75rem] font-bold leading-[1.15] tracking-tight text-navy sm:text-[2.25rem]">
-                Arma tu plan de pagos
+                Arma tu plan de pagos en Los Venados
               </h2>
               <p className="mb-6 mt-2 text-[0.98rem] text-ink">
                 Elige el tipo de lote, el enganche y el plazo. Te mandamos la corrida exacta por WhatsApp.
@@ -344,26 +362,8 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* ---------- ESTADOS ---------- */}
-        {estadosConFoto.length > 0 && (
-          <section className="pb-10 pt-14 sm:pb-12 sm:pt-20">
-            <div className="container-x">
-              <SectionHead
-                title="Nuestras ubicaciones"
-                sub="Elige tu estado y ve el catálogo disponible ahí."
-                action={
-                  <Link href="/estados" className="btn-outline">
-                    Ver todos los estados <ArrowRight className="h-4 w-4" />
-                  </Link>
-                }
-              />
-            </div>
-            <EstadosStrips estados={estadosConFoto} />
-          </section>
-        )}
-
         {/* ---------- DUEÑOS DE TERRENO Y BROKERS ---------- */}
-        <section className="pb-14 sm:pb-20">
+        <section className="py-14 sm:py-20">
           <div className="container-x">
             <Aliados />
           </div>

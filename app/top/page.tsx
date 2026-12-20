@@ -15,6 +15,7 @@ export default async function Page() {
   return (
     <CategoryPage
       current="/top"
+      preset="top"
       crumb={{ href: "/top", label: "Propiedades TOP" }}
       eyebrow="Propiedades TOP"
       title="Las mejores oportunidades de la semana"

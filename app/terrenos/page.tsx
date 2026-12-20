@@ -27,6 +27,7 @@ export default async function Page() {
   return (
     <CategoryPage
       current="/terrenos"
+      preset="terrenos"
       crumb={{ href: "/terrenos", label: "Terrenos" }}
       eyebrow="Terrenos"
       title="Terrenos para construir o invertir"

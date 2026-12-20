@@ -11,7 +11,7 @@ import SectionHead from "./SectionHead";
 import { LeadButton } from "./HeroActions";
 import { CATEGORIAS, type Property } from "@/components/propiedades/data";
 import { FAQ } from "@/lib/faq";
-import { getCategoriaCounts } from "@/lib/properties";
+import { getCategoriaCounts, getProperties } from "@/lib/properties";
 
 // Plantilla de las pestañas (entregas, desarrollos, terrenos, compra-venta,
 // cesiones, TOP). Misma estructura en todas para que el visitante aprenda a
@@ -27,6 +27,7 @@ export default async function CategoryPage({
   current,
   intro,
   children,
+  preset,
 }: {
   eyebrow: string;
   title: ReactNode;
@@ -42,9 +43,13 @@ export default async function CategoryPage({
   intro?: ReactNode;
   /** Bloque debajo del inventario (p. ej. calculadora). */
   children?: ReactNode;
+  /** Casilla de "Qué buscas" que llega marcada (top, entrega-inmediata, terrenos, cesion). */
+  preset?: string;
 }) {
   const faqGroups = faqKey ? FAQ.filter((g) => g.key === faqKey || g.key === "mizar") : [];
-  const catalogo = items.length >= 6;
+  // Con casilla premarcada el buscador recibe todo el inventario: al desmarcarla se ve lo demás.
+  const todo = preset ? await getProperties().catch(() => [] as Property[]) : [];
+  const catalogo = preset ? todo.length >= 6 : items.length >= 6;
   const counts = await getCategoriaCounts().catch(() => ({}) as Record<string, number>);
   const otras = CATEGORIAS.filter((c) => c.href !== current);
 
@@ -66,7 +71,7 @@ export default async function CategoryPage({
           <div className="container-x">
             {/* Con inventario suficiente, buscador completo con filtros; con poco,
                 la rejilla simple (los filtros sobre 3 tarjetas solo estorban). */}
-            {catalogo ? <Catalogo items={items} /> : <Explorer items={items} label={label} />}
+            {catalogo ? <Catalogo items={preset ? todo : items} presetCat={preset} /> : <Explorer items={items} label={label} />}
           </div>
         </section>
 

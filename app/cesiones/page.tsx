@@ -32,6 +32,7 @@ export default async function Page() {
   return (
     <CategoryPage
       current="/cesiones"
+      preset="cesion"
       crumb={{ href: "/cesiones", label: "Cesiones" }}
       eyebrow="Cesiones de derechos"
       title="Remates hipotecarios con descuento"
