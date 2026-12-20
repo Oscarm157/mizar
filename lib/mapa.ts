@@ -16,7 +16,8 @@ export type MapaFicha =
 export const MAP_HEIGHT_PX = 340;
 
 export function defaultMapMode(categoria: string): MapMode {
-  return categoria === "cesion" ? "zona" : "exacto";
+  // Cesiones: sin sección de ubicación salvo que se active desde el CRM.
+  return categoria === "cesion" ? "oculto" : "exacto";
 }
 
 export function effectiveMapMode(p: Pick<Property, "categoria" | "mapMode">): MapMode {

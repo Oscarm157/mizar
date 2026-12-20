@@ -336,9 +336,9 @@ export default function PropertyForm({
                   value={draft.mapMode || defaultMapMode(draft.categoria)}
                   onChange={(v) => set({ mapMode: v as "exacto" | "zona" | "oculto" })}
                 >
-                  <option value="zona">Zona aproximada (círculo, sin dirección)</option>
+                  <option value="oculto">No mostrar ubicación{draft.categoria === "cesion" ? " (recomendado en cesiones)" : ""}</option>
+                  <option value="zona">Ubicación aproximada (círculo, sin dirección)</option>
                   <option value="exacto">Dirección exacta</option>
-                  <option value="oculto">No mostrar mapa</option>
                 </Select>
               </div>
               {(draft.mapMode || defaultMapMode(draft.categoria)) === "zona" && (

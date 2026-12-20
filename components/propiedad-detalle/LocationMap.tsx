@@ -22,7 +22,7 @@ export default function LocationMap({
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.5fr] lg:gap-8">
       <div>
-        <h2 className="text-xl font-extrabold tracking-tight text-navy">{zona ? "Zona aproximada" : "Ubicación"}</h2>
+        <h2 className="text-xl font-extrabold tracking-tight text-navy">{zona ? "Ubicación aproximada" : "Ubicación"}</h2>
         <p className="mt-3 flex items-center gap-2 text-[0.92rem] leading-relaxed text-ink">
           <MapPin className="h-4 w-4 shrink-0 text-brand" />
           {query}
@@ -30,10 +30,10 @@ export default function LocationMap({
 
         {zona ? (
           <p className="mt-4 rounded-xl border-2 border-line bg-surface px-4 py-3 text-[0.9rem] leading-relaxed text-ink">
-            <strong className="text-navy">La dirección exacta no se publica.</strong>{" "}
             {mapa.center
-              ? `La propiedad está dentro del círculo, en un radio de ${km} km. Un asesor te orienta sobre la zona.`
-              : "Un asesor te orienta sobre la zona donde está la propiedad."}
+              ? `La propiedad se encuentra dentro de la zona marcada en el mapa (radio de ${km} km).`
+              : "El mapa muestra la ciudad donde se encuentra la propiedad."}{" "}
+            Para conocer más detalles de la ubicación, un asesor te atiende con gusto.
           </p>
         ) : (
           <a
@@ -71,7 +71,7 @@ export default function LocationMap({
               style={{ width: mapa.circlePx, height: mapa.circlePx }}
             />
             <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-navy px-3 py-1.5 text-[0.78rem] font-semibold text-white">
-              Zona aproximada · radio de {km} km
+              Ubicación aproximada · radio de {km} km
             </span>
           </>
         )}
