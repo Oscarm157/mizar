@@ -140,7 +140,7 @@ export async function POST(req: Request) {
 
       try {
         const run = async (msgs: Anthropic.MessageParam[]) => {
-          const stream = anthropic.messages.stream({ model: MODEL, max_tokens: 500, system, messages: msgs, tools: TOOLS });
+          const stream = anthropic.messages.stream({ model: MODEL, max_tokens: 700, system, messages: msgs, tools: TOOLS });
           let text = "";
           for await (const ev of stream) {
             if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
