@@ -6,7 +6,16 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 // Carrusel del inicio. Usa el scroll horizontal nativo (scroll-snap), así en
 // celular se desliza con el dedo sin librerías. Avanza solo hasta que la
 // persona toca algo; después se queda quieto.
-export default function HeroSlider({ labels, children }: { labels: string[]; children: ReactNode }) {
+export default function HeroSlider({
+  labels,
+  footer,
+  children,
+}: {
+  labels: string[];
+  /** Compromisos de confianza: comparten renglón con los controles para no gastar altura. */
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
   const slides = Children.toArray(children);
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -64,39 +73,62 @@ export default function HeroSlider({ labels, children }: { labels: string[]; chi
         ))}
       </div>
 
-      <div className="container-x order-first flex w-full items-center gap-3 pt-[4.75rem] sm:order-none sm:pb-7 sm:pt-0 lg:pb-9">
-        <button
-          type="button"
-          aria-label="Lámina anterior"
-          onClick={() => goTo(active - 1)}
-          className="hidden h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-white/25 text-white transition-colors hover:border-white/60 sm:inline-flex"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-        <div className="grid flex-1 gap-2 sm:gap-3" style={{ gridTemplateColumns: `repeat(${slides.length}, minmax(0, 1fr))` }}>
-          {labels.map((l, i) => (
+      {/* Celular: pestañas arriba de la lámina */}
+      <div className="container-x order-first grid w-full gap-2 pt-[4.75rem] sm:hidden" style={{ gridTemplateColumns: `repeat(${slides.length}, minmax(0, 1fr))` }}>
+        {labels.map((l, i) => (
+          <button
+            key={l}
+            type="button"
+            aria-current={active === i ? "true" : undefined}
+            onClick={() => goTo(i)}
+            className={`min-h-11 cursor-pointer border-t-[3px] pb-1 pt-2.5 text-left text-[0.85rem] font-semibold leading-tight transition-colors ${
+              active === i ? "border-accent text-white" : "border-white/20 text-white/60"
+            }`}
+          >
+            <span className="mr-1.5 text-accent">{i + 1}</span>
+            {l}
+          </button>
+        ))}
+      </div>
+      {footer && <div className="container-x pb-6 sm:hidden">{footer}</div>}
+
+      {/* Escritorio: un solo renglón con los compromisos a la izquierda y los controles a la derecha */}
+      <div className="container-x hidden w-full sm:block">
+        <div className="flex items-center justify-between gap-6 border-t border-white/15 py-3.5">
+          <div className="hidden min-w-0 lg:block">{footer}</div>
+          <div className="ml-auto flex items-center gap-1.5">
             <button
-              key={l}
               type="button"
-              aria-current={active === i ? "true" : undefined}
-              onClick={() => goTo(i)}
-              className={`cursor-pointer min-h-11 border-t-[3px] pb-1 pt-2.5 text-left text-[0.85rem] font-semibold leading-tight transition-colors sm:text-[0.95rem] ${
-                active === i ? "border-accent text-white" : "border-white/20 text-white/60 hover:border-white/45 hover:text-white"
-              }`}
+              aria-label="Lámina anterior"
+              onClick={() => goTo(active - 1)}
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-white/25 text-white transition-colors hover:border-white/60"
             >
-              <span className="mr-1.5 text-accent">{i + 1}</span>
-              {l}
+              <ChevronLeft className="h-4 w-4" />
             </button>
-          ))}
+            {labels.map((l, i) => (
+              <button
+                key={l}
+                type="button"
+                aria-current={active === i ? "true" : undefined}
+                onClick={() => goTo(i)}
+                className={`cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-[0.9rem] font-semibold transition-colors ${
+                  active === i ? "bg-white text-navy" : "text-white/70 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <span className={`mr-1.5 ${active === i ? "text-accent-dark" : "text-accent"}`}>{i + 1}</span>
+                {l}
+              </button>
+            ))}
+            <button
+              type="button"
+              aria-label="Lámina siguiente"
+              onClick={() => goTo(active + 1)}
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-white/25 text-white transition-colors hover:border-white/60"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          aria-label="Lámina siguiente"
-          onClick={() => goTo(active + 1)}
-          className="hidden h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-white/25 text-white transition-colors hover:border-white/60 sm:inline-flex"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
       </div>
     </div>
   );

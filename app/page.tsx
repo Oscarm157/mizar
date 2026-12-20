@@ -100,9 +100,20 @@ export default async function Home() {
       <main>
         {/* ---------- HERO: tres láminas ---------- */}
         <section className="bg-navy text-white">
-          <HeroSlider labels={["Nosotros", "Propiedades", "Desarrollo Los Venados"]}>
+          <HeroSlider
+            labels={["Nosotros", "Propiedades", "Desarrollo Los Venados"]}
+            footer={
+              <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-[0.85rem] text-white/85 lg:gap-x-6 lg:text-[0.9rem]">
+                {PILARES.map((p) => (
+                  <li key={p.title} className="flex items-center gap-1.5 whitespace-nowrap">
+                    <Check className="h-4 w-4 shrink-0 text-accent" /> {p.title}
+                  </li>
+                ))}
+              </ul>
+            }
+          >
             {/* 1. Quiénes somos y qué hacemos */}
-            <div className="container-x grid h-full content-start gap-6 pb-8 pt-5 sm:content-normal sm:gap-7 sm:pt-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-28">
+            <div className="container-x grid h-full content-start gap-6 pb-8 pt-7 sm:content-normal sm:gap-7 sm:pt-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-36">
               <div>
                 <p className="inline-flex items-center gap-1.5 text-[1.05rem] font-semibold text-accent sm:text-[1.25rem]">Más de 15 años vendiendo propiedades en todo México</p>
                 <h1 className="mt-4 text-balance font-display text-[1.95rem] font-bold leading-[1.1] tracking-tight sm:text-[2.4rem] lg:text-[2.6rem]">
@@ -140,7 +151,7 @@ export default async function Home() {
             </div>
 
             {/* 2. Las propiedades en general */}
-            <div className="container-x grid h-full content-start gap-6 pb-8 pt-5 sm:content-normal sm:gap-7 sm:pt-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-28">
+            <div className="container-x grid h-full content-start gap-6 pb-8 pt-7 sm:content-normal sm:gap-7 sm:pt-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-36">
               <div>
                 <p className="inline-flex items-center gap-1.5 text-[1.05rem] font-semibold text-accent sm:text-[1.25rem]">Propiedades en todo México</p>
                 <h2 className="mt-4 text-balance font-display text-[1.95rem] font-bold leading-[1.1] tracking-tight sm:text-[2.4rem] lg:text-[2.6rem]">
@@ -219,7 +230,7 @@ export default async function Home() {
             </div>
 
             {/* 3. Los Venados: que quede claro que está en Tijuana */}
-            <div className="container-x grid h-full content-start gap-6 pb-8 pt-5 sm:content-normal sm:gap-7 sm:pt-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-28">
+            <div className="container-x grid h-full content-start gap-6 pb-8 pt-7 sm:content-normal sm:gap-7 sm:pt-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-36">
               <div>
                 <p className="inline-flex items-center gap-1.5 text-[1.05rem] font-semibold text-accent sm:text-[1.25rem]">
                   <MapPin className="h-4 w-4" /> Desarrollo en Tijuana, Baja California
@@ -267,16 +278,6 @@ export default async function Home() {
             </div>
           </HeroSlider>
 
-          {/* Tres compromisos en una sola línea */}
-          <div className="container-x pb-8 lg:pb-10">
-            <ul className="flex flex-col gap-2 border-t border-white/15 pt-5 text-[0.92rem] text-white/85 sm:flex-row sm:flex-wrap sm:gap-x-8">
-              {PILARES.map((p) => (
-                <li key={p.title} className="flex items-center gap-2">
-                  <Check className="h-4 w-4 shrink-0 text-accent" /> {p.title}
-                </li>
-              ))}
-            </ul>
-          </div>
         </section>
 
         {/* ---------- TOP ---------- */}
@@ -329,10 +330,10 @@ export default async function Home() {
                 </span>
               </div>
               <div>
-                <p className="text-[0.95rem] font-semibold text-accent">Desarrollo Los Venados · terrenos a mensualidades en Tijuana</p>
-                <h2 className="mt-1 font-display text-[1.75rem] font-bold leading-[1.15] tracking-tight text-navy sm:text-[2.25rem]">
-                  <EditableText id="home.venados.title" value={c["home.venados.title"]} />
+                <h2 className="font-display text-[1.9rem] font-bold leading-[1.1] tracking-tight text-navy sm:text-[2.5rem]">
+                  Desarrollo <EditableText id="home.venados.title" value={c["home.venados.title"]} />
                 </h2>
+                <p className="mt-1.5 text-[1.05rem] font-semibold text-accent-dark">Terrenos a mensualidades en Tijuana</p>
                 <p className="mt-3 max-w-lg text-[1.02rem] leading-relaxed text-ink">
                   <EditableText id="home.venados.sub" value={c["home.venados.sub"]} multiline />
                 </p>
