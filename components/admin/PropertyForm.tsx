@@ -175,6 +175,21 @@ export default function PropertyForm({
     visibilidad: draft.destacado || Boolean(draft.advisorId),
   };
 
+  // Índice de secciones del encabezado fijo: abre la sección y lleva hasta ella.
+  const secciones: [number, string, boolean][] = [
+    [1, "Básicos", complete.basics],
+    [2, "Ubicación", complete.location],
+    [3, "Medidas", complete.medidas],
+    [4, "Precio", complete.precio],
+    [5, "Fotos", complete.fotos],
+    [6, "Descripción", complete.detalles],
+    [7, "Visibilidad", complete.visibilidad],
+  ];
+  function irA(n: number) {
+    setOpen((s) => (s.has(n) ? s : new Set(s).add(n)));
+    window.setTimeout(() => document.getElementById(`sec-${n}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  }
+
   function chooseCategoria(c: Categoria) {
     // Solo sugerimos valores si la propiedad es nueva o aún no tenía pestaña.
     set(initial?.categoria ? { categoria: c } : { categoria: c, ...categoriaDefaults(c) });
@@ -194,7 +209,7 @@ export default function PropertyForm({
   return (
     <div>
       {/* Encabezado con acciones */}
-      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white/95 p-5 shadow-[0_18px_40px_-26px_rgba(1,31,91,0.4)] backdrop-blur sm:p-6">
+      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white/95 p-5 shadow-[0_18px_40px_-26px_rgba(1,31,91,0.4)] backdrop-blur sm:px-6 sm:py-4">
         <div>
           <span className="flex flex-wrap items-center gap-2.5">
             <span
@@ -243,6 +258,19 @@ export default function PropertyForm({
             {saving ? "Guardando…" : isPublished ? "Guardar cambios" : "Publicar"}
           </button>
         </div>
+        <nav aria-label="Secciones de la propiedad" className="-mb-1 flex w-full gap-1.5 overflow-x-auto border-t border-line pt-3">
+          {secciones.map(([n, label, ok]) => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => irA(n)}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-2 border-line bg-white px-3 py-1.5 text-[0.8rem] font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
+            >
+              <span className={`h-2 w-2 rounded-full ${ok ? "bg-emerald-500" : "bg-line"}`} aria-hidden />
+              {label}
+            </button>
+          ))}
+        </nav>
       </div>
 
       {missing.length > 0 && (

@@ -99,7 +99,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     p.recamaras && { icon: BedDouble, label: "Recámaras", value: String(p.recamaras) },
     formatBanos(p.banos) && { icon: Bath, label: "Baños", value: formatBanos(p.banos)! },
     p.estacionamientos && { icon: Car, label: "Cochera", value: String(p.estacionamientos) },
-    p.financiamiento && p.precioM2 && { icon: Ruler, label: "Precio por m²", value: formatMoney(p.precioM2, p.moneda) },
+    p.financiamiento && p.precioM2 && { icon: Ruler, label: "Precio por m²", value: `Desde ${formatMoney(p.precioM2, p.moneda)}` },
     p.financiamiento && p.plazoMeses && { icon: FileText, label: "Plazo", value: `${p.plazoMeses} meses` },
     p.manzana && { icon: MapPin, label: "Manzana / lote", value: [p.manzana, p.lote].filter(Boolean).join(" / ") },
   ].filter(Boolean) as { icon: typeof Ruler; label: string; value: string }[];

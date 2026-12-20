@@ -33,7 +33,7 @@ export default function LocationMap({
             {mapa.center
               ? `La propiedad se encuentra dentro de la zona marcada en el mapa (radio de ${km} km).`
               : "El mapa muestra la ciudad donde se encuentra la propiedad."}{" "}
-            Para conocer más detalles de la ubicación, un asesor te atiende con gusto.
+            Para conocer más detalles de la ubicación, consulta a un asesor.
           </p>
         ) : (
           <a
@@ -70,9 +70,6 @@ export default function LocationMap({
               className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-accent bg-accent/20"
               style={{ width: mapa.circlePx, height: mapa.circlePx }}
             />
-            <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-navy px-3 py-1.5 text-[0.78rem] font-semibold text-white">
-              Ubicación aproximada · radio de {km} km
-            </span>
           </>
         )}
       </div>

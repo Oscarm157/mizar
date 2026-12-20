@@ -88,11 +88,11 @@ export default async function Home() {
 
   const venadosFicha: [string, string][] = [
     ["Lotes", "218, la mayoría de 160 m²"],
-    ["Precio", `${formatMoney(v.precioM2, v.moneda)} por m²`],
+    ["Precio", `Desde ${formatMoney(v.precioM2, v.moneda)} por m²`],
+    ["Mensualidad", "Desde $300 USD"],
     ["Enganche", `${v.enganchePct}% para apartar`],
     ["Plazo", `${v.plazoMeses} meses sin intereses`],
-    ["Papeles", "Escritura, no ejido"],
-    ["Ubicación", "Blvd. 2000, salida a Tecate"],
+    ["Situación legal", "Con escritura, no es ejido"],
   ];
 
   return (
