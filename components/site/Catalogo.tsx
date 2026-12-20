@@ -75,6 +75,10 @@ const ORDENES = [
 /** Tipos de inmueble en los que tiene sentido filtrar por recámaras. */
 const CON_RECAMARAS = ["casa", "departamento"];
 
+// Para quien busca, lote, terreno y macrolote son lo mismo: una sola casilla.
+const tipoGrupo = (t: string) => (["lote", "macrolote"].includes(t) ? "terreno" : t);
+const tipoGrupoLabel = (t: string) => (t === "terreno" ? "Terrenos y lotes" : tipoLabel[t as TipoInmueble] ?? t);
+
 const PAGE = 12;
 
 function priceMxn(p: Property): number | undefined {
@@ -170,7 +174,7 @@ function CatalogoInner({
     const c = { cat: {} as Record<string, number>, tipo: {} as Record<string, number>, estado: {} as Record<string, number> };
     for (const p of items) {
       c.cat[p.categoria] = (c.cat[p.categoria] ?? 0) + 1;
-      c.tipo[p.tipo] = (c.tipo[p.tipo] ?? 0) + 1;
+      c.tipo[tipoGrupo(p.tipo)] = (c.tipo[tipoGrupo(p.tipo)] ?? 0) + 1;
       c.estado[p.estado] = (c.estado[p.estado] ?? 0) + 1;
     }
     return c;
@@ -192,7 +196,7 @@ function CatalogoInner({
     const needle = normalize(qParam.trim());
     const out = items.filter((p) => {
       if (cats.length && !cats.some((c) => buscaTest(c)(p))) return false;
-      if (tipos.length && !tipos.includes(p.tipo)) return false;
+      if (tipos.length && !tipos.map(tipoGrupo).includes(tipoGrupo(p.tipo))) return false;
       if (estados.length && !estados.includes(p.estado)) return false;
       if (rec && (p.recamaras ?? 0) < rec) return false;
       if (precios.length) {
@@ -225,7 +229,7 @@ function CatalogoInner({
       label: buscaLabel(c),
       remove: () => setCats(toggle(cats, c)),
     })),
-    ...tipos.map((t) => ({ label: tipoLabel[t as TipoInmueble] ?? t, remove: () => update({ tipo: toggle(tipos, t) }) })),
+    ...tipos.map((t) => ({ label: tipoGrupoLabel(t), remove: () => update({ tipo: toggle(tipos, t) }) })),
     ...estados.map((e) => ({ label: stateName(e), remove: () => update({ estado: toggle(estados, e) }) })),
     ...precios.map((id) => ({
       label: PRECIOS.find((b) => b.id === id)?.label ?? id,
@@ -265,7 +269,7 @@ function CatalogoInner({
           {tiposDisponibles.map((t) => (
             <CheckRow
               key={t.value}
-              label={t.label}
+              label={tipoGrupoLabel(t.value)}
               count={counts.tipo[t.value]}
               checked={tipos.includes(t.value)}
               onChange={() => {
