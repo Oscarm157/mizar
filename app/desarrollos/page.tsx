@@ -9,7 +9,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Desarrollos y lotes con financiamiento",
   description:
-    "Lotes en desarrollos con 10% de enganche y hasta 120 meses sin intereses. Los Venados, Tijuana: 220 lotes escriturados.",
+    "Lotes en desarrollos con 10% de enganche y hasta 120 meses sin intereses. Los Venados, Tijuana: 218 lotes escriturados.",
   alternates: { canonical: "/desarrollos" },
 };
 

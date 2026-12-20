@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -107,6 +108,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     (x) => !(p.financiamiento && /enganche|años para pagar|mensualidad|meses/i.test(x))
   );
 
+  // Si la ficha trae un enlace de Google Maps con coordenadas, el mapa apunta ahí.
+  const coords = p.mapUrl?.match(/(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/)?.slice(1, 3).join(",");
+
   const wa = contact.wa(`Hola, me interesa "${p.title}" (${SITE.url}/propiedades/${p.slug})`);
 
   const jsonLd = {
@@ -214,6 +218,43 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 </section>
               )}
 
+              {p.slug === "los-venados" && (
+                <section className="mt-10">
+                  <h2 className="text-[1.3rem] font-bold text-navy">Plano de lotificación</h2>
+                  <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-ink">
+                    218 lotes en 9 manzanas. La mayoría mide 160 m² (8 × 20 m); también hay lotes de 103 a 645 m².
+                  </p>
+                  <a
+                    href="/docs/los-venados-lotificacion.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 block overflow-hidden rounded-2xl border border-line bg-white"
+                  >
+                    <Image
+                      src="/img/los-venados/lotificacion.webp"
+                      alt="Plano de lotificación de Los Venados, con manzanas y lotes"
+                      width={2400}
+                      height={1274}
+                      sizes="(max-width: 1024px) 100vw, 760px"
+                      className="h-auto w-full"
+                    />
+                  </a>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <a
+                      href="/docs/los-venados-lotificacion.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-outline"
+                    >
+                      <FileText className="h-4 w-4" /> Abrir el plano en PDF
+                    </a>
+                    <a href="#calculadora" className="btn-outline">
+                      Calcular un lote del plano
+                    </a>
+                  </div>
+                </section>
+              )}
+
               {p.brochureUrl && (
                 <a
                   href={p.brochureUrl}
@@ -253,7 +294,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 <LocationMap
                   title={p.title}
                   query={place}
-                  mapQuery={p.mapUrl ? undefined : `${place}, México`}
+                  mapQuery={coords ?? `${place}, México`}
                   connectivity={[]}
                 />
               </section>

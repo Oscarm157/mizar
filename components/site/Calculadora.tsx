@@ -6,12 +6,21 @@ import { ChevronDown, TrendingUp } from "lucide-react";
 import { formatMoney, type Moneda } from "@/components/propiedades/data";
 import { openLead } from "@/lib/ui-events";
 import { trackEvent } from "@/lib/analytics";
+import { LOTES_LOS_VENADOS, type Lote } from "@/lib/los-venados";
 
 // Regla del desarrollador (reunión 10 dic 2026): es una regla de tres.
 // m² × precio del tipo de lote = total; enganche mínimo 10%; el resto en
 // mensualidades fijas sin intereses. La plusvalía la fija el desarrollo (4%
 // anual por defecto, la cifra que usó Enrique); el visitante no la inventa.
-export type TipoLote = { label: string; precioM2: number; nota?: string };
+export type TipoLote = {
+  label: string;
+  precioM2: number;
+  nota?: string;
+  /** Lotes reales del plano para este tipo: la calculadora solo ofrece estos tamaños. */
+  lotes?: Lote[];
+  /** Tamaños de acceso rápido (m²), tomados de los que sí existen en el plano. */
+  tamanos?: number[];
+};
 
 export type CalcDefaults = {
   m2?: number;
@@ -29,8 +38,20 @@ export type CalcDefaults = {
 
 /** Los Venados: precios de la reunión del 10 de diciembre de 2026. */
 export const LOTES_VENADOS: TipoLote[] = [
-  { label: "Habitacional", precioM2: 250, nota: "Para construir tu casa" },
-  { label: "Comercial", precioM2: 350, nota: "Manzana 1, para local" },
+  {
+    label: "Habitacional",
+    precioM2: 250,
+    nota: "Para construir tu casa",
+    lotes: LOTES_LOS_VENADOS.filter((l) => l.manzana !== 1),
+    tamanos: [120, 140, 160, 200, 240, 280],
+  },
+  {
+    label: "Comercial",
+    precioM2: 350,
+    nota: "Manzana 1, para local",
+    lotes: LOTES_LOS_VENADOS.filter((l) => l.manzana === 1),
+    tamanos: [160, 210, 250, 275],
+  },
 ];
 
 const PLAZOS = [12, 24, 36, 60, 84, 120, 180];
@@ -91,10 +112,6 @@ export default function Calculadora({
     ? defaults.tipos
     : [{ label: "Lote", precioM2: defaults.precioM2 ?? 250 }];
   const baseM2 = defaults.m2 ?? 160;
-  // Tamaños reales de un fraccionamiento: un poco más chico o más grande que
-  // el lote tipo, no cualquier número.
-  const minM2 = Math.max(60, Math.round((baseM2 * 0.75) / 10) * 10);
-  const maxM2 = Math.round((baseM2 * 2) / 10) * 10;
   const minEnganche = defaults.enganchePct ?? 10;
   const maxPlazo = defaults.plazoMeses ?? 120;
   const plazos = PLAZOS.filter((p) => p <= maxPlazo);
@@ -103,6 +120,8 @@ export default function Calculadora({
 
   const [tipoIdx, setTipoIdx] = useState(0);
   const [m2, setM2] = useState(baseM2);
+  // Lote exacto del plano ("manzana-lote"), si el visitante eligió uno.
+  const [loteSel, setLoteSel] = useState("");
   const [enganchePct, setEnganchePct] = useState(minEnganche);
   const [plazo, setPlazo] = useState(maxPlazo);
   const [touched, setTouched] = useState(false);
@@ -126,11 +145,34 @@ export default function Calculadora({
   }, [fijo, m2, tipo.precioM2, enganchePct, plazo, plusvalia]);
 
   const fmt = (n: number) => formatMoney(Math.round(n), moneda);
-  const pctM2 = ((m2 - minM2) / (maxM2 - minM2)) * 100;
+  const lotes = tipo.lotes ?? [];
+  const tamanos = tipo.tamanos ?? [];
+  const todos = tipos.flatMap((t, i) => (t.lotes ?? []).map((l) => ({ ...l, tipoIdx: i })));
+  const manzanas = [...new Set(todos.map((l) => l.manzana))].sort((a, b) => a - b);
+  const loteTxt = loteSel ? `manzana ${loteSel.split("-")[0]}, lote ${loteSel.split("-")[1]}, ` : "";
+  const m2Txt = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 2 }).format(m2);
+
+  function elegirTipo(i: number) {
+    setTipoIdx(i);
+    setLoteSel("");
+    const t = tipos[i];
+    if (t?.tamanos?.length && !t.tamanos.includes(m2)) setM2(t.tamanos.includes(baseM2) ? baseM2 : t.tamanos[0]);
+  }
+  function elegirTamano(v: number) {
+    setM2(v);
+    setLoteSel("");
+  }
+  function elegirLote(id: string) {
+    setLoteSel(id);
+    const l = todos.find((x) => `${x.manzana}-${x.lote}` === id);
+    if (!l) return;
+    setM2(l.m2);
+    setTipoIdx(l.tipoIdx);
+  }
   const plazoTxt = (p: number) => `${p / 12} ${p === 12 ? "año" : "años"}`;
 
   const resumen = `Corrida${defaults.titulo ? ` de ${defaults.titulo}` : ""}: ${
-    fijo ? "" : `lote ${tipo.label.toLowerCase()} de ${m2} m² a ${fmt(tipo.precioM2)}/m², `
+    fijo ? "" : `${loteTxt}lote ${tipo.label.toLowerCase()} de ${m2Txt} m² a ${fmt(tipo.precioM2)}/m², `
   }total ${fmt(r.total)}, enganche ${enganchePct}% (${fmt(r.enganche)}), ${plazo} mensualidades de ${fmt(r.mensualidad)}.`;
 
   const corridaHref = `/calculadora/corrida?${new URLSearchParams({
@@ -167,7 +209,7 @@ export default function Calculadora({
                       key={t.label}
                       type="button"
                       aria-pressed={tipoIdx === i}
-                      onClick={() => touch(setTipoIdx)(i)}
+                      onClick={() => touch(elegirTipo)(i)}
                       className={`rounded-2xl border p-3 text-left transition-colors ${
                         tipoIdx === i ? "border-navy bg-navy text-white" : "border-line text-navy hover:border-navy/40"
                       }`}
@@ -186,27 +228,51 @@ export default function Calculadora({
                 </div>
               </div>
             )}
-            <label className="block">
-              <span className="flex items-baseline justify-between gap-3">
+            {tamanos.length > 0 ? (
+              <div>
+                <Chips
+                  label="Tamaño del lote"
+                  options={tamanos}
+                  value={loteSel ? -1 : m2}
+                  onChange={touch(elegirTamano)}
+                  render={(t) => `${t} m²`}
+                  cols="grid-cols-3"
+                />
+                <p className="mt-2 text-[0.82rem] leading-snug text-ink">
+                  Son los tamaños del plano: {lotes.length} lotes de {Math.round(Math.min(...lotes.map((l) => l.m2)))} a{" "}
+                  {Math.round(Math.max(...lotes.map((l) => l.m2)))} m². La mayoría mide {baseM2} m².
+                </p>
+                <label className="mt-4 block">
+                  <span className="text-[0.85rem] font-medium text-ink">¿Ya viste un lote en el plano?</span>
+                  <span className="relative mt-2 block">
+                    <select
+                      value={loteSel}
+                      onChange={(e) => (e.target.value ? touch(elegirLote)(e.target.value) : setLoteSel(""))}
+                      className="h-12 w-full appearance-none rounded-xl border border-line bg-white pl-4 pr-10 text-[0.95rem] font-medium text-navy focus:border-navy focus:outline-none"
+                    >
+                      <option value="">Elegir manzana y lote</option>
+                      {manzanas.map((m) => (
+                        <optgroup key={m} label={`Manzana ${m}`}>
+                          {todos
+                            .filter((l) => l.manzana === m)
+                            .map((l) => (
+                              <option key={l.lote} value={`${l.manzana}-${l.lote}`}>
+                                M{l.manzana} · Lote {l.lote} · {l.m2} m²
+                              </option>
+                            ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink" />
+                  </span>
+                </label>
+              </div>
+            ) : (
+              <p className="flex items-baseline justify-between gap-3">
                 <span className="text-[0.85rem] font-medium text-ink">Tamaño del lote</span>
-                <span className="text-[1rem] font-semibold text-navy tabular-nums">{m2} m²</span>
-              </span>
-              <input
-                type="range"
-                min={minM2}
-                max={maxM2}
-                step={5}
-                value={m2}
-                onChange={(e) => touch(setM2)(Number(e.target.value))}
-                className="mt-2.5 h-2 w-full cursor-pointer appearance-none rounded-full accent-[var(--color-accent)]"
-                style={{ background: `linear-gradient(90deg, var(--color-accent) ${pctM2}%, var(--color-track) ${pctM2}%)` }}
-              />
-              <span className="mt-1.5 flex justify-between text-[0.8rem] text-ink">
-                <span>{minM2} m²</span>
-                <span>Lote tipo: {baseM2} m²</span>
-                <span>{maxM2} m²</span>
-              </span>
-            </label>
+                <span className="text-[1rem] font-semibold text-navy tabular-nums">{m2Txt} m²</span>
+              </p>
+            )}
           </>
         )}
         <Chips
@@ -234,7 +300,7 @@ export default function Calculadora({
           <div className="px-4 pb-4">
             {!fijo && (
               <p className="tabular-nums">
-                {m2} m² × {fmt(tipo.precioM2)} = <span className="font-semibold text-navy">{fmt(r.total)}</span>
+                {m2Txt} m² × {fmt(tipo.precioM2)} = <span className="font-semibold text-navy">{fmt(r.total)}</span>
               </p>
             )}
             <p className="tabular-nums">

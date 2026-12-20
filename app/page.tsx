@@ -54,7 +54,7 @@ export default async function Home() {
         "Mizar Credit vende terrenos con financiamiento directo y propiedades con descuento en todo México: casas con entrega inmediata, desarrollos y cesiones de derechos.",
       "home.venados.title": "Los Venados",
       "home.venados.sub":
-        "220 lotes a minutos de Rancho Casián y la salida a Tecate. Terreno con escritura, en una zona que está creciendo.",
+        "218 lotes a minutos de Rancho Casián y la salida a Tecate. Terreno con escritura, en una zona que está creciendo.",
       "home.finder.title": "¿No sabes por dónde empezar?",
       "home.finder.sub": "Contesta tres preguntas y te decimos cuántas opciones hay para ti.",
       "home.cta.title": "¿Dudas? Te asesoramos sin costo",
@@ -85,7 +85,7 @@ export default async function Home() {
   const estadosConFoto = estados.filter((e) => e.image && e.contador > 0).sort((a, b) => b.contador - a.contador);
 
   const venadosFicha: [string, string][] = [
-    ["Lotes", "220, de 160 m² aprox."],
+    ["Lotes", "218, la mayoría de 160 m²"],
     ["Precio", `${formatMoney(v.precioM2, v.moneda)} por m²`],
     ["Enganche", `${v.enganchePct}% para apartar`],
     ["Plazo", `${v.plazoMeses} meses sin intereses`],
