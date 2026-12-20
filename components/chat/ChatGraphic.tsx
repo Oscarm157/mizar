@@ -184,7 +184,106 @@ function Plusvalia() {
   );
 }
 
-export default function ChatGraphic({ id }: { id: GraphicId }) {
+// ---------- Versión ancha (preguntas frecuentes) ----------
+// En el chat el gráfico vive en una burbuja angosta; en la página ocupa todo
+// el ancho de la respuesta, con las piezas en fila.
+
+function WideBox({ children, note }: { children: React.ReactNode; note?: string }) {
+  return (
+    <figure className="mb-4 overflow-hidden rounded-2xl border-2 border-line bg-surface">
+      <div className="p-4 sm:p-5">{children}</div>
+      {note && <p className="border-t-2 border-line bg-white px-4 py-2.5 text-[0.84rem] leading-snug text-ink sm:px-5">{note}</p>}
+    </figure>
+  );
+}
+
+function WideCard({ n, icon, title, text }: { n?: number; icon: React.ReactNode; title: string; text: string }) {
+  return (
+    <li className="flex gap-3.5 rounded-xl border-2 border-line bg-white p-4">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-brand-light text-navy">{icon}</span>
+      <span className="min-w-0">
+        <span className="block text-[0.98rem] font-bold leading-snug text-navy">
+          {n && <span className="text-accent-dark">{n}. </span>}
+          {title}
+        </span>
+        <span className="mt-1 block text-[0.9rem] leading-snug text-ink">{text}</span>
+      </span>
+    </li>
+  );
+}
+
+function WideMizar() {
+  return (
+    <WideBox>
+      <ul className="grid gap-3 md:grid-cols-3">
+        <WideCard icon={<IconLote />} title="Terrenos a mensualidades" text="10% de enganche y el resto a meses, sin banco ni intereses." />
+        <WideCard icon={<IconCasa />} title="Casas con entrega inmediata" text="Listas para vivir o rentar en cuanto se firma." />
+        <WideCard icon={<IconDescuento />} title="Cesiones de derechos" text="Propiedades de remate hipotecario, de contado y a menor precio." />
+      </ul>
+    </WideBox>
+  );
+}
+
+function WideDato({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+  return (
+    <div className={`rounded-xl border-2 px-4 py-3 ${accent ? "border-accent/50 bg-accent-light" : "border-line bg-white"}`}>
+      <span className={`block text-[0.86rem] font-semibold ${accent ? "text-accent-dark" : "text-ink"}`}>{label}</span>
+      <span className="mt-0.5 block text-[1.35rem] font-bold tabular-nums leading-tight text-navy">{value}</span>
+    </div>
+  );
+}
+
+function WideFinanciamiento() {
+  return (
+    <WideBox note="Ejemplo con un lote de 160 m² a 250 USD por m², sin banco y sin intereses. Un asesor confirma precio y disponibilidad.">
+      <div className="grid gap-3 md:grid-cols-3">
+        <WideDato label="Precio del lote" value="40,000 USD" />
+        <WideDato label="Enganche (10%)" value="4,000 USD" accent />
+        <WideDato label="Cada mes, durante 10 años" value="300 USD" />
+      </div>
+      <div className="mt-3 flex h-10 overflow-hidden rounded-lg text-[0.86rem] font-bold text-white">
+        <span className="flex w-[14%] min-w-[4.5rem] items-center justify-center bg-accent">10% hoy</span>
+        <span className="flex flex-1 items-center justify-center bg-navy">El resto en 120 mensualidades fijas</span>
+      </div>
+    </WideBox>
+  );
+}
+
+function WideCesion() {
+  return (
+    <WideBox note="Es de contado y la casa no se puede ver por dentro. La espera va de 10 a 30 meses según la etapa del juicio.">
+      <ol className="grid gap-3 md:grid-cols-3">
+        <WideCard n={1} icon={<IconBanco />} title="Un crédito hipotecario no se pagó" text="El banco inicia un juicio para recuperar la casa." />
+        <WideCard n={2} icon={<IconFirma />} title="Tú compras los derechos" text="Ante notario tomas el lugar del banco en ese juicio." />
+        <WideCard n={3} icon={<IconCasa />} title="Termina el juicio y la casa es tuya" text="Se te adjudica la propiedad." />
+      </ol>
+      <div className="mt-3 grid items-center gap-x-5 gap-y-2 rounded-xl border-2 border-line bg-white p-4 md:grid-cols-[1fr_1.1fr]">
+        <div className="space-y-2 text-[0.88rem] font-semibold text-navy">
+          <div className="flex items-center gap-3">
+            <span className="w-28 shrink-0">Valor comercial</span>
+            <span className="h-4 flex-1 rounded bg-line" />
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="w-28 shrink-0 text-accent-dark">Lo que pagas</span>
+            <span className="flex h-4 flex-1">
+              <span className="h-full w-[58%] rounded bg-accent" />
+            </span>
+          </div>
+        </div>
+        <p className="text-[0.9rem] leading-snug text-ink">
+          Cuesta menos porque compras antes de que termine el juicio. El descuento cambia en cada propiedad.
+        </p>
+      </div>
+    </WideBox>
+  );
+}
+
+export default function ChatGraphic({ id, wide }: { id: GraphicId; wide?: boolean }) {
+  if (wide) {
+    if (id === "cesion") return <WideCesion />;
+    if (id === "financiamiento") return <WideFinanciamiento />;
+    if (id === "mizar") return <WideMizar />;
+  }
   if (id === "cesion") return <Cesion />;
   if (id === "financiamiento") return <Financiamiento />;
   if (id === "mizar") return <Mizar />;

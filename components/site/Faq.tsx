@@ -54,12 +54,8 @@ export default function Faq({ groups, initial }: { groups: FaqGroup[]; initial?:
                     className="overflow-hidden"
                   >
                     <div className="px-5 pb-5 sm:px-6">
-                      {item.graphic && (
-                        <div className="max-w-md">
-                          <ChatGraphic id={item.graphic} />
-                        </div>
-                      )}
-                      <p className="text-[0.93rem] leading-relaxed text-ink">{item.a}</p>
+                      {item.graphic && <ChatGraphic id={item.graphic} wide />}
+                      <p className="text-[0.98rem] leading-relaxed text-ink">{item.a}</p>
                     </div>
                   </motion.div>
                 )}
