@@ -33,21 +33,28 @@ function loginRateLimited(ip: string): boolean {
   return recent.length > LOGIN_MAX;
 }
 
-// Si la tabla users está vacía, siembra el admin desde el entorno. Sirve de
-// red de seguridad además del script de seed; nunca pisa usuarios existentes.
+// Admin de arranque desde el entorno. Lo crea si ese correo no existe y, mientras
+// no haya completado su primer acceso (mustChangePassword), su contraseña sigue a
+// la del entorno. Nunca toca a un usuario que ya definió su propia contraseña.
 async function seedAdminIfNeeded() {
-  const email = process.env.CRM_ADMIN_EMAIL;
+  const email = process.env.CRM_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.CRM_ADMIN_PASSWORD;
   if (!email || !password) return;
-  const existing = await db.select({ id: users.id }).from(users);
-  if (existing.length > 0) return;
-  await db.insert(users).values({
-    email: email.toLowerCase(),
-    name: "Admin",
-    passwordHash: await hashPassword(password),
-    role: "admin",
-    mustChangePassword: false,
-  });
+  const rows = await db.select().from(users).where(eq(users.email, email));
+  const u = rows[0];
+  if (!u) {
+    await db.insert(users).values({
+      email,
+      name: "Admin",
+      passwordHash: await hashPassword(password),
+      role: "admin",
+      mustChangePassword: true,
+    });
+    return;
+  }
+  if (u.mustChangePassword && !(await verifyPassword(password, u.passwordHash))) {
+    await db.update(users).set({ passwordHash: await hashPassword(password) }).where(eq(users.id, u.id));
+  }
 }
 
 export async function login(formData: FormData) {
