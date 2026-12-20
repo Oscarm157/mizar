@@ -205,7 +205,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
               {/* Precio en móvil (en escritorio vive en la columna lateral) */}
               <div className="mt-6 lg:hidden">
-                <PriceBox p={p} total={total} mensual={mensual} wa={wa} />
+                <PriceBox p={p} total={total} mensual={mensual} wa={wa} compact />
               </div>
 
 
@@ -286,22 +286,36 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
               {p.videoUrl && (
                 <section className="mt-10">
-                  <h2 className="text-[1.3rem] font-bold text-navy">Video</h2>
+                  <h2 className="text-[1.3rem] font-bold text-navy">Recorrido en video</h2>
                   {/\.(mp4|webm)$/i.test(p.videoUrl) ? (
-                    <div className="mt-4 grid gap-5 rounded-2xl border-2 border-line bg-white p-4 sm:grid-cols-[minmax(0,260px)_1fr] sm:items-center sm:p-5">
+                    <div className="mt-4 grid gap-5 sm:grid-cols-[240px_1fr] sm:items-center sm:gap-8">
                       <video
                         src={p.videoUrl}
                         poster={p.videoUrl.replace(/\.(mp4|webm)$/i, ".jpg")}
                         controls
                         playsInline
                         preload="none"
-                        className="mx-auto aspect-[9/16] w-full max-w-[260px] rounded-xl bg-black object-cover"
+                        className="mx-auto aspect-[9/16] w-full max-w-[240px] rounded-2xl border-2 border-line bg-black object-cover"
                       />
                       <div>
-                        <p className="text-[1.1rem] font-bold leading-tight text-navy">Conoce {p.title} en menos de un minuto</p>
-                        <p className="mt-2 text-[0.95rem] leading-relaxed text-ink">
-                          Un recorrido por el terreno: ubicación, tamaño de los lotes y forma de pago.
-                        </p>
+                        <p className="text-[1.15rem] font-bold leading-tight text-navy">Conoce {p.title} en menos de un minuto</p>
+                        <ul className="mt-3 divide-y-2 divide-line border-y-2 border-line text-[0.98rem]">
+                          {[
+                            ["Dónde está", place],
+                            p.terrenoM2 ? ["Tamaño del lote", `${p.terrenoM2} m²`] : null,
+                            mensual ? ["Forma de pago", `${p.enganchePct ?? 10}% de enganche y ${p.plazoMeses} mensualidades`] : null,
+                          ]
+                            .filter((x): x is string[] => Boolean(x))
+                            .map(([k, v]) => (
+                              <li key={k} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2.5">
+                                <span className="text-ink">{k}</span>
+                                <span className="font-semibold text-navy">{v}</span>
+                              </li>
+                            ))}
+                        </ul>
+                        <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5 justify-center max-sm:w-full">
+                          Pedir informes por WhatsApp
+                        </a>
                       </div>
                     </div>
                   ) : (
@@ -399,15 +413,19 @@ function PriceBox({
   total,
   mensual,
   wa,
+  compact = false,
 }: {
   p: NonNullable<Awaited<ReturnType<typeof getPropertyBySlug>>>;
   total?: number;
   mensual?: number;
   wa: string;
+  /** Celular: el precio ya se mostró arriba; aquí solo va lo que falta. */
+  compact?: boolean;
 }) {
   const ahorro = p.valorEstimado && total && p.valorEstimado > total ? p.valorEstimado - total : 0;
   // Desarrollo por lotes: el precio mostrado es el del lote tipo, no un precio único.
   const desde = Boolean(p.precioM2 && p.terrenoM2 && !ahorro);
+  const sinPrecio = compact && !ahorro && Boolean(mensual);
   return (
     <div className="rounded-3xl bg-navy p-6 text-white">
       {ahorro ? (
@@ -425,8 +443,8 @@ function PriceBox({
           ) : null}
         </div>
       ) : null}
-      {desde ? <p className="text-[0.85rem] font-medium text-white/75">Desde</p> : null}
-      <p className={`font-display text-[2.2rem] font-bold leading-tight ${ahorro ? "mt-3" : ""}`}>
+      {desde && !sinPrecio ? <p className="text-[0.85rem] font-medium text-white/75">Desde</p> : null}
+      <p className={`${sinPrecio ? "hidden " : ""}font-display text-[2.2rem] font-bold leading-tight ${ahorro ? "mt-3" : ""}`}>
         {priceLabel(p)}
         {p.moneda === "MXN" && total ? <span className="ml-1.5 text-[0.85rem] font-semibold text-white/70">MXN</span> : null}
       </p>
@@ -436,14 +454,14 @@ function PriceBox({
           <span className="font-medium text-navy"> contra su valor estimado</span>
         </p>
       ) : null}
-      {p.precioM2 && (
+      {p.precioM2 && !sinPrecio && (
         <p className="text-[0.88rem] text-white/70">
           {desde ? `Lote de ${p.terrenoM2} m² a ` : ""}
           {formatMoney(p.precioM2, p.moneda)} por m²
         </p>
       )}
       {mensual && (
-        <div className="mt-4 rounded-2xl bg-white/10 p-4">
+        <div className={`${sinPrecio ? "" : "mt-4 "}rounded-2xl bg-white/10 p-4`}>
           <p className="text-[0.8rem] text-white/70">
             {p.enganchePct ?? 10}% de enganche y {p.plazoMeses} mensualidades de
           </p>

@@ -107,6 +107,14 @@ export default function ChatWidget() {
   const pathname = usePathname() ?? "";
   const [input, setInput] = useState("");
   const [big, setBig] = useState(false);
+  // Al bajar, la pastilla se reduce a la foto para no tapar formularios ni botones.
+  const [mini, setMini] = useState(false);
+  useEffect(() => {
+    const on = () => setMini(window.scrollY > 240);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   const [panelStyle, setPanelStyle] = useState<React.CSSProperties>({});
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -360,7 +368,7 @@ export default function ChatWidget() {
           type="button"
           onClick={() => s.openChat()}
           aria-label="Chatea con la asesora Mariana, atención inmediata"
-          className="fixed bottom-6 right-6 z-[85] hidden cursor-pointer items-center gap-3 rounded-full border-2 border-navy bg-white py-2 pl-2 pr-5 text-left text-navy shadow-card-float transition-colors hover:bg-brand-light md:flex"
+          className={`group/pill fixed bottom-6 right-6 z-[85] hidden cursor-pointer items-center rounded-full border-2 border-navy bg-white py-2 pl-2 text-left text-navy shadow-card-float transition-all duration-200 hover:bg-brand-light md:flex ${mini ? "pr-2 hover:pr-5" : "pr-5"}`}
         >
           <span className="relative flex h-11 w-11 items-center justify-center rounded-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -370,7 +378,7 @@ export default function ChatWidget() {
               <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-white bg-[#22c55e]" />
             </span>
           </span>
-          <span className="leading-tight">
+          <span className={`overflow-hidden whitespace-nowrap leading-tight transition-all duration-200 ${mini ? "max-w-0 opacity-0 group-hover/pill:ml-3 group-hover/pill:max-w-[240px] group-hover/pill:opacity-100" : "ml-3 max-w-[240px]"}`}>
             <span className="block text-[0.92rem] font-bold">Asesora Mariana</span>
             <span className="block text-[0.78rem] font-medium text-[#15803d]">Disponible · Atención inmediata</span>
           </span>

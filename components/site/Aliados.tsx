@@ -48,7 +48,7 @@ export default function Aliados() {
     <div>
       <div className="mb-6 sm:mb-8">
         <h2 className="font-display text-[1.75rem] font-bold leading-tight tracking-tight text-navy sm:text-[2.25rem]">Trabaja con Mizar</h2>
-        <p className="mt-2 max-w-2xl text-[1.02rem] leading-relaxed text-ink">
+        <p className="mt-2 hidden max-w-2xl text-[1.02rem] leading-relaxed text-ink sm:block">
           Además de vender propiedades, colaboramos con dueños de terrenos y con brokers.
         </p>
       </div>
@@ -58,12 +58,12 @@ export default function Aliados() {
           return (
             <div
               key={b.title}
-              className={`flex flex-col rounded-2xl border-2 p-6 sm:p-8 ${dark ? "border-navy bg-navy text-white" : "border-line bg-white"}`}
+              className={`flex flex-col rounded-2xl border-2 p-5 sm:p-8 ${dark ? "border-navy bg-navy text-white" : "border-line bg-white"}`}
             >
               <p className={`text-[0.78rem] font-bold uppercase tracking-[0.08em] ${dark ? "text-accent" : "text-accent-dark"}`}>{b.tag}</p>
               <p className={`mt-1.5 font-display text-[1.45rem] font-bold leading-tight sm:text-[1.65rem] ${dark ? "text-white" : "text-navy"}`}>{b.title}</p>
               <p className={`mt-2 text-[0.98rem] leading-relaxed ${dark ? "text-white/85" : "text-ink"}`}>{b.text}</p>
-              <ul className={`mt-4 space-y-2 border-t pt-4 text-[0.95rem] ${dark ? "border-white/15 text-white/90" : "border-line text-navy"}`}>
+              <ul className={`mt-4 hidden space-y-2 border-t pt-4 sm:block text-[0.95rem] ${dark ? "border-white/15 text-white/90" : "border-line text-navy"}`}>
                 {b.puntos.map((t) => (
                   <li key={t} className="flex items-start gap-2">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={3} /> {t}
@@ -73,7 +73,7 @@ export default function Aliados() {
               <button
                 type="button"
                 onClick={() => openLead(b.ctx)}
-                className={`group mt-6 inline-flex cursor-pointer items-center justify-center gap-1.5 self-start rounded-full px-5 py-3 text-[0.95rem] font-semibold transition-colors max-sm:w-full ${
+                className={`group mt-5 inline-flex cursor-pointer items-center justify-center gap-1.5 self-start rounded-full px-5 py-3 text-[0.95rem] font-semibold transition-colors max-sm:w-full ${
                   dark ? "bg-accent text-white hover:bg-accent-dark" : "bg-navy text-white hover:bg-navy/90"
                 }`}
               >

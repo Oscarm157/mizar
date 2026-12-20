@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
 import PageHero from "@/components/site/PageHero";
@@ -50,6 +51,12 @@ export default async function Page() {
             </div>
           </section>
         )}
+        <p className="container-x pb-10 text-[0.82rem] text-ink">
+          Algunas fotografías provienen de Wikimedia Commons.{" "}
+          <Link href="/creditos-fotos" className="font-semibold text-navy underline underline-offset-4">
+            Ver créditos
+          </Link>
+        </p>
       </main>
       <Footer />
     </>
