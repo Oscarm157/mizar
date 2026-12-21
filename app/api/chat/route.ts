@@ -4,6 +4,7 @@ import { z } from "zod";
 import { PERSONA } from "@/lib/chat/persona";
 import { buildKnowledge } from "@/lib/chat/knowledge";
 import { saveChatSession } from "@/lib/chat/sessions";
+import type { ChatSessionCard, ChatSessionMessage } from "@/lib/schema";
 import { getProperties } from "@/lib/properties";
 import { categoriaInfo, priceLabel, totalPrice } from "@/components/propiedades/data";
 import { coverImage } from "@/lib/cover-image";
@@ -193,6 +194,9 @@ export async function POST(req: Request) {
 
       // Para el registro de la conversación en el CRM.
       let reply = "";
+      // Lo que se mostró junto al texto, para que el historial del CRM no pierda información.
+      let shownCards: ChatSessionCard[] | undefined;
+      let shownGraphic: string | undefined;
       const contact: Record<string, string> = { ...(currentLead ?? {}) };
       const qual: Record<string, string> = { ...(qualification ?? {}) };
       const pick = (into: Record<string, string>, input: unknown) => {
@@ -218,8 +222,12 @@ export async function POST(req: Request) {
             if (b.type !== "tool_use") continue;
             if (b.name === "show_properties") {
               const items = await chatCards((b.input as { slugs?: unknown })?.slugs);
-              if (items.length) emit({ type: "properties", items });
+              if (items.length) {
+                emit({ type: "properties", items });
+                shownCards = items.slice(0, 6).map((c) => ({ slug: c.slug, title: c.title, place: c.place, price: c.price, image: c.image }));
+              }
             } else emit({ type: "tool_call", tool: b.name, input: b.input });
+            if (b.name === "show_graphic") shownGraphic = String((b.input as { id?: unknown })?.id ?? "") || undefined;
             if (b.name === "update_lead_info") pick(contact, b.input);
             if (b.name === "update_qualification") pick(qual, b.input);
           }
@@ -259,7 +267,12 @@ export async function POST(req: Request) {
         emit({ type: "error", message: "Tuve un problema para responder. ¿Me repites tu pregunta?" });
       } finally {
         if (sessionId) {
-          const full = [...messages, ...(reply.trim() ? [{ role: "assistant" as const, content: reply.slice(0, 6000) }] : [])];
+          const full: ChatSessionMessage[] = [
+            ...messages,
+            ...(reply.trim() || shownCards || shownGraphic
+              ? [{ role: "assistant" as const, content: reply.slice(0, 6000), properties: shownCards, graphic: shownGraphic }]
+              : []),
+          ];
           await saveChatSession({ id: sessionId, messages: full, contact, qualification: qual, sourceUrl }).catch((e) =>
             console.error("chat: no se guardó la conversación", e)
           );

@@ -188,7 +188,15 @@ export const leads = pgTable(
 // ---- Conversaciones del chat (Mariana) ----
 // Se guarda cada conversación desde el primer mensaje, deje o no sus datos el
 // visitante. El id lo genera el navegador; lead_id se llena si llega a ser lead.
-export type ChatSessionMessage = { role: "user" | "assistant"; content: string };
+/** Ficha de propiedad tal como se le mostró al visitante en el chat. */
+export type ChatSessionCard = { slug: string; title: string; place: string; price: string; image: string };
+export type ChatSessionMessage = {
+  role: "user" | "assistant";
+  content: string;
+  /** Fichas y gráfico que acompañaron la respuesta de Mariana. */
+  properties?: ChatSessionCard[];
+  graphic?: string;
+};
 export const chatSessions = pgTable(
   "chat_sessions",
   {

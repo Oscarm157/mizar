@@ -9,7 +9,7 @@ import { fmtDateTime } from "@/lib/crm-format";
 import { ChatThread, ConversationInfo, EstadoPill, nombreDe } from "@/components/crm/ConversationView";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Conversaciones · Admin Mizar", robots: { index: false, follow: false } };
+export const metadata = { title: "Conversaciones del bot (IA) · Admin Mizar", robots: { index: false, follow: false } };
 
 const PAGE_SIZE = 30;
 type Filtro = "todas" | "lead" | "sin";
@@ -87,7 +87,7 @@ export default async function Conversaciones({
 
   return (
     <main className="container-v py-6 lg:flex lg:h-dvh lg:flex-col">
-      <h1 className="mb-3 font-display text-2xl font-semibold tracking-tight text-navy sm:text-[1.7rem]">Conversaciones</h1>
+      <h1 className="mb-3 font-display text-2xl font-semibold tracking-tight text-navy sm:text-[1.7rem]">Conversaciones del bot (IA)</h1>
 
       {rows.length === 0 ? (
         <div className="flex flex-col items-center rounded-2xl border-2 border-navy/25 bg-white px-6 py-16 text-center">

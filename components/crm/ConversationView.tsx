@@ -1,8 +1,9 @@
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import { Phone, ExternalLink } from "lucide-react";
-import type { chatSessions } from "@/lib/schema";
+import type { chatSessions, ChatSessionMessage } from "@/lib/schema";
 import { fmtDateTime } from "@/lib/crm-format";
+import ChatGraphic, { isGraphicId } from "@/components/chat/ChatGraphic";
 import { DeleteConversationButton } from "@/components/crm/DeleteConversationButton";
 
 type Session = typeof chatSessions.$inferSelect;
@@ -45,6 +46,72 @@ export function EstadoPill({ s }: { s: Session }) {
   return <span className={`${base} bg-slate-500`}>No dejó datos</span>;
 }
 
+/** Mensajes en burbujas, con las fichas y gráficos que Mariana mostró. */
+export function ChatMessages({ messages }: { messages: ChatSessionMessage[] }) {
+  return (
+        <ol className="mx-auto max-w-[760px] space-y-2 px-4 py-4">
+          {messages.length === 0 && <li className="text-sm text-ink">Esta conversación no tiene mensajes guardados.</li>}
+          {messages.map((m, i) => {
+            const user = m.role === "user";
+            const sameAsPrev = i > 0 && messages[i - 1].role === m.role;
+            return (
+              <li key={i} className={`flex items-end gap-2 ${user ? "justify-end" : "justify-start"} ${sameAsPrev ? "" : "pt-1.5"}`}>
+                {!user &&
+                  (sameAsPrev ? (
+                    <span className="size-7 shrink-0" />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src="/img/marca/mariana.webp" alt="Mariana" width={28} height={28} className="size-7 shrink-0 self-start rounded-full object-cover" />
+                  ))}
+                <div
+                  className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
+                    user ? "rounded-br-md bg-navy text-white" : "rounded-tl-md border border-navy/20 bg-white text-navy"
+                  }`}
+                >
+                  {m.content && (
+                    <div className="space-y-1.5 break-words [&_li]:ml-4 [&_li]:list-disc [&_strong]:font-semibold">
+                      <ReactMarkdown>{m.content}</ReactMarkdown>
+                    </div>
+                  )}
+                  {m.graphic && isGraphicId(m.graphic) && (
+                    <div className="mt-2 max-w-[340px]">
+                      <ChatGraphic id={m.graphic} />
+                    </div>
+                  )}
+                  {m.properties && m.properties.length > 0 && (
+                    <div className="mt-2">
+                      <p className="text-[12px] font-semibold text-ink">Propiedades que le mostró</p>
+                      <ul className="mt-1.5 grid gap-2 sm:grid-cols-2">
+                        {m.properties.map((c) => (
+                          <li key={c.slug}>
+                            <Link href={`/propiedades/${c.slug}`} target="_blank" className="flex gap-2.5 rounded-xl border border-navy/20 bg-white p-2 hover:border-navy/50">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={c.image} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
+                              <span className="min-w-0 text-[12.5px] leading-snug">
+                                <span className="block truncate font-semibold text-navy">{c.title}</span>
+                                <span className="block truncate text-ink">{c.place}</span>
+                                <span className="block font-semibold tabular-nums text-navy">{c.price}</span>
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+          {/* Solo pasa en conversaciones migradas: se guardaron al registrar el lead, antes de la respuesta final. */}
+          {messages.length > 0 && messages[messages.length - 1].role === "user" && (
+            <li className="pt-2 text-center text-[12.5px] text-ink">
+              Conversación anterior a esta sección: la respuesta final de Mariana no quedó guardada.
+            </li>
+          )}
+        </ol>
+  );
+}
+
 /** Encabezado con acciones + mensajes. El alto y el scroll los pone quien lo usa. */
 export function ChatThread({ s, leadName }: { s: Session; leadName?: string | null }) {
   const { phone } = s.contact ?? {};
@@ -80,33 +147,7 @@ export function ChatThread({ s, leadName }: { s: Session; leadName?: string | nu
       </header>
 
       <div className="min-h-0 flex-1 bg-surface/60 lg:overflow-y-auto">
-        <ol className="mx-auto max-w-[760px] space-y-2 px-4 py-4">
-          {s.messages.length === 0 && <li className="text-sm text-ink">Esta conversación no tiene mensajes guardados.</li>}
-          {s.messages.map((m, i) => {
-            const user = m.role === "user";
-            const sameAsPrev = i > 0 && s.messages[i - 1].role === m.role;
-            return (
-              <li key={i} className={`flex items-end gap-2 ${user ? "justify-end" : "justify-start"} ${sameAsPrev ? "" : "pt-1.5"}`}>
-                {!user &&
-                  (sameAsPrev ? (
-                    <span className="size-7 shrink-0" />
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src="/img/marca/mariana.webp" alt="Mariana" width={28} height={28} className="size-7 shrink-0 self-start rounded-full object-cover" />
-                  ))}
-                <div
-                  className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
-                    user ? "rounded-br-md bg-navy text-white" : "rounded-tl-md border border-navy/20 bg-white text-navy"
-                  }`}
-                >
-                  <div className="space-y-1.5 break-words [&_li]:ml-4 [&_li]:list-disc [&_strong]:font-semibold">
-                    <ReactMarkdown>{m.content}</ReactMarkdown>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+        <ChatMessages messages={s.messages} />
       </div>
     </div>
   );

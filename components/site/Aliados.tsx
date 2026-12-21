@@ -30,7 +30,7 @@ const BLOQUES = [
     text: "Ofrece nuestro inventario a tus clientes y recibe comisión por cada operación cerrada.",
     puntos: [
       "Comisión compartida por operación cerrada",
-      "Fichas, planos y corridas de pago para tus clientes",
+      "Fichas, planos y planes de pago para tus clientes",
       "Propiedades en varios estados del país",
     ],
     cta: "Quiero ser broker aliado",

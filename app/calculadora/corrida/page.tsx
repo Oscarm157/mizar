@@ -9,7 +9,7 @@ import { getContact } from "@/lib/site-contact";
 // que se pueda autogenerar"). Se abre después de dejar datos en la calculadora
 // y se guarda como PDF con el diálogo de impresión del navegador.
 export const metadata: Metadata = {
-  title: "Tu corrida",
+  title: "Tu plan de pagos",
   robots: { index: false, follow: false },
 };
 
@@ -38,7 +38,8 @@ export default async function Corrida({ searchParams }: { searchParams: Promise<
   const enganche = total * (enganchePct / 100);
   const saldo = total - enganche;
   const mensualidad = saldo / plazo;
-  const anios = Math.max(10, Math.ceil(plazo / 12));
+  // La tabla llega solo hasta el plazo elegido.
+  const anios = Math.max(1, Math.ceil(plazo / 12));
   const fmt = (n: number) => formatMoney(Math.round(n), moneda);
   const hoy = new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Tijuana" });
 
@@ -86,7 +87,7 @@ export default async function Corrida({ searchParams }: { searchParams: Promise<
           <header className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
             <Logo />
             <div className="text-right text-[0.82rem] text-ink">
-              <p>Corrida financiera</p>
+              <p>Desglose del plan de pagos</p>
               <p>{hoy}</p>
             </div>
           </header>
@@ -124,7 +125,9 @@ export default async function Corrida({ searchParams }: { searchParams: Promise<
                   <tr key={f.año} className="border-b border-line">
                     <td className="py-2 pr-3 print:py-1.5">{f.año}</td>
                     <td className="py-2 pr-3 text-right print:py-1.5">{fmt(f.pagado)}</td>
-                    <td className="py-2 pr-3 text-right print:py-1.5">{f.pendiente > 0.5 ? fmt(f.pendiente) : "Liquidado"}</td>
+                    <td className="py-2 pr-3 text-right print:py-1.5">
+                      {fmt(f.pendiente)}
+                    </td>
                     <td className="py-2 pr-3 text-right font-semibold print:py-1.5">{fmt(f.valor)}</td>
                     <td className="py-2 text-right font-semibold text-accent print:py-1.5">+{fmt(f.ganancia)}</td>
                   </tr>

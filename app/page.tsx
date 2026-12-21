@@ -61,7 +61,7 @@ export default async function Home() {
       "home.finder.title": "¿No sabes por dónde empezar?",
       "home.finder.sub": "Contesta tres preguntas y te decimos cuántas opciones hay para ti.",
       "home.cta.title": "¿Dudas? Te asesoramos sin costo",
-      "home.cta.sub": "Déjanos tus datos y un asesor te comparte disponibilidad, plano y la corrida exacta.",
+      "home.cta.sub": "Déjanos tus datos y un asesor te comparte disponibilidad, plano y el plan de pagos exacto.",
     }),
     getPropertyBySlug("los-venados").catch(() => null),
     getFeaturedProperties(9).catch(() => []),
@@ -378,7 +378,7 @@ export default async function Home() {
                 Arma tu plan de pagos en Los Venados
               </h2>
               <p className="mb-6 mt-2 text-[0.98rem] text-ink">
-                Elige el tipo de lote, el enganche y el plazo. Te mandamos la corrida exacta por WhatsApp.
+                Elige el tipo de lote, el enganche y el plazo. Te mandamos el plan de pagos exacto por WhatsApp.
               </p>
               <Calculadora defaults={{ ...v, plusvaliaPct: venados?.plusvaliaPct ?? 4, titulo: "Los Venados", tipos: LOTES_VENADOS }} detalleCerrado />
             </div>

@@ -287,6 +287,7 @@ export async function completeLeadActivity(activityId: string) {
     .where(eq(leadActivities.id, activityId));
   revalidatePath(`/admin/leads/${activity.leadId}`);
   revalidatePath("/admin");
+  revalidatePath("/admin/tareas");
 }
 
 // ---- Archivos ----

@@ -367,7 +367,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               <SectionHead
                 eyebrow="Calculadora"
                 title="Arma tu plan de pagos"
-                sub="Elige el tamaño, el enganche y el plazo. Te enviamos la corrida exacta."
+                sub="Elige el tamaño, el enganche y el plazo. Te enviamos el plan de pagos exacto."
               />
               <Calculadora
                 defaults={{

@@ -30,7 +30,7 @@ export default async function ContactoPage() {
         <PageHero
           eyebrow="Contacto"
           title="Hablemos de tu próxima inversión"
-          sub="Un asesor te responde con disponibilidad, plano y corrida de pagos. Sin compromiso."
+          sub="Un asesor te responde con disponibilidad, plano y plan de pagos. Sin compromiso."
           crumbs={[{ href: "/contacto", label: "Contacto" }]}
         />
         <section className="py-10 sm:py-14">

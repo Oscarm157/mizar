@@ -13,7 +13,7 @@ import {
   ExternalLink,
   Menu,
   X,
-  MessageSquare, MessagesSquare, Calculator } from "lucide-react";
+  MessageSquare, MessagesSquare, Calculator, ListChecks } from "lucide-react";
 import { Pencil } from "lucide-react";
 import Logo from "@/components/Logo";
 import { enterEditMode } from "@/app/admin/actions";
@@ -54,8 +54,9 @@ export function AppSidebar({
 
   const items: Item[] = [];
   if (showDashboard) items.push({ href: "/admin", label: "Dashboard", icon: LayoutDashboard });
+  items.push({ href: "/admin/tareas", label: "Mis tareas", icon: ListChecks });
   items.push({ href: "/admin/leads", label: "Leads", icon: Users2 });
-  if (showUsers) items.push({ href: "/admin/conversaciones", label: "Conversaciones", icon: MessagesSquare });
+  if (showUsers) items.push({ href: "/admin/conversaciones", label: "Chats del bot (IA)", icon: MessagesSquare });
   items.push({ href: "/admin/propiedades", label: "Propiedades", icon: Building2 });
   items.push({ href: "/admin/cotizador", label: "Cotizador", icon: Calculator });
   if (showBlog) items.push({ href: "/admin/blog", label: "Blog", icon: Newspaper });
@@ -94,7 +95,7 @@ export function AppSidebar({
             >
               <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
               {label}
-              {href === "/admin/leads" && overdueCount > 0 && (
+              {href === "/admin/tareas" && overdueCount > 0 && (
                 <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-[#be123c] px-1.5 text-[10.5px] font-semibold tabular-nums text-white">
                   {overdueCount > 99 ? "99+" : overdueCount}
                 </span>

@@ -179,7 +179,7 @@ export default function Calculadora({
   }, []);
   const plazoTxt = (p: number) => `${p / 12} ${p === 12 ? "año" : "años"}`;
 
-  const resumen = `Corrida${defaults.titulo ? ` de ${defaults.titulo}` : ""}: ${
+  const resumen = `Plan de pagos${defaults.titulo ? ` de ${defaults.titulo}` : ""}: ${
     fijo ? "" : `${loteTxt}lote ${tipo.label.toLowerCase()} de ${m2Txt} m² a ${fmt(tipo.precioM2)}/m², `
   }total ${fmt(r.total)}, enganche ${enganchePct}% (${fmt(r.enganche)}), ${plazo} mensualidades de ${fmt(r.mensualidad)}.`;
 
@@ -377,15 +377,15 @@ export default function Calculadora({
           onClick={() => {
             trackEvent("calculadora_lead", { titulo: defaults.titulo ?? "general" });
             openLead({
-              title: "Te mandamos esta corrida",
+              title: "Te mandamos este plan de pagos",
               interes: defaults.titulo ?? "Lote con financiamiento",
               mensaje: resumen,
-              descarga: { href: corridaHref, label: "Descargar mi corrida (PDF)" },
+              descarga: { href: corridaHref, label: "Descargar el desglose de mi plan de pagos (PDF)" },
             });
           }}
           className="btn-accent mt-4 w-full justify-center !py-3 text-center"
         >
-          Recibir mi corrida en PDF
+          Recibir mi plan de pagos en PDF
         </button>
         <p className="mt-2 text-center text-[0.8rem] text-white/65">
           Ejercicio ilustrativo. Precios y disponibilidad los confirma un asesor.

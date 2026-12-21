@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Minus, ArrowUp, ArrowRight, RotateCcw, Maximize2, Minimize2 } from "lucide-react";
+import { Phone, Minus, ArrowUp, ArrowRight, RotateCcw, Maximize2, Minimize2 } from "lucide-react";
 import Link from "next/link";
 import ReactMarkdown, { type Components } from "react-markdown";
 import ChatGraphic from "./ChatGraphic";
-import { waLink } from "@/lib/contact";
+import { waLink, telHref } from "@/lib/contact";
 import { openLead } from "@/lib/ui-events";
 import { useChatStore, type ChatCard, type Qualification } from "./useChatStore";
 
@@ -327,6 +327,23 @@ export default function ChatWidget() {
               )}
               {s.isTyping && (
                 <div className="w-fit rounded-2xl bg-surface px-3.5 py-2.5"><Typing /></div>
+              )}
+              {/* Cierre: ya dejó sus datos. Se le ofrece contactar de inmediato si no quiere esperar. */}
+              {s.leadSaved && !s.isStreaming && !s.isTyping && (
+                <div className="rounded-2xl border-2 border-navy/20 bg-surface p-3.5">
+                  <p className="text-[0.88rem] leading-relaxed text-navy">
+                    <strong className="font-semibold">Recibimos tus datos.</strong> Nuestro equipo te contactará a la
+                    brevedad. Si prefieres contactarnos en este momento:
+                  </p>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <a href={telHref()} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-navy text-[0.88rem] font-semibold text-white">
+                      <Phone className="size-4" /> Llamar
+                    </a>
+                    <a href={waLink()} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center rounded-xl bg-[#128C4B] text-[0.88rem] font-semibold text-white">
+                      WhatsApp
+                    </a>
+                  </div>
+                </div>
               )}
               {s.suggestedReplies.length > 0 && !s.isStreaming && (
                 <div className="flex flex-wrap gap-2">

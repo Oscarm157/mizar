@@ -1,3 +1,5 @@
+import { ChatMessages } from "@/components/crm/ConversationView";
+import { chatSessions, type ChatSessionMessage } from "@/lib/schema";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq, desc } from "drizzle-orm";
@@ -43,6 +45,32 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
     getActiveUsers(),
     db.select().from(leadFiles).where(eq(leadFiles.leadId, id)).orderBy(desc(leadFiles.createdAt)),
   ]);
+
+  // Conversación con Mariana: la sesión guardada o, si no existe, la transcripción
+  // que quedó como nota al crear el lead. Esa nota ya no se repite en la bitácora.
+  const PREFIJO = "Conversación con el asistente:";
+  const [chat] = await db
+    .select({ id: chatSessions.id, messages: chatSessions.messages })
+    .from(chatSessions)
+    .where(eq(chatSessions.leadId, id))
+    .orderBy(desc(chatSessions.updatedAt))
+    .limit(1);
+  const nota = comments.find((c) => c.body.startsWith(PREFIJO));
+  const chatMessages: ChatSessionMessage[] =
+    chat?.messages.length
+      ? chat.messages
+      : nota
+        ? nota.body
+            .slice(PREFIJO.length)
+            .split(/\n\n(?=(?:Visitante|Asistente): )/)
+            .map((t) => t.trim())
+            .filter(Boolean)
+            .map((t) => ({
+              role: t.startsWith("Visitante: ") ? ("user" as const) : ("assistant" as const),
+              content: t.replace(/^(?:Visitante|Asistente): /, ""),
+            }))
+        : [];
+  const notas = chatMessages.length ? comments.filter((c) => !c.body.startsWith(PREFIJO)) : comments;
 
   const canEdit = canEditLead(viewer, lead);
   const editable = canEdit && !isReadOnly(viewer.role);
@@ -206,11 +234,28 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
 
       <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="space-y-5">
+          {chatMessages.length > 0 && (
+            <section className="panel-card overflow-hidden">
+              <details open className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+                  <span className="font-display text-[15px] font-semibold text-navy">
+                    Conversación con Mariana (bot de IA)
+                    <span className="ml-2 font-sans text-[12.5px] font-normal text-ink">{chatMessages.length} mensajes</span>
+                  </span>
+                  <span className="text-[13px] font-semibold text-navy underline underline-offset-2 group-open:hidden">Ver</span>
+                  <span className="hidden text-[13px] font-semibold text-navy underline underline-offset-2 group-open:inline">Ocultar</span>
+                </summary>
+                <div className="max-h-[520px] overflow-y-auto border-t-2 border-navy/15 bg-surface/60">
+                  <ChatMessages messages={chatMessages} />
+                </div>
+              </details>
+            </section>
+          )}
           <section className="panel-card p-5">
             <SectionHead icon={MessageSquare} title="Actividad y notas" />
             <Activity
               events={events}
-              comments={comments}
+              comments={notas}
               activities={activities}
               editable={editable}
               addComment={addComment}

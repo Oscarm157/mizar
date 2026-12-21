@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { chatSessions, type ChatSessionMessage, type LeadQualification } from "@/lib/schema";
 
@@ -12,6 +12,17 @@ export async function saveChatSession(input: {
   qualification: Record<string, string>;
   sourceUrl?: string;
 }) {
+  // El navegador solo manda texto: las fichas y gráficos de respuestas anteriores
+  // se conservan de lo ya guardado, emparejando por rol y contenido.
+  const [prev] = await db.select({ messages: chatSessions.messages }).from(chatSessions).where(eq(chatSessions.id, input.id)).limit(1);
+  const extras = new Map<string, ChatSessionMessage>();
+  for (const m of prev?.messages ?? []) if (m.properties || m.graphic) extras.set(`${m.role}|${m.content.trim()}`, m);
+  const messages = input.messages.map((m) => {
+    if (m.properties || m.graphic) return m;
+    const e = extras.get(`${m.role}|${m.content.trim()}`);
+    return e ? { ...m, properties: e.properties, graphic: e.graphic } : m;
+  });
+  input = { ...input, messages };
   const row = {
     messages: input.messages,
     messageCount: input.messages.length,

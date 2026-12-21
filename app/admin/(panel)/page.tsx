@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/crm-session";
 import { canViewDashboard, isReadOnly } from "@/lib/crm-permissions";
 import { getDashboardMetrics } from "@/lib/crm-metrics";
-import { getActiveUsers, getUpcomingActivities } from "@/lib/crm-data";
+import { getActiveUsers } from "@/lib/crm-data";
 import { getProperties } from "@/lib/properties";
 import { CATEGORIAS } from "@/components/propiedades/data";
 import { PageHeader } from "@/components/crm/PageShell";
@@ -15,7 +15,6 @@ import { TrendChart } from "@/components/crm/dashboard/TrendChart";
 import { SourceBreakdown } from "@/components/crm/dashboard/SourceBreakdown";
 import { InteresBreakdown } from "@/components/crm/dashboard/InteresBreakdown";
 import { AgentTable } from "@/components/crm/dashboard/AgentTable";
-import { UpcomingActivities } from "@/components/crm/dashboard/UpcomingActivities";
 import { CatalogBand } from "@/components/crm/dashboard/CatalogBand";
 
 export const dynamic = "force-dynamic";
@@ -37,10 +36,6 @@ const RANGE_COPY: Record<Range, string> = {
 };
 
 // Ventana [from, to] a partir del rango seleccionado.
-function renderTime(): number {
-  return Date.now();
-}
-
 function rangeWindow(range: Range): { from?: Date; to?: Date } {
   const now = new Date();
   if (range === "all") return {};
@@ -70,13 +65,11 @@ export default async function AdminDashboard({
   const range: Range = RANGES.includes(sp.range as Range) ? (sp.range as Range) : "30d";
   const { from, to } = rangeWindow(range);
   // Momento del render (server component, una vez por request) para marcar vencidas.
-  const generatedAt = renderTime();
 
-  const [metrics, agents, properties, upcomingActivities] = await Promise.all([
+  const [metrics, agents, properties] = await Promise.all([
     getDashboardMetrics({ id: me.id, role: me.role }, { from, to, owner: sp.owner, source: sp.source }),
     getActiveUsers(),
     getProperties(),
-    getUpcomingActivities({ id: me.id, role: me.role }),
   ]);
 
   const readOnly = isReadOnly(me.role);
@@ -117,8 +110,6 @@ export default async function AdminDashboard({
       </div>
 
       <AgentTable byAgent={metrics.byAgent} />
-
-      <UpcomingActivities items={upcomingActivities} now={generatedAt} />
 
       <CatalogBand total={properties.length} groups={catalogGroups} />
     </main>
