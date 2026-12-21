@@ -131,7 +131,7 @@ export function AddUserModal() {
   const [role, setRole] = useState<UserRole>("agent");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [created, setCreated] = useState<{ name: string; password: string } | null>(null);
+  const [created, setCreated] = useState<{ name: string; password: string; link?: string } | null>(null);
   const [copied, setCopied] = useState(false);
 
   const close = () => {
@@ -153,21 +153,26 @@ export function AddUserModal() {
         {created ? (
           <div className="space-y-4">
             <p className="text-[0.9rem] text-ink">
-              Comparte esta contraseña temporal con <strong className="text-navy">{created.name}</strong>. La cambiará en su primer inicio de sesión. Se muestra una sola vez.
+              Envía este enlace a <strong className="text-navy">{created.name}</strong>. Al abrirlo define su propia contraseña y entra. Es de un solo uso y vence en 7 días.
             </p>
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3.5 py-2.5">
-              <code className="text-[0.98rem] font-medium tracking-wide text-navy tabular-nums">{created.password}</code>
-              <button
-                onClick={() => {
-                  navigator.clipboard?.writeText(created.password);
-                  setCopied(true);
-                }}
-                className="inline-flex items-center gap-1 text-[0.82rem] font-semibold text-brand transition-colors hover:text-brand-dark"
-              >
-                {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-                {copied ? "Copiado" : "Copiar"}
-              </button>
-            </div>
+            {created.link && (
+              <div className="rounded-lg border-2 border-line bg-surface px-3.5 py-2.5">
+                <code className="block break-all text-[0.8rem] text-navy">{created.link}</code>
+                <button
+                  onClick={() => {
+                    navigator.clipboard?.writeText(created.link ?? "");
+                    setCopied(true);
+                  }}
+                  className="mt-2 inline-flex items-center gap-1 text-[0.85rem] font-semibold text-brand transition-colors hover:text-brand-dark"
+                >
+                  {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                  {copied ? "Enlace copiado" : "Copiar enlace"}
+                </button>
+              </div>
+            )}
+            <p className="text-[0.8rem] text-ink">
+              Alternativa: contraseña temporal <code className="font-semibold text-navy">{created.password}</code> (la cambia al entrar).
+            </p>
             <button onClick={close} className="btn-secondary h-11 w-full">
               Listo
             </button>
@@ -180,7 +185,7 @@ export function AddUserModal() {
                 const res = await createUser(fd);
                 if (res.error) setError(res.error);
                 else if (res.tempPassword)
-                  setCreated({ name: String(fd.get("name")), password: res.tempPassword });
+                  setCreated({ name: String(fd.get("name")), password: res.tempPassword, link: res.inviteLink });
               })
             }
             className="space-y-3.5"

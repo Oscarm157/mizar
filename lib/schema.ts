@@ -63,6 +63,11 @@ export const users = pgTable("users", {
   mustChangePassword: boolean("must_change_password").default(false).notNull(),
   // Sesiones emitidas antes de este momento se invalidan (al cambiar contraseña).
   passwordChangedAt: timestamp("password_changed_at", { withTimezone: true }),
+  // Desarrollador: mismo alcance que un administrador; los demás no pueden editarlo ni borrarlo.
+  isDeveloper: boolean("is_developer").default(false).notNull(),
+  // Invitación: enlace de un solo uso para que la persona defina su contraseña.
+  inviteTokenHash: text("invite_token_hash"),
+  inviteExpiresAt: timestamp("invite_expires_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 

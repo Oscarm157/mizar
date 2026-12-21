@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Pencil, KeyRound, UserX, UserCheck, Copy, Check, Loader2, Trash2 } from "lucide-react";
-import { updateUser, setUserActive, resetUserPassword, deleteUser } from "@/app/admin/(panel)/usuarios/actions";
+import { Pencil, KeyRound, UserX, UserCheck, Copy, Check, Loader2, Trash2, Link2 } from "lucide-react";
+import { updateUser, setUserActive, resetUserPassword, deleteUser, createInviteLink } from "@/app/admin/(panel)/usuarios/actions";
 import type { UserRole } from "@/lib/schema";
 import { Overlay, RolePicker } from "@/components/crm/AddUserModal";
 
@@ -95,6 +95,7 @@ export function UserRowActions({
   const [pending, startTransition] = useTransition();
   const [temp, setTemp] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [linked, setLinked] = useState(false);
 
   return (
     <div className="flex items-center justify-end gap-1.5">
@@ -130,6 +131,28 @@ export function UserRowActions({
           className="grid h-8 w-8 place-items-center rounded-lg text-ink transition-colors hover:bg-brand-light hover:text-brand disabled:opacity-50"
         >
           {pending ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" strokeWidth={1.8} />}
+        </button>
+      )}
+
+      {!isSelf && (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() =>
+            startTransition(async () => {
+              const res = await createInviteLink(user.id);
+              if (res.inviteLink) {
+                await navigator.clipboard?.writeText(res.inviteLink);
+                setLinked(true);
+                window.setTimeout(() => setLinked(false), 2500);
+              }
+            })
+          }
+          title="Copiar enlace de invitación (vence en 7 días)"
+          aria-label="Copiar enlace de invitación"
+          className="grid h-8 w-8 place-items-center rounded-lg text-ink transition-colors hover:bg-brand-light hover:text-brand disabled:opacity-50"
+        >
+          {linked ? <Check className="size-4 text-emerald-600" /> : <Link2 className="size-4" strokeWidth={1.8} />}
         </button>
       )}
 

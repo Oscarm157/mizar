@@ -12,6 +12,7 @@ import {
   signSession,
 } from "@/lib/crm-auth";
 import { requireUser, requireAdmin } from "@/lib/crm-session";
+import { hashInviteToken } from "@/lib/crm-invite";
 
 const SECURE_COOKIE = process.env.PREVIEW_INSECURE_COOKIE !== "1";
 
@@ -139,5 +140,45 @@ export async function changePassword(formData: FormData) {
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });
+  redirect("/admin");
+}
+
+/** Busca al invitado por su enlace; null si no existe, ya se usó o venció. */
+export async function findInvite(token: string) {
+  if (!/^[0-9a-f]{64}$/.test(token)) return null;
+  const [u] = await db.select().from(users).where(eq(users.inviteTokenHash, hashInviteToken(token)));
+  if (!u || !u.active || !u.inviteExpiresAt || u.inviteExpiresAt.getTime() < Date.now()) return null;
+  return { id: u.id, name: u.name, email: u.email, role: u.role };
+}
+
+export async function acceptInvite(token: string, formData: FormData) {
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (loginRateLimited(ip)) redirect(`/admin/login/invitacion/${token}?error=1`);
+  const inv = await findInvite(token);
+  if (!inv) redirect("/admin/login?error=1");
+  const password = String(formData.get("password") ?? "");
+  if (password.length < 8) redirect(`/admin/login/invitacion/${token}?error=1`);
+  const now = Date.now();
+  await db
+    .update(users)
+    .set({
+      passwordHash: await hashPassword(password),
+      mustChangePassword: false,
+      inviteTokenHash: null,
+      inviteExpiresAt: null,
+      passwordChangedAt: new Date(now - 2000),
+    })
+    .where(eq(users.id, inv.id));
+  const jar = await cookies();
+  jar.set(CRM_COOKIE, await signSession(inv.id, Math.floor(now / 1000)), {
+    httpOnly: true,
+    secure: SECURE_COOKIE,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+  if (inv.role === "admin") {
+    jar.set(ADMIN_FLAG, "1", { secure: SECURE_COOKIE, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
+  }
   redirect("/admin");
 }

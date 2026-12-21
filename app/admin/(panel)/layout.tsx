@@ -15,7 +15,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-screen bg-canvas">
       <AppSidebar
-        user={{ name: me.name, role: me.role }}
+        user={{ name: me.name, role: me.isDeveloper ? "developer" : me.role }}
         showDashboard={canViewDashboard(me.role)}
         showBlog={canManageBlog(me.role)}
         showUsers={canManageUsers(me.role)}

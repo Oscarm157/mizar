@@ -21,6 +21,7 @@ import { enterEditMode } from "@/app/admin/actions";
 type Item = { href: string; label: string; icon: typeof Users2 };
 
 const roleLabels: Record<string, string> = {
+  developer: "Desarrollador",
   admin: "Administrador",
   agent: "Agente",
   viewer: "Lector",

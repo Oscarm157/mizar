@@ -1,12 +1,29 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { users, leads, type UserRole } from "@/lib/schema";
 import { hashPassword } from "@/lib/crm-auth";
-import { requireAdmin } from "@/lib/crm-session";
+import { requireAdmin, type CurrentUser } from "@/lib/crm-session";
+import { newInvite } from "@/lib/crm-invite";
+
+async function inviteUrl(token: string): Promise<string> {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
+  const proto = h.get("x-forwarded-proto") ?? "https";
+  return `${proto}://${host}/admin/login/invitacion/${token}`;
+}
+
+// Una cuenta de desarrollador solo la modifica otro desarrollador.
+async function protegido(me: CurrentUser, userId: string): Promise<boolean> {
+  if (me.isDeveloper) return false;
+  const [t] = await db.select({ dev: users.isDeveloper }).from(users).where(eq(users.id, userId));
+  return Boolean(t?.dev);
+}
+const SOLO_DEV = "Esta cuenta es del desarrollador y no se puede modificar desde aquí.";
 
 const ROLES = ["admin", "agent", "viewer"] as const;
 
@@ -43,7 +60,7 @@ function genTempPassword(len = 10): string {
 
 export async function createUser(
   formData: FormData
-): Promise<{ tempPassword?: string; error?: string }> {
+): Promise<{ tempPassword?: string; inviteLink?: string; error?: string }> {
   await requireAdmin();
 
   const parsed = createSchema.safeParse({
@@ -62,7 +79,10 @@ export async function createUser(
   if (existing.length > 0) return { error: "Ya existe un usuario con ese correo." };
 
   const tempPassword = password && password.length >= 8 ? password : genTempPassword();
+  const invite = newInvite();
   await db.insert(users).values({
+    inviteTokenHash: invite.hash,
+    inviteExpiresAt: invite.expiresAt,
     name,
     email,
     role,
@@ -72,7 +92,16 @@ export async function createUser(
   });
 
   revalidatePath(PATH);
-  return { tempPassword };
+  return { tempPassword, inviteLink: await inviteUrl(invite.token) };
+}
+
+/** Genera un enlace nuevo de invitación (invalida el anterior). */
+export async function createInviteLink(userId: string): Promise<{ inviteLink?: string; error?: string }> {
+  const me = await requireAdmin();
+  if (await protegido(me, userId)) return { error: SOLO_DEV };
+  const invite = newInvite();
+  await db.update(users).set({ inviteTokenHash: invite.hash, inviteExpiresAt: invite.expiresAt }).where(eq(users.id, userId));
+  return { inviteLink: await inviteUrl(invite.token) };
 }
 
 export async function updateUser(
@@ -80,6 +109,7 @@ export async function updateUser(
   data: { name: string; email: string; role: UserRole; phone?: string }
 ): Promise<{ error?: string }> {
   const me = await requireAdmin();
+  if (await protegido(me, userId)) return { error: SOLO_DEV };
 
   const parsed = baseSchema.safeParse(data);
   if (!parsed.success) {
@@ -105,6 +135,7 @@ export async function updateUser(
 export async function setUserActive(userId: string, active: boolean): Promise<void> {
   const me = await requireAdmin();
   if (userId === me.id) return; // no puedes desactivarte a ti mismo
+  if (await protegido(me, userId)) return;
   await db.update(users).set({ active }).where(eq(users.id, userId));
   revalidatePath(PATH);
 }
@@ -112,6 +143,7 @@ export async function setUserActive(userId: string, active: boolean): Promise<vo
 export async function deleteUser(userId: string): Promise<{ error?: string }> {
   const me = await requireAdmin();
   if (userId === me.id) return { error: "No puedes eliminar tu propia cuenta." };
+  if (await protegido(me, userId)) return { error: SOLO_DEV };
 
   const assigned = await db
     .select({ id: leads.id })
@@ -128,7 +160,8 @@ export async function deleteUser(userId: string): Promise<{ error?: string }> {
 }
 
 export async function resetUserPassword(userId: string): Promise<{ tempPassword: string }> {
-  await requireAdmin();
+  const me = await requireAdmin();
+  if (await protegido(me, userId)) throw new Error("forbidden");
   const tempPassword = genTempPassword();
   await db
     .update(users)

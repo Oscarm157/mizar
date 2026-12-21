@@ -12,6 +12,7 @@ export type CurrentUser = {
   email: string;
   role: UserRole;
   mustChangePassword: boolean;
+  isDeveloper: boolean;
 };
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -31,6 +32,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     email: u.email,
     role: normalizeRole(u.role),
     mustChangePassword: u.mustChangePassword,
+    isDeveloper: u.isDeveloper,
   };
 }
 

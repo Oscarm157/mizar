@@ -68,6 +68,7 @@ export default async function AdminUsuarios() {
       email: users.email,
       phone: users.phone,
       role: users.role,
+      isDeveloper: users.isDeveloper,
       active: users.active,
       createdAt: users.createdAt,
     })
@@ -131,7 +132,7 @@ export default async function AdminUsuarios() {
                         <span
                           className={`inline-flex rounded-full px-2.5 py-0.5 text-[0.75rem] font-medium ${ROLE_CHIP[role]}`}
                         >
-                          {ROLE_LABELS[role]}
+                          {u.isDeveloper ? "Desarrollador" : ROLE_LABELS[role]}
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -150,11 +151,13 @@ export default async function AdminUsuarios() {
                         {fmtDate(u.createdAt)}
                       </td>
                       <td className="px-4 py-3 pr-4">
+                        {u.isDeveloper && !me.isDeveloper ? null : (
                         <UserRowActions
                           user={{ id: u.id, name: u.name, email: u.email, role, phone: u.phone }}
                           active={u.active}
                           isSelf={isSelf}
                         />
+                        )}
                       </td>
                     </tr>
                   );
