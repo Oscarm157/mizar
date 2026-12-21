@@ -200,9 +200,9 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
                             </>
                           )}
                           {t.leadEmail && (
-                            // Abre Gmail en una pestaña nueva con un borrador dirigido al lead.
+                            // Abre Gmail completo (bandeja incluida) con un borrador nuevo dirigido al lead.
                             <a
-                              href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(t.leadEmail)}`}
+                              href={`https://mail.google.com/mail/?fs=1&tf=cm&to=${encodeURIComponent(t.leadEmail)}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className={`inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold sm:h-9 ${
