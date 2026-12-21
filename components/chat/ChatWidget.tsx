@@ -142,18 +142,23 @@ export default function ChatWidget() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
-  // Teclado en celular: el panel sube con el viewport visible.
+  // Teclado en celular (iOS desplaza la página al abrirlo): el panel se ancla al área
+  // realmente visible, tanto al cambiar de tamaño como al desplazarse el viewport.
   useEffect(() => {
     const vv = window.visualViewport;
-    if (!vv) return;
+    if (!vv || !s.isOpen) return;
     const update = () => {
-      if (window.innerWidth >= 768) return;
-      const kb = window.innerHeight - vv.height - vv.offsetTop;
-      setPanelStyle(kb > 50 ? { bottom: `${kb}px`, top: "auto", height: `${vv.height}px` } : {});
+      if (window.innerWidth >= 768) return setPanelStyle({});
+      setPanelStyle({ top: `${vv.offsetTop}px`, bottom: "auto", height: `${vv.height}px` });
     };
+    update();
     vv.addEventListener("resize", update);
-    return () => vv.removeEventListener("resize", update);
-  }, []);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+    };
+  }, [s.isOpen]);
 
   // Al llegar una respuesta, la vista queda al inicio de esa respuesta (no al final):
   // el visitante lee desde arriba y baja a su ritmo. Solo se mueve cuando entra un
@@ -173,7 +178,8 @@ export default function ChatWidget() {
   }, [lastId, lastRole, s.isTyping, s.isOpen]);
 
   useEffect(() => {
-    if (!s.isOpen) return;
+    // En celular no se enfoca solo: abriría el teclado y taparía la conversación.
+    if (!s.isOpen || window.innerWidth < 768) return;
     const t = setTimeout(() => inputRef.current?.focus(), 300);
     return () => clearTimeout(t);
   }, [s.isOpen]);
@@ -186,8 +192,23 @@ export default function ChatWidget() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.messages, s.isOpen, s.isStreaming, s.isTyping, s.leadSaved]);
 
+  // Con el chat abierto en celular la página de atrás queda fija (en iOS no basta overflow:hidden).
   useEffect(() => {
-    if (window.innerWidth < 768) document.body.style.overflow = s.isOpen ? "hidden" : "";
+    if (!s.isOpen || window.innerWidth >= 768) return;
+    const y = window.scrollY;
+    const b = document.body.style;
+    const prev = { position: b.position, top: b.top, width: b.width, overflow: b.overflow };
+    b.position = "fixed";
+    b.top = `-${y}px`;
+    b.width = "100%";
+    b.overflow = "hidden";
+    return () => {
+      b.position = prev.position;
+      b.top = prev.top;
+      b.width = prev.width;
+      b.overflow = prev.overflow;
+      window.scrollTo({ top: y, behavior: "instant" });
+    };
   }, [s.isOpen]);
 
   if (pathname.startsWith("/admin")) return null;
@@ -257,7 +278,7 @@ export default function ChatWidget() {
               </div>
             )}
 
-            <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5">
               {s.messages.length === 0 && (
                 <div>
                   <p className="text-[1.05rem] font-semibold text-navy">Hola, soy Mariana de Mizar, tu asistente virtual.</p>
