@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { leads, leadEvents, leadComments, properties, type LeadQualification } from "@/lib/schema";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { linkChatSession } from "@/lib/chat/sessions";
 import { sendEmail, escHtml as esc } from "@/lib/email";
 
 export const runtime = "nodejs";
@@ -51,6 +52,7 @@ const Body = z
       .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(3000) }))
       .max(30)
       .optional(),
+    sessionId: z.string().uuid().optional(),
     honeypot: z.string().optional(),
     turnstileToken: z.string().optional(),
     utmSource: q(120),
@@ -162,6 +164,13 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("leads: insert failed", err);
     return Response.json({ ok: false, error: "server" }, { status: 500 });
+  }
+
+  // Liga la conversación del chat con el lead (la sección Conversaciones del CRM).
+  if (data.source === "chat" && data.sessionId) {
+    await linkChatSession(data.sessionId, leadId, data.transcript ?? []).catch((e) =>
+      console.error("leads: no se ligó la conversación", e)
+    );
   }
 
   // Notificación por correo. Si no hay RESEND_API_KEY o destinatario, se omite sin romper.

@@ -53,6 +53,8 @@ type ChatState = {
   qualification: Qualification;
   suggestedReplies: string[];
   nudgeCount: number;
+  /** Identifica la conversación en el CRM; se crea con el primer mensaje. */
+  sessionId?: string;
   context?: string;
   openChat: (prompt?: string) => void;
   closeChat: () => void;
@@ -80,6 +82,7 @@ export const useChatStore = create<ChatState>()(
             sourceUrl: window.location.pathname,
             qualification: { ...get().qualification, propiedad: get().context },
             transcript: transcript.slice(-24),
+            sessionId: get().sessionId,
             utmSource: attr?.utmSource,
             utmMedium: attr?.utmMedium,
             utmCampaign: attr?.utmCampaign,
@@ -110,6 +113,8 @@ export const useChatStore = create<ChatState>()(
                 qualification: get().qualification,
                 context: get().context,
                 nudge,
+                sessionId: get().sessionId,
+                sourceUrl: window.location.pathname,
               }),
             });
           } finally {
@@ -252,6 +257,7 @@ export const useChatStore = create<ChatState>()(
         closeChat: () => set({ isOpen: false }),
         setContext: (c) => set({ context: c }),
         sendMessage: async (text) => {
+          if (!get().sessionId) set({ sessionId: uid() });
           set((s) => ({
             messages: [...s.messages, { id: uid(), role: "user", content: text }],
             isTyping: true,
@@ -269,7 +275,7 @@ export const useChatStore = create<ChatState>()(
           await streamTurn(messages.map((m) => ({ role: m.role, content: m.content })), true);
         },
         reset: () =>
-          set({ messages: [], leadInfo: {}, leadSaved: false, qualification: {}, suggestedReplies: [], nudgeCount: 0 }),
+          set({ messages: [], leadInfo: {}, leadSaved: false, qualification: {}, suggestedReplies: [], nudgeCount: 0, sessionId: undefined }),
       };
     },
     {
@@ -281,6 +287,7 @@ export const useChatStore = create<ChatState>()(
         leadSaved: s.leadSaved,
         qualification: s.qualification,
         nudgeCount: s.nudgeCount,
+        sessionId: s.sessionId,
       }),
     }
   )

@@ -1,3 +1,4 @@
+import { BLOG_ENABLED } from "@/lib/features";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import Logo from "@/components/Logo";
@@ -137,7 +138,7 @@ export default async function Footer() {
           <p>© {new Date().getFullYear()} Mizar Credit. Todos los derechos reservados.</p>
           <div className="flex gap-5">
             <Link href="/aviso-de-privacidad" className="hover:text-white">Aviso de privacidad</Link>
-            <Link href="/blog" className="hover:text-white">Blog</Link>
+            {BLOG_ENABLED && <Link href="/blog" className="hover:text-white">Blog</Link>}
             <Link href="/admin" className="hover:text-white">Acceso equipo</Link>
           </div>
         </div>

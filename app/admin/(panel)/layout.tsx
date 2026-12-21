@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/crm-session";
 import { canViewDashboard, canManageBlog, canManageUsers } from "@/lib/crm-permissions";
 import { getOverdueActivityCount } from "@/lib/crm-data";
+import { BLOG_ENABLED } from "@/lib/features";
 import { logout } from "../actions";
 import { AppSidebar } from "./AppSidebar";
 
@@ -17,7 +18,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       <AppSidebar
         user={{ name: me.name, role: me.isDeveloper ? "developer" : me.role }}
         showDashboard={canViewDashboard(me.role)}
-        showBlog={canManageBlog(me.role)}
+        showBlog={BLOG_ENABLED && canManageBlog(me.role)}
         showUsers={canManageUsers(me.role)}
         showFeedback={me.role === "admin"}
         overdueCount={overdueCount}

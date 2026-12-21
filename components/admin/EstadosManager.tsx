@@ -4,6 +4,7 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { Check, ImagePlus, Loader2, Search } from "lucide-react";
 import type { Estado } from "@/lib/properties";
+import PropTabs from "./PropTabs";
 import { saveEstadoAction } from "@/app/admin/propiedades/actions";
 
 // Vitrina de los 32 estados: el equipo decide cuáles se ven en el sitio y qué
@@ -42,11 +43,12 @@ export default function EstadosManager({
 
   return (
     <div className="container-v py-8">
+      <PropTabs active="estados" />
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-5">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">Estados</h1>
           <p className="mt-1 text-[0.85rem] text-ink">
-            {activos} de 32 visibles en el sitio. El número de cada estado lo escribes tú.
+            {activos} de 32 visibles en el sitio. El número que se muestra por estado se captura manualmente.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -223,7 +225,7 @@ function EstadoCard({
             className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-[0.92rem] font-semibold text-navy outline-none focus:border-brand focus:bg-white"
           />
           <span className="mt-1 block text-[0.72rem] text-ink/70">
-            {publicadas} publicadas hoy en el sitio
+            {publicadas} {publicadas === 1 ? "publicada" : "publicadas"} hoy en el sitio
             {publicadas !== draft.contador && (
               <button
                 type="button"

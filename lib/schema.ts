@@ -185,6 +185,27 @@ export const leads = pgTable(
   ]
 );
 
+// ---- Conversaciones del chat (Mariana) ----
+// Se guarda cada conversación desde el primer mensaje, deje o no sus datos el
+// visitante. El id lo genera el navegador; lead_id se llena si llega a ser lead.
+export type ChatSessionMessage = { role: "user" | "assistant"; content: string };
+export const chatSessions = pgTable(
+  "chat_sessions",
+  {
+    id: uuid("id").primaryKey(),
+    messages: jsonb("messages").$type<ChatSessionMessage[]>().default([]).notNull(),
+    messageCount: integer("message_count").default(0).notNull(),
+    leadId: uuid("lead_id").references(() => leads.id, { onDelete: "set null" }),
+    // Datos que el visitante alcanzó a dar aunque no se haya creado el lead.
+    contact: jsonb("contact").$type<{ name?: string; email?: string; phone?: string }>(),
+    qualification: jsonb("qualification").$type<LeadQualification>(),
+    sourceUrl: text("source_url"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("chat_sessions_updated_idx").on(t.updatedAt)]
+);
+
 export const leadComments = pgTable("lead_comments", {
   id: uuid("id").primaryKey().defaultRandom(),
   leadId: uuid("lead_id")

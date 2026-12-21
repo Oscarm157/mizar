@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { CRM_COOKIE, verifySession } from "@/lib/crm-auth";
+import { BLOG_ENABLED } from "@/lib/features";
 
 // Modo mantenimiento: tapa el sitio público con /mantenimiento.
 // Se prende/apaga con la env MAINTENANCE_MODE=on en Vercel (requiere redeploy).
@@ -23,6 +24,13 @@ export async function proxy(req: NextRequest) {
 
   // Sitio público en mantenimiento: reescribe todo a /mantenimiento,
   // salvo que haya sesión admin válida (para poder revisar el avance).
+  // Blog oculto: sus direcciones llevan al inicio.
+  if (!BLOG_ENABLED && (pathname === "/blog" || pathname.startsWith("/blog/"))) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/";
+    return NextResponse.redirect(url);
+  }
+
   if (MAINTENANCE && pathname !== "/mantenimiento") {
     const session = await verifySession(req.cookies.get(CRM_COOKIE)?.value);
     if (!session) {

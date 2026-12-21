@@ -22,6 +22,8 @@ import {
   setDestacadoAction,
 } from "@/app/admin/propiedades/actions";
 
+import PropTabs from "./PropTabs";
+
 type View = { mode: "list" } | { mode: "form"; editingId: string | null; draft?: Draft };
 
 type StatusTab = "all" | "published" | "draft";
@@ -38,10 +40,13 @@ export default function PropertyManager({
   initialProperties,
   advisors,
   startInForm = false,
+  showEstados = false,
 }: {
   initialProperties: Property[];
   advisors: AdvisorOption[];
   startInForm?: boolean;
+  /** Muestra la pestaña Estados (solo administradores). */
+  showEstados?: boolean;
 }) {
   const [list, setList] = useState<Property[]>(initialProperties);
   const [view, setView] = useState<View>(
@@ -153,6 +158,7 @@ export default function PropertyManager({
 
   return (
     <div className="container-v py-8">
+      {showEstados && <PropTabs active="propiedades" />}
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-5">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">

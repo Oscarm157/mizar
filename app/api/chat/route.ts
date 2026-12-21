@@ -3,6 +3,7 @@ import type { Tool } from "@anthropic-ai/sdk/resources";
 import { z } from "zod";
 import { PERSONA } from "@/lib/chat/persona";
 import { buildKnowledge } from "@/lib/chat/knowledge";
+import { saveChatSession } from "@/lib/chat/sessions";
 import { getProperties } from "@/lib/properties";
 import { categoriaInfo, priceLabel, totalPrice } from "@/components/propiedades/data";
 import { coverImage } from "@/lib/cover-image";
@@ -131,6 +132,8 @@ const Body = z.object({
     .optional(),
   context: z.string().max(200).optional(),
   nudge: z.boolean().optional(),
+  sessionId: z.string().uuid().optional(),
+  sourceUrl: z.string().max(300).optional(),
 });
 
 const json = (data: unknown, status: number) =>
@@ -144,7 +147,7 @@ export async function POST(req: Request) {
 
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: "bad_request" }, 400);
-  const { messages, currentLead, qualification, context, nudge } = parsed.data;
+  const { messages, currentLead, qualification, context, nudge, sessionId, sourceUrl } = parsed.data;
 
   const trimmed = messages.slice(-20);
   if (nudge) {
@@ -188,6 +191,16 @@ export async function POST(req: Request) {
         usage.cacheRead += u.cache_read_input_tokens ?? 0;
       };
 
+      // Para el registro de la conversación en el CRM.
+      let reply = "";
+      const contact: Record<string, string> = { ...(currentLead ?? {}) };
+      const qual: Record<string, string> = { ...(qualification ?? {}) };
+      const pick = (into: Record<string, string>, input: unknown) => {
+        for (const [k, v] of Object.entries((input ?? {}) as Record<string, unknown>)) {
+          if (typeof v === "string" && v.trim()) into[k] = v.slice(0, 200);
+        }
+      };
+
       try {
         const run = async (msgs: Anthropic.MessageParam[]) => {
           const stream = anthropic.messages.stream({ model: MODEL, max_tokens: 4096, output_config: { effort: "low" }, system, messages: msgs, tools: TOOLS });
@@ -207,7 +220,10 @@ export async function POST(req: Request) {
               const items = await chatCards((b.input as { slugs?: unknown })?.slugs);
               if (items.length) emit({ type: "properties", items });
             } else emit({ type: "tool_call", tool: b.name, input: b.input });
+            if (b.name === "update_lead_info") pick(contact, b.input);
+            if (b.name === "update_qualification") pick(qual, b.input);
           }
+          reply += text;
           return { text, final, tools };
         };
 
@@ -242,6 +258,12 @@ export async function POST(req: Request) {
         console.error("chat error", err);
         emit({ type: "error", message: "Tuve un problema para responder. ¿Me repites tu pregunta?" });
       } finally {
+        if (sessionId) {
+          const full = [...messages, ...(reply.trim() ? [{ role: "assistant" as const, content: reply.slice(0, 6000) }] : [])];
+          await saveChatSession({ id: sessionId, messages: full, contact, qualification: qual, sourceUrl }).catch((e) =>
+            console.error("chat: no se guardó la conversación", e)
+          );
+        }
         console.log(JSON.stringify({ evt: "chat_turn", ms: Date.now() - t0, model: MODEL, ...usage }));
         controller.enqueue(encoder.encode("data: [DONE]\n\n"));
         controller.close();
