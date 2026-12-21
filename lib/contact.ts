@@ -4,8 +4,9 @@
 // el enlace marcaba 800 233 00 99.
 export const CONTACT = {
   phoneDisplay: "665 142 04 21",
-  // WhatsApp de ventas en 10 dígitos. Vacío = se usa el enlace wa.link del sitio viejo.
-  whatsapp: "",
+  // WhatsApp de ventas en 10 dígitos (el mismo número del enlace wa.link del sitio anterior,
+  // cuyo texto precargado hablaba de remates). Con número, cada botón manda su propio mensaje.
+  whatsapp: "5619428633",
   whatsappFallback: "https://wa.link/rwuixw",
   email: "ventas@mizar.mx",
   address: "Torela Corporativo, Blvd. Agua Caliente 9955, Piso 5, 22044 Tijuana, B.C.",
