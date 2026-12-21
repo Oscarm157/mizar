@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
-import { MessagesSquare, ChevronRight } from "lucide-react";
+import { MessagesSquare } from "lucide-react";
 import { db } from "@/lib/db";
 import { chatSessions, leads } from "@/lib/schema";
 import { getCurrentUser } from "@/lib/crm-session";
 import { fmtDateTime } from "@/lib/crm-format";
+import { ConversationView } from "@/components/crm/ConversationView";
 import { PageHeader } from "@/components/crm/PageShell";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ type Filtro = "todas" | "lead" | "sin";
 export default async function Conversaciones({
   searchParams,
 }: {
-  searchParams: Promise<{ ver?: string; page?: string }>;
+  searchParams: Promise<{ ver?: string; page?: string; c?: string }>;
 }) {
   const me = await getCurrentUser();
   if (!me) redirect("/admin/login");
@@ -31,16 +32,7 @@ export default async function Conversaciones({
 
   const [rows, [tot]] = await Promise.all([
     db
-      .select({
-        id: chatSessions.id,
-        messages: chatSessions.messages,
-        messageCount: chatSessions.messageCount,
-        leadId: chatSessions.leadId,
-        leadName: leads.name,
-        contact: chatSessions.contact,
-        sourceUrl: chatSessions.sourceUrl,
-        updatedAt: chatSessions.updatedAt,
-      })
+      .select({ s: chatSessions, leadName: leads.name })
       .from(chatSessions)
       .leftJoin(leads, eq(chatSessions.leadId, leads.id))
       .where(and(where))
@@ -54,6 +46,8 @@ export default async function Conversaciones({
       })
       .from(chatSessions),
   ]);
+  // Escritorio: bandeja con la conversación abierta a la derecha (la primera, si no se eligió otra).
+  const sel = rows.find((r) => r.s.id === sp.c) ?? rows[0];
 
   const counts: Record<Filtro, number> = { todas: tot.todas, lead: tot.lead, sin: tot.todas - tot.lead };
   const tabs: { key: Filtro; label: string }[] = [
@@ -61,8 +55,9 @@ export default async function Conversaciones({
     { key: "lead", label: "Con lead" },
     { key: "sin", label: "Sin lead" },
   ];
-  const href = (k: Filtro, p = 1) => {
+  const href = (k: Filtro, p = 1, c?: string) => {
     const q = new URLSearchParams();
+    if (c) q.set("c", c);
     if (k !== "todas") q.set("ver", k);
     if (p > 1) q.set("page", String(p));
     const s = q.toString();
@@ -107,50 +102,56 @@ export default async function Conversaciones({
           </p>
         </div>
       ) : (
-        <ul className="mt-5 space-y-2.5">
-          {rows.map((c) => {
-            const first = c.messages.find((m) => m.role === "user")?.content ?? "";
-            const medio = c.contact?.phone || c.contact?.email;
-            const dato = medio || c.contact?.name;
-            const falta = !c.contact?.name ? "falta el nombre" : "falta un medio de contacto";
-            return (
-              <li key={c.id}>
-                <Link
-                  href={`/admin/conversaciones/${c.id}`}
-                  className="flex items-center gap-4 rounded-2xl border-2 border-line bg-white p-4 transition-colors hover:border-navy/40"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                      <span className="font-display text-[15px] font-semibold text-navy">
-                        {c.leadName ?? c.contact?.name ?? medio ?? "Visitante sin datos"}
-                      </span>
-                      {c.leadId ? (
-                        <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[12.5px] font-semibold text-emerald-700">
-                          Lead registrado
-                        </span>
-                      ) : dato ? (
-                        <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[12.5px] font-semibold text-amber-700">
-                          Datos incompletos: {falta}
-                        </span>
-                      ) : (
-                        <span className="rounded-md bg-surface px-1.5 py-0.5 text-[12.5px] font-medium text-ink">
-                          No dejó datos
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 truncate text-sm text-ink">{first || "Sin mensajes"}</p>
-                    <p className="mt-1.5 text-[13px] tabular-nums text-ink">
-                      {fmtDateTime(c.updatedAt)} · {c.messageCount} {c.messageCount === 1 ? "mensaje" : "mensajes"}
-                      {medio && (c.leadName || c.contact?.name) ? ` · ${medio}` : ""}
-                      {c.sourceUrl ? ` · desde ${c.sourceUrl}` : ""}
-                    </p>
+        <div className="mt-5 grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
+          <ul className="overflow-hidden rounded-2xl border-2 border-line bg-white lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
+            {rows.map(({ s: c, leadName }) => {
+              const first = c.messages.find((m) => m.role === "user")?.content ?? "";
+              const medio = c.contact?.phone || c.contact?.email;
+              const dato = medio || c.contact?.name;
+              const on = sel?.s.id === c.id;
+              const inner = (
+                <>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="truncate font-display text-[15px] font-semibold text-navy">
+                      {leadName ?? c.contact?.name ?? medio ?? "Visitante sin datos"}
+                    </span>
+                    <span className="shrink-0 text-[12.5px] tabular-nums text-ink">{fmtDateTime(c.updatedAt).replace(/ \d{4},/, ",")}</span>
                   </div>
-                  <ChevronRight className="size-4 shrink-0 text-ink/50" />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                  <p className="mt-0.5 truncate text-sm text-ink">{first || "Sin mensajes"}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink">
+                    {c.leadId ? (
+                      <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-700">Lead registrado</span>
+                    ) : dato ? (
+                      <span className="rounded-md bg-amber-50 px-1.5 py-0.5 font-semibold text-amber-700">
+                        {!c.contact?.name ? "Falta el nombre" : medio ? "Sin lead" : "Falta el contacto"}
+                      </span>
+                    ) : (
+                      <span className="rounded-md bg-surface px-1.5 py-0.5 font-medium">No dejó datos</span>
+                    )}
+                    <span className="tabular-nums">
+                      {c.messageCount} {c.messageCount === 1 ? "mensaje" : "mensajes"}
+                    </span>
+                  </div>
+                </>
+              );
+              const cls = `block px-4 py-3 transition-colors ${
+                on ? "lg:border-l-4 lg:border-l-accent lg:bg-brand-light lg:pl-3" : "hover:bg-surface"
+              }`;
+              return (
+                <li key={c.id} className="border-b-2 border-line last:border-b-0">
+                  {/* Celular: abre la conversación en su propia pantalla. Escritorio: la muestra al lado. */}
+                  <Link href={`/admin/conversaciones/${c.id}`} className={`${cls} lg:hidden`}>{inner}</Link>
+                  <Link href={href(ver, page, c.id)} scroll={false} aria-current={on ? "true" : undefined} className={`${cls} hidden lg:block`}>{inner}</Link>
+                </li>
+              );
+            })}
+          </ul>
+          {sel && (
+            <div className="hidden lg:block">
+              <ConversationView s={sel.s} />
+            </div>
+          )}
+        </div>
       )}
 
       {totalPages > 1 && (

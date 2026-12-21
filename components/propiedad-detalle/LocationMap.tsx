@@ -1,4 +1,5 @@
 import { ExternalLink, MapPin } from "lucide-react";
+import MapFrame from "./MapFrame";
 import { MAP_HEIGHT_PX, type MapaFicha } from "@/lib/mapa";
 
 export default function LocationMap({
@@ -52,16 +53,10 @@ export default function LocationMap({
         className="relative overflow-hidden rounded-2xl border-2 border-line bg-surface"
         style={{ height: MAP_HEIGHT_PX }}
       >
-        <iframe
+        <MapFrame
           src={embedSrc}
           title={`Mapa de ${zona ? "la zona" : "ubicación"}: ${title}`}
-          // En zona aproximada el mapa queda fijo: si se pudiera mover, el círculo dejaría de coincidir.
-          className={`h-full w-full ${zona && mapa.center ? "pointer-events-none" : ""}`}
-          loading="lazy"
-          sandbox="allow-scripts allow-same-origin allow-popups"
-          referrerPolicy="no-referrer-when-downgrade"
-          style={{ border: 0 }}
-          tabIndex={zona && mapa.center ? -1 : undefined}
+          locked={Boolean(zona && mapa.center)}
         />
         {zona && mapa.center && (
           <>
