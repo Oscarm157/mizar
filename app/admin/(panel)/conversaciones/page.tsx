@@ -120,13 +120,13 @@ export default async function Conversaciones({
                   <p className="mt-0.5 truncate text-sm text-ink">{first || "Sin mensajes"}</p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink">
                     {c.leadId ? (
-                      <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-700">Lead registrado</span>
+                      <span className="rounded-md bg-emerald-600 px-2 py-0.5 font-semibold text-white">Lead registrado</span>
                     ) : dato ? (
-                      <span className="rounded-md bg-amber-50 px-1.5 py-0.5 font-semibold text-amber-700">
+                      <span className="rounded-md bg-accent px-2 py-0.5 font-semibold text-white">
                         {!c.contact?.name ? "Falta el nombre" : medio ? "Sin lead" : "Falta el contacto"}
                       </span>
                     ) : (
-                      <span className="rounded-md bg-surface px-1.5 py-0.5 font-medium">No dejó datos</span>
+                      <span className="rounded-md bg-slate-600 px-2 py-0.5 font-semibold text-white">No dejó datos</span>
                     )}
                     <span className="tabular-nums">
                       {c.messageCount} {c.messageCount === 1 ? "mensaje" : "mensajes"}
