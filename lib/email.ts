@@ -19,7 +19,7 @@ export const MAIL_FROM = process.env.MAIL_FROM ?? "Mizar <onboarding@resend.dev>
  * (notificación best-effort) o algo que debe reportar.
  */
 export async function sendEmail(opts: {
-  to: string;
+  to: string | string[];
   subject: string;
   html: string;
 }): Promise<{ ok: true } | { ok: false; error: string }> {

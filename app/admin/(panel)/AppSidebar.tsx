@@ -8,17 +8,17 @@ import {
   Users2,
   Building2,
   Newspaper,
-  UserCog,
+
   LogOut,
   ExternalLink,
   Menu,
   X,
-  MessageSquare, MessagesSquare, Calculator, ListChecks } from "lucide-react";
+  MessageSquare, MessagesSquare, Calculator, ListChecks, Settings } from "lucide-react";
 import { Pencil } from "lucide-react";
 import Logo from "@/components/Logo";
 import { enterEditMode } from "@/app/admin/actions";
 
-type Item = { href: string; label: string; icon: typeof Users2 };
+type Item = { href: string; label: string; icon: typeof Users2; also?: string[] };
 
 const roleLabels: Record<string, string> = {
   developer: "Desarrollador",
@@ -60,7 +60,7 @@ export function AppSidebar({
   items.push({ href: "/admin/propiedades", label: "Propiedades", icon: Building2 });
   items.push({ href: "/admin/cotizador", label: "Cotizador", icon: Calculator });
   if (showBlog) items.push({ href: "/admin/blog", label: "Blog", icon: Newspaper });
-  if (showUsers) items.push({ href: "/admin/usuarios", label: "Usuarios", icon: UserCog });
+  if (showUsers) items.push({ href: "/admin/configuracion", label: "Configuración", icon: Settings, also: ["/admin/usuarios"] });
   if (showFeedback) items.push({ href: "/admin/feedback", label: "Comentarios del sitio", icon: MessageSquare });
 
   const panel = (
@@ -80,8 +80,8 @@ export function AppSidebar({
       </div>
 
       <nav className="flex-1 space-y-1 px-3 py-2">
-        {items.map(({ href, label, icon: Icon }) => {
-          const active = isActive(pathname, href);
+        {items.map(({ href, label, icon: Icon, also }) => {
+          const active = isActive(pathname, href) || (also ?? []).some((h) => isActive(pathname, h));
           return (
             <Link
               key={href}

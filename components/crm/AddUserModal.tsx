@@ -11,8 +11,8 @@ const inputCls =
   "w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[0.92rem] text-navy placeholder:text-ink/50 outline-none transition-colors focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15";
 
 const ROLE_OPTIONS: { value: UserRole; label: string; hint: string; icon: typeof ShieldCheck }[] = [
-  { value: "agent", label: "Asesor", hint: "Solo trabaja los leads que tiene asignados", icon: UserCog },
-  { value: "admin", label: "Administrador", hint: "Todo, incluida la gestión de usuarios", icon: ShieldCheck },
+  { value: "agent", label: "Asesor de ventas", hint: "Solo ve y trabaja los leads que tiene asignados", icon: UserCog },
+  { value: "admin", label: "Administrador", hint: "Ve todo, gestiona usuarios y reglas. También puede atender leads como asesor", icon: ShieldCheck },
   { value: "viewer", label: "Lector", hint: "Ve todos los leads, sin poder editar", icon: Eye },
 ];
 
@@ -131,7 +131,7 @@ export function AddUserModal() {
   const [role, setRole] = useState<UserRole>("agent");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [created, setCreated] = useState<{ name: string; password: string; link?: string } | null>(null);
+  const [created, setCreated] = useState<{ name: string; email: string; link?: string; sent?: boolean } | null>(null);
   const [copied, setCopied] = useState(false);
 
   const close = () => {
@@ -149,11 +149,16 @@ export function AddUserModal() {
         Agregar usuario
       </button>
 
-      <Overlay open={open} onClose={close} title={created ? "Usuario creado" : "Nuevo usuario"}>
+      <Overlay open={open} onClose={close} title={created ? "Invitación lista" : "Nuevo usuario"}>
         {created ? (
           <div className="space-y-4">
             <p className="text-[0.9rem] text-ink">
-              Envía este enlace a <strong className="text-navy">{created.name}</strong>. Al abrirlo define su propia contraseña y entra. Es de un solo uso y vence en 7 días.
+              {created.sent ? (
+                <>Enviamos la invitación a <strong className="text-navy">{created.email}</strong>. </>
+              ) : (
+                <>Comparte este enlace con <strong className="text-navy">{created.name}</strong> (por WhatsApp o correo). </>
+              )}
+              Al abrirlo, la persona define su propia contraseña y entra. Es de un solo uso y vence en 7 días.
             </p>
             {created.link && (
               <div className="rounded-lg border-2 border-line bg-surface px-3.5 py-2.5">
@@ -170,9 +175,6 @@ export function AddUserModal() {
                 </button>
               </div>
             )}
-            <p className="text-[0.8rem] text-ink">
-              Alternativa: contraseña temporal <code className="font-semibold text-navy">{created.password}</code> (la cambia al entrar).
-            </p>
             <button onClick={close} className="btn-secondary h-11 w-full">
               Listo
             </button>
@@ -184,8 +186,7 @@ export function AddUserModal() {
                 setError(null);
                 const res = await createUser(fd);
                 if (res.error) setError(res.error);
-                else if (res.tempPassword)
-                  setCreated({ name: String(fd.get("name")), password: res.tempPassword, link: res.inviteLink });
+                else setCreated({ name: String(fd.get("name")), email: String(fd.get("email")), link: res.inviteLink, sent: res.emailSent });
               })
             }
             className="space-y-3.5"
@@ -203,17 +204,15 @@ export function AddUserModal() {
               <input id="u-phone" name="phone" type="tel" inputMode="tel" className={inputCls} placeholder="664 123 4567" />
               <p className="mt-1 text-[0.78rem] text-ink">Se muestra en las propiedades donde sea el asesor.</p>
             </div>
-            <div>
-              <label className={labelCls} htmlFor="u-password">Contraseña temporal</label>
-              <input id="u-password" name="password" minLength={8} className={inputCls} placeholder="En blanco para generarla" />
-              <p className="mt-1 text-[0.78rem] text-ink">En blanco genera una aleatoria. Al menos 8 caracteres.</p>
-            </div>
+            <p className="rounded-lg border border-line bg-surface px-3 py-2 text-[0.8rem] text-ink">
+              No se define contraseña aquí: al crear la cuenta se genera una invitación y la persona elige su propia contraseña.
+            </p>
 
             <RolePicker role={role} setRole={setRole} />
 
             {error && <p className="text-[0.82rem] text-red-700">{error}</p>}
             <button type="submit" disabled={pending} className="btn-primary h-11 w-full disabled:opacity-60">
-              {pending ? "Creando..." : "Crear usuario"}
+              {pending ? "Creando..." : "Crear usuario e invitar"}
             </button>
           </form>
         )}

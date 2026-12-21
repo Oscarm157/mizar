@@ -8,7 +8,8 @@ import { db } from "@/lib/db";
 import { users, leads, type UserRole } from "@/lib/schema";
 import { hashPassword } from "@/lib/crm-auth";
 import { requireAdmin, type CurrentUser } from "@/lib/crm-session";
-import { newInvite } from "@/lib/crm-invite";
+import { newInvite, INVITE_DAYS } from "@/lib/crm-invite";
+import { sendEmail, escHtml } from "@/lib/email";
 
 async function inviteUrl(token: string): Promise<string> {
   const h = await headers();
@@ -41,13 +42,6 @@ const baseSchema = z.object({
     .refine((v) => !v || v.replace(/\D/g, "").length >= 10, "El teléfono debe tener 10 dígitos."),
 });
 
-const createSchema = baseSchema.extend({
-  password: z
-    .string()
-    .trim()
-    .optional()
-    .refine((v) => !v || v.length >= 8, "La contraseña debe tener al menos 8 caracteres."),
-});
 
 // Genera una contraseña temporal legible (sin caracteres ambiguos) con un sufijo fijo.
 const CHARS = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -58,27 +52,26 @@ function genTempPassword(len = 10): string {
   return `${out}#7`;
 }
 
+// Quien crea la cuenta no define la contraseña: la persona la elige al abrir su invitación.
 export async function createUser(
   formData: FormData
-): Promise<{ tempPassword?: string; inviteLink?: string; error?: string }> {
-  await requireAdmin();
+): Promise<{ inviteLink?: string; emailSent?: boolean; error?: string }> {
+  const me = await requireAdmin();
 
-  const parsed = createSchema.safeParse({
+  const parsed = baseSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
     role: formData.get("role"),
     phone: formData.get("phone") || undefined,
-    password: formData.get("password") || undefined,
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
   }
-  const { name, email, role, phone, password } = parsed.data;
+  const { name, email, role, phone } = parsed.data;
 
   const existing = await db.select({ id: users.id }).from(users).where(eq(users.email, email));
   if (existing.length > 0) return { error: "Ya existe un usuario con ese correo." };
 
-  const tempPassword = password && password.length >= 8 ? password : genTempPassword();
   const invite = newInvite();
   await db.insert(users).values({
     inviteTokenHash: invite.hash,
@@ -87,12 +80,27 @@ export async function createUser(
     email,
     role,
     phone: phone ?? null,
-    passwordHash: await hashPassword(tempPassword),
+    // Contraseña interna aleatoria que nadie conoce; se reemplaza al aceptar la invitación.
+    passwordHash: await hashPassword(genTempPassword(24)),
     mustChangePassword: true,
   });
 
+  const inviteLink = await inviteUrl(invite.token);
+  // Se envía por correo cuando el servicio de correo esté configurado; si no, queda el enlace para compartirlo.
+  const mail = await sendEmail({
+    to: email,
+    subject: "Invitación al panel de Mizar Credit",
+    html: `
+      <div style="font-family:sans-serif;font-size:15px;color:#011f5b;line-height:1.5">
+        <p>Hola ${escHtml(name)}:</p>
+        <p>${escHtml(me.name)} te invitó al panel de Mizar Credit. Abre este enlace para definir tu contraseña y entrar:</p>
+        <p><a href="${inviteLink}" style="display:inline-block;background:#011f5b;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">Aceptar invitación</a></p>
+        <p style="font-size:13px;color:#5b6678">El enlace es de un solo uso y vence en ${INVITE_DAYS} días.</p>
+      </div>`.trim(),
+  });
+
   revalidatePath(PATH);
-  return { tempPassword, inviteLink: await inviteUrl(invite.token) };
+  return { inviteLink, emailSent: mail.ok };
 }
 
 /** Genera un enlace nuevo de invitación (invalida el anterior). */

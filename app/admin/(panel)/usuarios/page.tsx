@@ -10,6 +10,7 @@ import Reveal from "@/components/Reveal";
 import { AddUserModal } from "@/components/crm/AddUserModal";
 import { UserRowActions } from "@/components/crm/EditUserModal";
 import { PageHeader } from "@/components/crm/PageShell";
+import { ConfigTabs } from "@/components/crm/ConfigTabs";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -19,7 +20,7 @@ export const metadata = {
 
 const ROLE_LABELS: Record<UserRole, string> = {
   admin: "Administrador",
-  agent: "Asesor",
+  agent: "Asesor de ventas",
   viewer: "Lector",
 };
 
@@ -71,6 +72,7 @@ export default async function AdminUsuarios() {
       isDeveloper: users.isDeveloper,
       active: users.active,
       createdAt: users.createdAt,
+      invitePending: users.inviteTokenHash,
     })
     .from(users)
     .orderBy(desc(users.createdAt));
@@ -80,6 +82,7 @@ export default async function AdminUsuarios() {
 
   return (
     <main className="container-v py-10 sm:py-14">
+      <ConfigTabs actual="usuarios" />
       <PageHeader
         eyebrow="Equipo"
         title="Usuarios"
@@ -144,7 +147,7 @@ export default async function AdminUsuarios() {
                           <span
                             className={`size-1.5 rounded-full ${u.active ? "bg-brand" : "bg-ink/30"}`}
                           />
-                          {u.active ? "Activo" : "Inactivo"}
+                          {!u.active ? "Inactivo" : u.invitePending ? "Invitación pendiente" : "Activo"}
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-[0.8rem] tabular-nums text-ink/70">

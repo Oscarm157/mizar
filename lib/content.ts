@@ -10,7 +10,8 @@ const loadAll = unstable_cache(
   async (): Promise<Record<string, string>> => {
     try {
       const rows = await db.select().from(siteContent);
-      return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+      // Las claves "crm.*" son configuración interna del panel, no contenido del sitio.
+      return Object.fromEntries(rows.filter((r) => !r.key.startsWith("crm.")).map((r) => [r.key, r.value]));
     } catch {
       // Si la tabla aún no existe, se opera con los fallbacks de cada componente.
       return {};

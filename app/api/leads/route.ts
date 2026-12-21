@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { and, eq, gt, or } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { leads, leadEvents, leadComments, properties, type LeadQualification } from "@/lib/schema";
+import { leads, leadEvents, leadComments, leadActivities, properties, type LeadQualification } from "@/lib/schema";
+import { asignarLeadNuevo } from "@/lib/lead-assign";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { linkChatSession } from "@/lib/chat/sessions";
 import { sendEmail, escHtml as esc } from "@/lib/email";
@@ -126,6 +127,8 @@ export async function POST(req: Request) {
   // neon-http no soporta transacciones; se usa db.batch con un id pre-generado para
   // encadenar el lead y su evento en un solo envío.
   const leadId = randomUUID();
+  // Reglas de /admin/configuracion: a quién se asigna y la tarea de primer contacto.
+  const asig = await asignarLeadNuevo({ ubicacion: qual.ubicacion, propertyId });
   try {
     await db.batch([
       db.insert(leads).values({
@@ -139,6 +142,7 @@ export async function POST(req: Request) {
         utmSource: data.utmSource ?? null,
         utmCampaign: data.utmCampaign ?? null,
         utmMedium: data.utmMedium ?? null,
+        assignedTo: asig.userId,
       }),
       db.insert(leadEvents).values({
         leadId,
@@ -148,6 +152,25 @@ export async function POST(req: Request) {
             ? `Lead creado por el asistente del sitio${data.sourceUrl ? ` en ${data.sourceUrl}` : ""}`
             : `Lead creado desde el formulario${data.sourceUrl ? ` en ${data.sourceUrl}` : ""}`,
       }),
+      ...(asig.userId
+        ? [
+            db.insert(leadEvents).values({
+              leadId,
+              kind: "assigned",
+              detail: `Asignado automáticamente a ${asig.nombre} (${asig.motivo})`,
+            }),
+          ]
+        : []),
+      ...(asig.tarea.activa
+        ? [
+            db.insert(leadActivities).values({
+              leadId,
+              type: "llamada",
+              note: `Primer contacto con el lead nuevo (tarea automática: contactar en menos de ${asig.tarea.horas} h)`,
+              dueAt: new Date(Date.now() + asig.tarea.horas * 60 * 60 * 1000),
+            }),
+          ]
+        : []),
       ...(data.transcript?.length
         ? [
             db.insert(leadComments).values({
@@ -174,7 +197,8 @@ export async function POST(req: Request) {
   }
 
   // Notificación por correo. Si no hay RESEND_API_KEY o destinatario, se omite sin romper.
-  if (process.env.LEAD_RECIPIENT) {
+  const destinatarios = [process.env.LEAD_RECIPIENT, asig.email].filter((x): x is string => Boolean(x));
+  if (destinatarios.length) {
     const rows = (
       [
         ["Perfil", qual.perfil],
@@ -196,13 +220,14 @@ export async function POST(req: Request) {
 
     // El lead ya quedó guardado; el correo es best-effort, no bloquea la respuesta.
     await sendEmail({
-      to: process.env.LEAD_RECIPIENT,
+      to: [...new Set(destinatarios)],
       subject: `Nuevo lead: ${name}`,
       html: `
         <h2 style="margin:0 0 16px;font-family:sans-serif;color:#011f5b">Nuevo lead</h2>
         <table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">
           <tr><td style="padding:4px 12px 4px 0;color:#5b6678">Nombre</td><td><strong>${esc(name)}</strong></td></tr>
           <tr><td style="padding:4px 12px 4px 0;color:#5b6678">Email</td><td>${esc(email ?? "")}</td></tr>
+          ${asig.nombre ? `<tr><td style="padding:4px 12px 4px 0;color:#5b6678">Asignado a</td><td>${esc(asig.nombre)}</td></tr>` : ""}
           ${rows}
         </table>
         ${qual.mensaje ? `<p style="margin:16px 0 0;font-family:sans-serif;font-size:14px;color:#011f5b"><strong>Mensaje:</strong><br/>${esc(qual.mensaje)}</p>` : ""}
