@@ -147,9 +147,13 @@ export default function ChatWidget() {
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv || !s.isOpen) return;
+    let lastH = vv.height;
     const update = () => {
       if (window.innerWidth >= 768) return setPanelStyle({});
       setPanelStyle({ top: `${vv.offsetTop}px`, bottom: "auto", height: `${vv.height}px` });
+      // Al abrirse el teclado el área se encoge: se baja a lo más reciente (la pregunta de Mariana).
+      if (vv.height < lastH - 80) requestAnimationFrame(() => endRef.current?.scrollIntoView({ block: "end" }));
+      lastH = vv.height;
     };
     update();
     vv.addEventListener("resize", update);
@@ -175,7 +179,14 @@ export default function ChatWidget() {
       endRef.current?.scrollIntoView({ behavior: "smooth" });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lastId, lastRole, s.isTyping, s.isOpen]);
+  }, [lastId, lastRole, s.isTyping]);
+
+  // Al abrir el chat (o reabrirlo) se muestra lo más reciente, no la mitad de la conversación.
+  useEffect(() => {
+    if (!s.isOpen) return;
+    const t = setTimeout(() => endRef.current?.scrollIntoView({ block: "end" }), 320);
+    return () => clearTimeout(t);
+  }, [s.isOpen]);
 
   useEffect(() => {
     // En celular no se enfoca solo: abriría el teclado y taparía la conversación.
@@ -390,6 +401,7 @@ export default function ChatWidget() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 maxLength={1000}
+                onFocus={() => setTimeout(() => endRef.current?.scrollIntoView({ block: "end" }), 350)}
                 placeholder="Escribe tu pregunta..."
                 className="min-w-0 flex-1 rounded-full border border-line bg-surface px-4 py-3 text-[16px] text-navy outline-none focus:border-violet focus:bg-white md:text-[0.92rem]"
               />
