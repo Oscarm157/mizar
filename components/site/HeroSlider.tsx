@@ -73,20 +73,19 @@ export default function HeroSlider({
         ))}
       </div>
 
-      {/* Celular: pestañas arriba de la lámina */}
-      <div className="container-x order-first grid w-full gap-2 pt-[4.75rem] sm:hidden" style={{ gridTemplateColumns: `repeat(${slides.length}, minmax(0, 1fr))` }}>
+      {/* Celular: solo el aire bajo el menú y tres puntos discretos; se cambia deslizando */}
+      <div className="order-first h-[4.75rem] sm:hidden" aria-hidden />
+      <div className="flex justify-center gap-1 pb-3 sm:hidden">
         {labels.map((l, i) => (
           <button
             key={l}
             type="button"
+            aria-label={`Ir a ${l}`}
             aria-current={active === i ? "true" : undefined}
             onClick={() => goTo(i)}
-            className={`min-h-11 cursor-pointer border-t-[3px] pb-1 pt-2.5 text-left text-[0.85rem] font-semibold leading-tight transition-colors ${
-              active === i ? "border-accent text-white" : "border-white/20 text-white/60"
-            }`}
+            className="grid h-8 w-8 cursor-pointer place-items-center"
           >
-            <span className="mr-1.5 text-accent">{i + 1}</span>
-            {l}
+            <span className={`block h-1.5 rounded-full transition-all ${active === i ? "w-5 bg-accent" : "w-1.5 bg-white/40"}`} />
           </button>
         ))}
       </div>
