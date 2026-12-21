@@ -7,7 +7,7 @@ import { leadActivities, leads, users } from "@/lib/schema";
 import { getCurrentUser } from "@/lib/crm-session";
 import { canViewAllLeads, isReadOnly } from "@/lib/crm-permissions";
 import { ACTIVITY_TYPE_LABELS, STATUS_LABELS, STATUS_META } from "@/lib/crm-status";
-import { canalOf } from "@/lib/lead-canal";
+import { canalOf, paginaNombre } from "@/lib/lead-canal";
 import { fmtDate } from "@/lib/crm-format";
 import { fmtTel } from "@/components/crm/ConversationView";
 import { CompleteTaskButton } from "@/components/crm/CompleteTaskButton";
@@ -63,6 +63,8 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
       qual: leads.qualification,
       utmSource: leads.utmSource,
       utmCampaign: leads.utmCampaign,
+      // Página del sitio donde se generó (queda en el primer evento del lead: "... en /ruta").
+      pagina: sql<string | null>`(select substring(e.detail from ' en (/[^ ]*)$') from lead_events e where e.lead_id = ${leads.id} and e.detail like 'Lead creado%' order by e.created_at asc limit 1)`,
       // Última nota escrita a mano (no la transcripción del chat), para recordar en qué quedó.
       ultimaNota: sql<string | null>`(select c.body from lead_comments c where c.lead_id = ${leads.id} and c.body not like 'Conversación con el asistente:%' order by c.created_at desc limit 1)`,
       responsable: users.name,
@@ -167,7 +169,13 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
                                 t.qual?.ubicacion,
                                 t.qual?.presupuesto && `Presupuesto: ${t.qual.presupuesto}`,
                                 t.qual?.perfil,
-                                `Llegó por ${canalOf({ source: t.leadSource, utmSource: t.utmSource, utmCampaign: t.utmCampaign })}${t.leadCreatedAt ? ` el ${fmtDate(t.leadCreatedAt)}` : ""}`,
+(() => {
+                                  const canal = canalOf({ source: t.leadSource, utmSource: t.utmSource, utmCampaign: t.utmCampaign });
+                                  const pag = paginaNombre(t.pagina);
+                                  const fecha = t.leadCreatedAt ? ` el ${fmtDate(t.leadCreatedAt)}` : "";
+                                  if (pag) return `Llegó desde la página ${pag}${canal !== "Directo" ? ` (${canal})` : ""}${fecha}`;
+                                  return `Llegó por ${canal}${fecha}`;
+                                })(),
                                 tel && fmtTel(tel),
                                 t.leadEmail,
                               ]

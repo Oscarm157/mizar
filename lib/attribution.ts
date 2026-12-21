@@ -27,7 +27,7 @@ export function captureAttribution(): void {
         const ref = document.referrer ? new URL(document.referrer).hostname : "";
         const fromSearch = /google\.|bing\.|duckduckgo\./.test(ref);
         const attr: Attribution = {
-          utmSource: fromSearch ? "organico" : ref && !ref.includes(location.hostname) ? ref : "directo",
+          utmSource: fromSearch ? "organico" : ref && !ref.includes(location.hostname) && !ref.includes("vercel") ? ref : "directo",
           landing: location.pathname,
           at: new Date().toISOString(),
         };
