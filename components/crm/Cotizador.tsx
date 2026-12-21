@@ -23,7 +23,7 @@ const VENTAJAS = [
   ["Apartas con 10% de enganche", "El resto se reparte en el plazo que elijas."],
 ];
 
-export default function Cotizador({ asesor }: { asesor?: string }) {
+export default function Cotizador({ asesor: asesorSesion }: { asesor?: string }) {
   const manzanas = useMemo(() => [...new Set(LOTES_LOS_VENADOS.map((l) => l.manzana))].sort((a, b) => a - b), []);
   const [manzana, setManzana] = useState(manzanas[0]);
   const lotes = useMemo(
@@ -38,6 +38,8 @@ export default function Cotizador({ asesor }: { asesor?: string }) {
   const [enganchePct, setEnganchePct] = useState(10);
   const [plazo, setPlazo] = useState(120);
   const [cliente, setCliente] = useState("");
+  // Por defecto, quien tiene la sesión abierta; se puede cambiar antes de generar el PDF.
+  const [asesor, setAsesor] = useState(asesorSesion ?? "");
   const [copiado, setCopiado] = useState(false);
   const [conPlusvalia, setConPlusvalia] = useState(true);
   const [plusvalia, setPlusvalia] = useState(4);
@@ -85,10 +87,16 @@ export default function Cotizador({ asesor }: { asesor?: string }) {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="space-y-4 rounded-2xl border-2 border-line bg-white p-5 print:hidden">
-          <label className="block">
-            <span className={campo}>Cliente (opcional)</span>
-            <input className="vt-input" value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Nombre del cliente" />
-          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className={campo}>Cliente (opcional)</span>
+              <input className="vt-input" value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Nombre del cliente" />
+            </label>
+            <label className="block">
+              <span className={campo}>Asesor que cotiza</span>
+              <input className="vt-input" value={asesor} onChange={(e) => setAsesor(e.target.value)} placeholder="Nombre del asesor" />
+            </label>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
               <span className={campo}>Manzana</span>
@@ -231,11 +239,13 @@ export default function Cotizador({ asesor }: { asesor?: string }) {
     {/* Hoja de cotización: solo se ve al imprimir o guardar como PDF. */}
     <style>{`
       @media print {
-        @page { size: letter; margin: 11mm 12mm; }
+        /* Margen 0 en la página: así el navegador no imprime su encabezado ni su pie
+           (fecha, título y la dirección del panel). El margen lo pone la propia hoja. */
+        @page { size: letter; margin: 0; }
         html, body { background: #fff !important; }
         body * { visibility: hidden; }
         .cotiz-hoja, .cotiz-hoja * { visibility: visible; }
-        .cotiz-hoja { position: absolute; left: 0; top: 0; width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .cotiz-hoja { position: absolute; left: 0; top: 0; width: 100%; box-sizing: border-box; padding: 11mm 12mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       }
     `}</style>
     <div className="cotiz-hoja hidden text-navy print:block">
@@ -245,7 +255,7 @@ export default function Cotizador({ asesor }: { asesor?: string }) {
           <p className="text-[15px] font-bold text-navy">Cotización</p>
           <p>{fecha}</p>
           {cliente && <p>Para: <span className="font-semibold text-navy">{cliente}</span></p>}
-          {asesor && asesor !== "Admin" && <p>Asesor: {asesor}</p>}
+          {asesor.trim() && <p>Asesor: {asesor.trim()}</p>}
         </div>
       </div>
 
