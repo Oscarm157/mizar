@@ -130,11 +130,12 @@ export function ChatThread({ s, leadName }: { s: Session; leadName?: string | nu
         <div className="flex w-full items-center gap-2 sm:w-auto empty:hidden">
           {digits.length >= 10 && (
             <>
-              <a href={`tel:${digits}`} className={`${btn} bg-accent text-white hover:bg-accent-dark`}>
+              <span className="hidden text-[13px] font-semibold tabular-nums text-navy lg:inline">{fmtTel(digits)}</span>
+              <a href={`tel:${digits}`} className={`${btn} border-2 border-navy/25 bg-white text-navy lg:hidden`}>
                 <Phone className="size-3.5" /> Llamar
               </a>
-              <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className={`${btn} border-2 border-navy/25 bg-white text-navy hover:border-navy/50`}>
-                WhatsApp
+              <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#128C4B] text-white hover:bg-[#0f7a41]`}>
+                Enviar WhatsApp
               </a>
             </>
           )}

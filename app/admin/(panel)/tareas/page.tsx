@@ -7,6 +7,7 @@ import { leadActivities, leads, users } from "@/lib/schema";
 import { getCurrentUser } from "@/lib/crm-session";
 import { canViewAllLeads, isReadOnly } from "@/lib/crm-permissions";
 import { ACTIVITY_TYPE_LABELS } from "@/lib/crm-status";
+import { fmtTel } from "@/components/crm/ConversationView";
 import { CompleteTaskButton } from "@/components/crm/CompleteTaskButton";
 
 export const dynamic = "force-dynamic";
@@ -147,9 +148,21 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
                         </div>
                         <div className="flex items-center gap-2">
                           {tel.length >= 10 && (
-                            <a href={`tel:${tel}`} className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-accent px-3 text-[13px] font-semibold text-white hover:bg-accent-dark sm:h-9">
-                              <Phone className="size-3.5" /> Llamar
-                            </a>
+                            <>
+                              {/* En computadora "Llamar" no hace nada útil: se muestra el número para marcarlo. */}
+                              <span className="hidden text-[13px] font-semibold tabular-nums text-navy lg:inline">{fmtTel(tel)}</span>
+                              <a href={`tel:${tel}`} className="inline-flex h-10 items-center gap-1.5 rounded-lg border-2 border-navy/25 bg-white px-3 text-[13px] font-semibold text-navy lg:hidden">
+                                <Phone className="size-3.5" /> Llamar
+                              </a>
+                              <a
+                                href={`https://wa.me/${tel.length === 10 ? `52${tel}` : tel}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex h-10 items-center rounded-lg bg-[#128C4B] px-3 text-[13px] font-semibold text-white hover:bg-[#0f7a41] sm:h-9"
+                              >
+                                Enviar WhatsApp
+                              </a>
+                            </>
                           )}
                           {!soloLectura && <CompleteTaskButton id={t.id} />}
                         </div>
