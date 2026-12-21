@@ -24,10 +24,14 @@ export function paginaLabel(url: string | null) {
   return url === "/" ? "Inicio" : url;
 }
 
-/** 10 dígitos → "664 000 0000"; cualquier otro formato se deja igual. */
+/** 10 dígitos → "664 000 0000"; 12 con lada 52 → "+52 664 000 0000"; lo demás se deja igual. */
 export function fmtTel(t?: string | null) {
   const d = (t ?? "").replace(/\D/g, "");
-  return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : (t ?? "");
+  const f = (x: string) => `${x.slice(0, 3)} ${x.slice(3, 6)} ${x.slice(6)}`;
+  if (d.length === 10) return f(d);
+  // Con lada de país de México: "+52 664 731 2695".
+  if (d.length === 12 && d.startsWith("52")) return `+52 ${f(d.slice(2))}`;
+  return t ?? "";
 }
 
 export function nombreDe(s: Session, leadName?: string | null) {
@@ -130,8 +134,8 @@ export function ChatThread({ s, leadName }: { s: Session; leadName?: string | nu
         <div className="flex w-full items-center gap-2 sm:w-auto empty:hidden">
           {digits.length >= 10 && (
             <>
-              <span className="hidden text-[13px] font-semibold tabular-nums text-navy lg:inline">{fmtTel(digits)}</span>
-              <a href={`tel:${digits}`} className={`${btn} border-2 border-navy/25 bg-white text-navy lg:hidden`}>
+              <span className="hidden text-[13px] font-semibold tabular-nums text-navy xl:inline">{fmtTel(digits)}</span>
+              <a href={`tel:${digits}`} className={`${btn} border-2 border-navy/25 bg-white text-navy hover:border-navy/50`}>
                 <Phone className="size-3.5" /> Llamar
               </a>
               <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#128C4B] text-white hover:bg-[#0f7a41]`}>

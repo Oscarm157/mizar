@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { and, asc, eq, isNull, or, sql, type SQL } from "drizzle-orm";
-import { CalendarCheck, Phone } from "lucide-react";
+import { CalendarCheck, Mail, Phone } from "lucide-react";
 import { db } from "@/lib/db";
 import { leadActivities, leads, users } from "@/lib/schema";
 import { getCurrentUser } from "@/lib/crm-session";
 import { canViewAllLeads, isReadOnly } from "@/lib/crm-permissions";
-import { ACTIVITY_TYPE_LABELS } from "@/lib/crm-status";
+import { ACTIVITY_TYPE_LABELS, STATUS_LABELS, STATUS_META } from "@/lib/crm-status";
+import { canalOf } from "@/lib/lead-canal";
+import { fmtDate } from "@/lib/crm-format";
 import { fmtTel } from "@/components/crm/ConversationView";
 import { CompleteTaskButton } from "@/components/crm/CompleteTaskButton";
 
@@ -54,6 +56,15 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
       leadId: leads.id,
       leadName: leads.name,
       leadPhone: leads.phone,
+      leadEmail: leads.email,
+      leadStatus: leads.status,
+      leadSource: leads.source,
+      leadCreatedAt: leads.createdAt,
+      qual: leads.qualification,
+      utmSource: leads.utmSource,
+      utmCampaign: leads.utmCampaign,
+      // Última nota escrita a mano (no la transcripción del chat), para recordar en qué quedó.
+      ultimaNota: sql<string | null>`(select c.body from lead_comments c where c.lead_id = ${leads.id} and c.body not like 'Conversación con el asistente:%' order by c.created_at desc limit 1)`,
       responsable: users.name,
     })
     .from(leadActivities)
@@ -124,7 +135,7 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
                   {items.map((t) => {
                     const tel = (t.leadPhone ?? "").replace(/\D/g, "");
                     return (
-                      <li key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-navy/15 px-4 py-3 last:border-b-0">
+                      <li key={t.id} className="flex flex-wrap items-start gap-x-4 gap-y-2 border-b border-navy/15 px-4 py-3 last:border-b-0">
                         <div className="w-full shrink-0 text-[13px] tabular-nums sm:w-44">
                           {t.dueAt ? (
                             <>
@@ -143,15 +154,39 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
                               {t.leadName ?? "Lead sin nombre"}
                             </Link>
                           </p>
-                          {t.note && <p className="mt-0.5 text-[13.5px] leading-snug text-ink">{t.note}</p>}
+                          {t.note && <p className="mt-0.5 text-[13.5px] leading-snug text-navy">{t.note}</p>}
+                          {/* Resumen del lead, para recordarlo sin abrir su ficha. */}
+                          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink">
+                            <span className="rounded-md px-1.5 py-0.5 text-[11.5px] font-semibold text-white" style={{ background: STATUS_META[t.leadStatus].color }}>
+                              {STATUS_LABELS[t.leadStatus]}
+                            </span>
+                            <span>
+                              {[
+                                t.qual?.interes && `Busca: ${t.qual.interes}`,
+                                t.qual?.propiedad,
+                                t.qual?.ubicacion,
+                                t.qual?.presupuesto && `Presupuesto: ${t.qual.presupuesto}`,
+                                t.qual?.perfil,
+                                `Llegó por ${canalOf({ source: t.leadSource, utmSource: t.utmSource, utmCampaign: t.utmCampaign })}${t.leadCreatedAt ? ` el ${fmtDate(t.leadCreatedAt)}` : ""}`,
+                                tel && fmtTel(tel),
+                                t.leadEmail,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </span>
+                          </div>
+                          {(t.ultimaNota || t.qual?.resumen || t.qual?.mensaje) && (
+                            <p className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-ink">
+                              <span className="font-semibold text-navy">{t.ultimaNota ? "Última nota: " : "Del lead: "}</span>
+                              {t.ultimaNota || t.qual?.resumen || t.qual?.mensaje}
+                            </p>
+                          )}
                           {equipo && <p className="mt-0.5 text-[12.5px] text-ink">Responsable: {t.responsable ?? "Sin asignar"}</p>}
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           {tel.length >= 10 && (
                             <>
-                              {/* En computadora "Llamar" no hace nada útil: se muestra el número para marcarlo. */}
-                              <span className="hidden text-[13px] font-semibold tabular-nums text-navy lg:inline">{fmtTel(tel)}</span>
-                              <a href={`tel:${tel}`} className="inline-flex h-10 items-center gap-1.5 rounded-lg border-2 border-navy/25 bg-white px-3 text-[13px] font-semibold text-navy lg:hidden">
+                              <a href={`tel:${tel}`} className="inline-flex h-10 items-center gap-1.5 rounded-lg border-2 border-navy/25 bg-white px-3 text-[13px] font-semibold text-navy hover:border-navy/50 sm:h-9">
                                 <Phone className="size-3.5" /> Llamar
                               </a>
                               <a
@@ -163,6 +198,19 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
                                 Enviar WhatsApp
                               </a>
                             </>
+                          )}
+                          {t.leadEmail && (
+                            // Abre Gmail en una pestaña nueva con un borrador dirigido al lead.
+                            <a
+                              href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(t.leadEmail)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold sm:h-9 ${
+                                t.type === "correo_enviado" ? "bg-navy text-white hover:bg-navy/90" : "border-2 border-navy/25 bg-white text-navy hover:border-navy/50"
+                              }`}
+                            >
+                              <Mail className="size-3.5" /> Enviar correo
+                            </a>
                           )}
                           {!soloLectura && <CompleteTaskButton id={t.id} />}
                         </div>
