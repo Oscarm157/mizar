@@ -55,7 +55,7 @@ export default function ConsentBanner() {
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-x-0 bottom-[4.5rem] z-[95] px-3 md:bottom-0 md:right-auto md:max-w-md md:px-6 md:pb-6"
+          className="fixed inset-x-0 bottom-3 z-[95] px-3 md:bottom-0 md:right-auto md:max-w-md md:px-6 md:pb-6"
         >
           <div className="flex flex-col gap-3 rounded-2xl border-2 border-line bg-white p-4 shadow-[0_18px_60px_-24px_rgba(10,16,32,0.35)]">
             <div className="text-[0.85rem] leading-snug text-ink">
