@@ -533,9 +533,9 @@ function operacionDe(
   if (e.includes("con posesi") || categoria === "entrega-inmediata") {
     return {
       nombre: "Compra-venta con posesión",
-      que: "Una compra-venta normal: firmas, la propiedad queda a tu nombre y te la entregan desocupada.",
+      que: "Una compra-venta tradicional: se formaliza ante notario, la propiedad queda a tu nombre y se entrega desocupada.",
       datos: [
-        { t: "Cuándo la recibes", d: "En cuanto se firma." },
+        { t: "Cuándo la recibes", d: "Al concluir el trámite de compra-venta ante notario. Tu asesor te indica el tiempo estimado." },
         { t: "Visita", d: "Sí, puedes conocerla por dentro con un asesor." },
       ],
     };

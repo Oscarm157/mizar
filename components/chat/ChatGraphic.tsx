@@ -142,7 +142,7 @@ function Mizar() {
     <Frame title="Mizar Credit: 3 formas de comprar" note="Más de 15 años vendiendo propiedades en todo México.">
       <ul className="divide-y divide-line">
         <Linea icon={<IconLote />} title="Terrenos a mensualidades" text="10% de enganche y el resto a meses, sin banco ni intereses." />
-        <Linea icon={<IconCasa />} title="Casas con entrega inmediata" text="Listas para vivir o rentar en cuanto se firma." />
+        <Linea icon={<IconCasa />} title="Casas con entrega inmediata" text="Listas para vivir o rentar, sin esperar obra ni juicio." />
         <Linea icon={<IconDescuento />} title="Cesiones de derechos" text="Propiedades de remate hipotecario, de contado y a menor precio." />
       </ul>
     </Frame>
@@ -217,7 +217,7 @@ function WideMizar() {
     <WideBox>
       <ul className="grid gap-3 md:grid-cols-3">
         <WideCard icon={<IconLote />} title="Terrenos a mensualidades" text="10% de enganche y el resto a meses, sin banco ni intereses." />
-        <WideCard icon={<IconCasa />} title="Casas con entrega inmediata" text="Listas para vivir o rentar en cuanto se firma." />
+        <WideCard icon={<IconCasa />} title="Casas con entrega inmediata" text="Listas para vivir o rentar, sin esperar obra ni juicio." />
         <WideCard icon={<IconDescuento />} title="Cesiones de derechos" text="Propiedades de remate hipotecario, de contado y a menor precio." />
       </ul>
     </WideBox>

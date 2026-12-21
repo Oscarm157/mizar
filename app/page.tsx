@@ -12,6 +12,7 @@ import Calculadora, { LOTES_VENADOS } from "@/components/site/Calculadora";
 import EstadosStrips from "@/components/site/EstadosStrips";
 import Faq from "@/components/site/Faq";
 import Aliados from "@/components/site/Aliados";
+import InfoTip from "@/components/site/InfoTip";
 import VideoButton from "@/components/site/VideoButton";
 import LeadForm from "@/components/site/LeadForm";
 import { ChatButton } from "@/components/site/HeroActions";
@@ -286,7 +287,15 @@ export default async function Home() {
           <section className="bg-surface py-12 sm:py-16">
             <div className="container-x">
               <SectionHead
-                title="Propiedades TOP"
+                title={
+                  <>
+                    Propiedades TOP
+                    <InfoTip
+                      label="Propiedades TOP"
+                      tip="Lo mejor del inventario: las oportunidades de inversión que nuestro equipo considera más atractivas hoy."
+                    />
+                  </>
+                }
                 sub="Nuestras mejores opciones a nivel nacional, elegidas por el equipo."
                 action={
                   <Link href="/top" className="btn-outline">
