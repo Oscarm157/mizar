@@ -74,10 +74,29 @@ export default async function AdminDashboard({
 
   const readOnly = isReadOnly(me.role);
 
-  const catalogGroups = CATEGORIAS.map((c) => ({
-    label: c.label,
-    count: properties.filter((p) => p.categoria === c.value).length,
-  }));
+  // Dos lecturas del mismo catálogo: cómo se vende (categoría) y qué es (tipo).
+  // Un terreno puede venderse como cesión o entrega inmediata, por eso se cuentan aparte.
+  const conteo = (items: { label: string; count: number }[]) =>
+    items.filter((g) => g.count > 0).sort((a, b) => b.count - a.count);
+  const TIPO_LABEL: Record<string, string> = {
+    casa: "Casas",
+    departamento: "Departamentos",
+    terreno: "Terrenos y lotes",
+    lote: "Terrenos y lotes",
+    edificio: "Edificios",
+  };
+  const porTipo = new Map<string, number>();
+  for (const p of properties) {
+    const l = TIPO_LABEL[p.tipo ?? ""] ?? "Otros";
+    porTipo.set(l, (porTipo.get(l) ?? 0) + 1);
+  }
+  const catalogSections = [
+    {
+      title: "Por forma de venta",
+      groups: conteo(CATEGORIAS.map((c) => ({ label: c.label, count: properties.filter((p) => p.categoria === c.value).length }))),
+    },
+    { title: "Por tipo de propiedad", groups: conteo([...porTipo].map(([label, count]) => ({ label, count }))) },
+  ];
 
   return (
     <main className="container-v space-y-5 py-10 sm:py-14">
@@ -111,7 +130,7 @@ export default async function AdminDashboard({
 
       <AgentTable byAgent={metrics.byAgent} />
 
-      <CatalogBand total={properties.length} groups={catalogGroups} />
+      <CatalogBand total={properties.length} sections={catalogSections} />
     </main>
   );
 }

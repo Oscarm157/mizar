@@ -147,6 +147,11 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
                           ) : (
                             <p className="text-ink">Sin fecha</p>
                           )}
+                          {!soloLectura && (
+                            <div className="mt-2 hidden sm:block">
+                              <CompleteTaskButton id={t.id} />
+                            </div>
+                          )}
                         </div>
                         <div className="min-w-[12rem] flex-1">
                           <p className="text-[14.5px] text-navy">
@@ -220,7 +225,11 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
                               <Mail className="size-3.5" /> Enviar correo
                             </a>
                           )}
-                          {!soloLectura && <CompleteTaskButton id={t.id} />}
+                          {!soloLectura && (
+                            <span className="sm:hidden">
+                              <CompleteTaskButton id={t.id} />
+                            </span>
+                          )}
                         </div>
                       </li>
                     );
