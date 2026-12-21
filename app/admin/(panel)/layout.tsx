@@ -24,7 +24,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         overdueCount={overdueCount}
         logoutAction={logout}
       />
-      <div className="lg:pl-64">{children}</div>
+      <div className="crm-main lg:pl-64">{children}</div>
     </div>
   );
 }
