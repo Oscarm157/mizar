@@ -17,6 +17,6 @@ export const canalSql = sql<string>`case
   when lower(coalesce(${leads.utmSource}, '')) = 'referido' then 'Referido'
   when lower(coalesce(${leads.utmSource}, '')) = 'oficina' then 'Visita a oficina'
   when ${leads.source} = 'manual' then 'Manual'
-  when coalesce(${leads.utmSource}, '') in ('', 'directo') then 'Directo'
+  when coalesce(${leads.utmSource}, '') in ('', 'directo') or lower(${leads.utmSource}) like '%vercel%' then 'Directo'
   else ${leads.utmSource}
 end`;
