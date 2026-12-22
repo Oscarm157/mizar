@@ -253,6 +253,29 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
               {p.slug === "los-venados" && (
                 <section className="mt-10">
+                  <h2 className="text-[1.3rem] font-bold text-navy">Tu terreno en 4 etapas</h2>
+                  <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {[
+                      ["Apartado", "Con $1,000 pesos", "Separas el lote que elegiste mientras reúnes el enganche."],
+                      ["Enganche", "10% del precio", "En un lote de 160 m² son 4,000 USD."],
+                      ["Financiamiento", "Hasta 120 meses", "Mensualidades fijas, sin intereses y sin banco."],
+                      ["Liquidación", "Escrituras tu terreno", "Al terminar de pagar, el lote se escritura a tu nombre."],
+                    ].map(([etapa, dato, nota], i) => (
+                      <li key={etapa} className="flex gap-3.5 rounded-2xl border-2 border-line bg-white px-4 py-4">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-navy font-display text-[1rem] font-bold text-white">{i + 1}</span>
+                        <div>
+                          <p className="text-[0.9rem] font-semibold text-ink">{etapa}</p>
+                          <p className="font-display text-[1.15rem] font-bold leading-tight text-accent-dark">{dato}</p>
+                          <p className="mt-1 text-[0.92rem] leading-snug text-ink">{nota}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
+              {p.slug === "los-venados" && (
+                <section className="mt-10">
                   <h2 className="text-[1.3rem] font-bold text-navy">Plano de lotificación</h2>
                   <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-ink">
                     218 lotes en 9 manzanas. La mayoría mide 160 m² (8 × 20 m); también hay lotes de 103 a 645 m².
@@ -282,6 +305,33 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 >
                   <FileText className="h-4 w-4" /> {p.brochureName || "Descargar ficha"}
                 </a>
+              )}
+
+              {p.slug === "los-venados" && (
+                <section className="mt-10">
+                  <h2 className="text-[1.3rem] font-bold text-navy">El terreno en video</h2>
+                  <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-ink">
+                    Tomas del terreno durante los trabajos de nivelación. Está a 15 minutos de Plaza Sendero.
+                  </p>
+                  <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-start">
+                    <video
+                      src="/video/los-venados-terreno-1.mp4"
+                      poster="/video/los-venados-terreno-1.jpg"
+                      controls
+                      playsInline
+                      preload="none"
+                      className="aspect-video w-full rounded-2xl border-2 border-line bg-black object-cover"
+                    />
+                    <video
+                      src="/video/los-venados-terreno-2.mp4"
+                      poster="/video/los-venados-terreno-2.jpg"
+                      controls
+                      playsInline
+                      preload="none"
+                      className="mx-auto aspect-[9/16] w-full max-w-[240px] rounded-2xl border-2 border-line bg-black object-cover sm:w-[200px]"
+                    />
+                  </div>
+                </section>
               )}
 
               {p.videoUrl && (

@@ -60,6 +60,10 @@ export const FAQ: FaqGroup[] = [
         a: "El precio del lote es su tamaño en m² por el precio por m². Das 10% de enganche y el resto lo pagas en mensualidades fijas directas con el desarrollador, hasta 120 meses (10 años). Sin buró ni banco de por medio.",
       },
       {
+        q: "¿Con cuánto aparto un lote en Los Venados?",
+        a: "Con $1,000 pesos apartas el lote que elegiste. Después das el 10% de enganche, pagas el resto hasta en 120 mensualidades y, al liquidar, escrituras tu terreno.",
+      },
+      {
         q: "¿Las mensualidades tienen intereses?",
         a: "No. Son mensualidades fijas sin intereses: lo que queda después del enganche se divide entre el número de meses que elijas, hasta 120.",
       },
@@ -69,7 +73,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: "¿Dónde está Los Venados?",
-        a: "En Tijuana, Baja California, sobre el Blvd. 2000, por la salida a Tecate (cerca de Rancho Casián). En la ficha del desarrollo está el mapa y el plano con todos los lotes.",
+        a: "En Tijuana, Baja California, sobre el Blvd. 2000, por la salida a Tecate (cerca de Rancho Casián), a 15 minutos de Plaza Sendero. En la ficha del desarrollo está el mapa y el plano con todos los lotes.",
       },
       {
         q: "¿Los lotes tienen escritura?",
