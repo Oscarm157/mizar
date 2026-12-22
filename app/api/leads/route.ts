@@ -197,7 +197,8 @@ export async function POST(req: Request) {
   }
 
   // Notificación por correo. Si no hay RESEND_API_KEY o destinatario, se omite sin romper.
-  const destinatarios = [process.env.LEAD_RECIPIENT, asig.email].filter((x): x is string => Boolean(x));
+  // Buzón de ventas que indicó el cliente; LEAD_RECIPIENT lo sustituye si se define.
+  const destinatarios = [process.env.LEAD_RECIPIENT || "ventasmizarmx@gmail.com", asig.email].filter((x): x is string => Boolean(x));
   if (destinatarios.length) {
     const rows = (
       [

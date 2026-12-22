@@ -1,11 +1,9 @@
 // Datos de contacto de Mizar (fuente única, client-safe). Los editables viven en
 // site_content y se superponen en lib/site-contact.ts.
-// TODO(cliente): confirmar teléfono; el sitio viejo mostraba 665 142 04 21 pero
-// el enlace marcaba 800 233 00 99.
+// Teléfono y WhatsApp confirmados por el cliente el 22 dic 2026: 665 142 04 21.
 export const CONTACT = {
   phoneDisplay: "665 142 04 21",
-  // WhatsApp de ventas en 10 dígitos: el que el cliente publica en sus banners y videos actuales
-  // (dic 2026). El enlace wa.link del sitio anterior apuntaba a otro número (561 942 8633).
+  // WhatsApp de ventas en 10 dígitos.
   whatsapp: "6651420421",
   whatsappFallback: "https://wa.link/rwuixw",
   email: "ventas@mizar.mx",
