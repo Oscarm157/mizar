@@ -309,32 +309,46 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
               {p.slug === "los-venados" && (
                 <section className="mt-10">
-                  <h2 className="text-[1.3rem] font-bold text-navy">El terreno en video</h2>
-                  <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-ink">
-                    Tomas del terreno durante los trabajos de nivelación. Está a 15 minutos de Plaza Sendero.
+                  <h2 className="text-[1.3rem] font-bold text-navy">Los Venados en video</h2>
+                  <p className="mt-2 text-[0.95rem] leading-relaxed text-ink">
+                    Una presentación y dos tomas del terreno durante los trabajos de nivelación.
                   </p>
-                  <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-start">
-                    <video
-                      src="/video/los-venados-terreno-1.mp4"
-                      poster="/video/los-venados-terreno-1.jpg"
-                      controls
-                      playsInline
-                      preload="none"
-                      className="aspect-video w-full rounded-2xl border-2 border-line bg-black object-cover"
-                    />
-                    <video
-                      src="/video/los-venados-terreno-2.mp4"
-                      poster="/video/los-venados-terreno-2.jpg"
-                      controls
-                      playsInline
-                      preload="none"
-                      className="mx-auto aspect-[9/16] w-full max-w-[240px] rounded-2xl border-2 border-line bg-black object-cover sm:w-[200px]"
-                    />
+                  {/* Una sola fila a la misma altura; en celular se desliza */}
+                  <div className="no-scrollbar -mx-5 mt-4 flex gap-3 overflow-x-auto px-5 sm:mx-0 sm:gap-4 sm:px-0">
+                    {[
+                      { src: p.videoUrl ?? "/video/los-venados.mp4", ratio: "aspect-[9/16]", label: "Presentación", dur: "0:37" },
+                      { src: "/video/los-venados-terreno-1.mp4", ratio: "aspect-[3/4] sm:aspect-auto", label: "Vista del terreno", dur: "0:11", grow: true },
+                      { src: "/video/los-venados-terreno-2.mp4", ratio: "aspect-[9/16]", label: "Recorrido a pie", dur: "0:29" },
+                    ].map((v) => (
+                      <figure key={v.src} className={`shrink-0 ${v.grow ? "sm:min-w-0 sm:flex-1" : ""}`}>
+                        <video
+                          src={v.src}
+                          poster={v.src.replace(/\.(mp4|webm)$/i, ".jpg")}
+                          controls
+                          playsInline
+                          preload="none"
+                          aria-label={v.label}
+                          className={`h-[340px] rounded-2xl border-2 border-line bg-black object-cover sm:h-[400px] ${v.ratio} ${v.grow ? "sm:w-full" : ""}`}
+                        />
+                        <figcaption className="mt-2 text-[0.9rem] font-semibold text-navy">
+                          {v.label} <span className="font-normal text-ink">· {v.dur}</span>
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl border-2 border-line bg-white px-4 py-3.5">
+                    <p className="text-[0.95rem] leading-snug text-ink">
+                      <span className="font-semibold text-navy">Blvd. 2000, salida a Tecate</span>
+                      <span className="max-sm:block"><span className="max-sm:hidden"> · </span>A 15 min de Plaza Sendero</span>
+                    </p>
+                    <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-primary justify-center max-sm:w-full">
+                      Pedir informes por WhatsApp
+                    </a>
                   </div>
                 </section>
               )}
 
-              {p.videoUrl && (
+              {p.videoUrl && p.slug !== "los-venados" && (
                 <section className="mt-10">
                   <h2 className="text-[1.3rem] font-bold text-navy">Recorrido en video</h2>
                   {/\.(mp4|webm)$/i.test(p.videoUrl) ? (
