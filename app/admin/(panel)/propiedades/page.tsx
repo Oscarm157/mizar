@@ -7,7 +7,8 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminPropiedades() {
+export default async function AdminPropiedades({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
+  const { ver } = await searchParams;
   const [properties, advisors, me] = await Promise.all([getAllProperties(), getAdvisorOptions(), getCurrentUser()]);
-  return <PropertyManager initialProperties={properties} advisors={advisors} showEstados={me?.role === "admin"} />;
+  return <PropertyManager initialProperties={properties} advisors={advisors} showEstados={me?.role === "admin"} verBorradores={ver === "borradores"} />;
 }

@@ -119,6 +119,21 @@ export const GUIA: GuiaTema[] = [
     ],
   },
   {
+    id: "excel",
+    grupo: "Propiedades y cotizaciones",
+    titulo: "Subir propiedades desde Excel",
+    intro: "Para dar de alta varias a la vez. Está en Propiedades, con el botón Subir desde Excel.",
+    href: "/admin/propiedades/importar",
+    roles: ["admin"],
+    pasos: [
+      { titulo: "Descarga la plantilla", texto: "Llena un renglón por propiedad. Las columnas naranjas son obligatorias; las azules pueden quedar vacías. Trae una hoja de ejemplo." },
+      { titulo: "Sube el archivo", texto: "Acepta Excel (.xlsx) y CSV. Todavía no se guarda nada." },
+      { titulo: "Agrega las fotos", texto: "Guarda las fotos de cada propiedad en una carpeta con el mismo nombre que escribiste en Clave de fotos, y elige la carpeta que las contiene a todas. Desde el celular agrégalas con el botón Fotos de cada propiedad." },
+      { titulo: "Revisa la lista", texto: "Primero salen las que tienen algo por corregir: cámbialo en el Excel y vuelve a subirlo. Toca las fotos para ver cuáles se acomodaron o quitar alguna.", lado: "arriba" },
+      { titulo: "Guarda", texto: "Como borrador solo las ve el equipo. Si eliges Publicar, aparecen en el sitio de inmediato.", lado: "arriba" },
+    ],
+  },
+  {
     id: "cotizador",
     grupo: "Propiedades y cotizaciones",
     titulo: "Cotizador de Los Venados",

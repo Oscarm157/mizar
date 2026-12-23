@@ -1,6 +1,6 @@
 // Genera las capturas de la guía del CRM y la posición de cada número.
 // Uso (con el sitio corriendo sobre una base con DATOS DE EJEMPLO, nunca producción):
-//   GUIA_URL=http://localhost:3200 GUIA_LEAD=<id> CRM_ADMIN_EMAIL=… CRM_ADMIN_PASSWORD=… node scripts/guia-capturas.js
+//   GUIA_URL=http://localhost:3200 GUIA_LEAD=<id> GUIA_EXCEL=<archivo.xlsx> CRM_ADMIN_EMAIL=… CRM_ADMIN_PASSWORD=… node scripts/guia-capturas.js
 const { chromium } = require("playwright");
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
@@ -36,6 +36,16 @@ const TEMAS = [
     [p.locator('button:has-text("Entregas inmediatas")').first(), p.locator('button:has-text("Lotes urbanizados")').first(), p.locator('button:has-text("Cesiones de derechos")').first()],
     p.locator(':text("Arrastra fotos aquí")').locator("xpath=.."),
     [p.locator('button:has-text("Guardar borrador")'), p.locator('button:has-text("Publicar")')]]],
+  // GUIA_EXCEL: plantilla llena con tres propiedades de ejemplo, una de ellas con un dato por corregir.
+  ["excel", "/admin/propiedades/importar", async (p) => {
+    await p.locator('input[aria-label="Archivo de Excel"]').setInputFiles(process.env.GUIA_EXCEL);
+    await p.waitForSelector("text=Revisa antes de guardar"); await p.waitForTimeout(900);
+    await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" })); await p.waitForTimeout(500);
+  }, { ...PANEL, height: 1010 }, (p) => [
+    p.locator('a:has-text("Descargar plantilla")'), p.locator('button:has-text("Cambiar archivo")'),
+    [p.locator('button:has-text("Fotos sueltas")'), p.locator('button:has-text("Elegir carpeta")')],
+    [p.locator('h2:has-text("Revisa antes")'), p.locator("ul.divide-y-2 li").last()],
+    p.locator('button:has-text("Guardar ")').last()]],
   ["cotizador", "/admin/cotizador", null, PANEL, (p) => [
     p.locator('input[placeholder="Nombre del cliente"]'), [p.locator("select").nth(0), p.locator("select").nth(1)],
     [p.locator(':text("Enganche (%)")').first(), p.locator("select").nth(2)],

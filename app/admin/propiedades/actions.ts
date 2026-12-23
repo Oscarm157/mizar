@@ -104,3 +104,16 @@ export async function saveEstadoAction(e: Estado): Promise<void> {
 export async function uploadEstadoPhoto(formData: FormData) {
   return uploadPropertyPhoto(formData);
 }
+
+// Importación desde Excel: cada propiedad se guarda por separado para poder
+// mostrar el avance; las páginas se refrescan una sola vez al terminar.
+export async function importPropertyAction(property: Property): Promise<{ id: string }> {
+  await requireAdmin();
+  const { id } = await createProperty(toDraft(property));
+  return { id };
+}
+
+export async function finishImportAction(): Promise<void> {
+  await requireAdmin();
+  revalidateAll();
+}

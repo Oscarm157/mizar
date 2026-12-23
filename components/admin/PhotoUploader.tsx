@@ -1,5 +1,6 @@
 "use client";
 
+import { reducirFoto } from "@/lib/reducir-foto";
 import { useEffect, useRef, useState, useLayoutEffect } from "react";
 import Image from "next/image";
 import { UploadCloud, Star, X, GripVertical, Loader2 } from "lucide-react";
@@ -67,7 +68,7 @@ export default function PhotoUploader({ photos, onChange }: Props) {
       try {
         const res = await fetch("/api/admin/property-photo", {
           method: "POST",
-          body: buildFormData(file),
+          body: buildFormData(await reducirFoto(file)),
         });
         if (!res.ok) throw new Error("upload");
         const { url } = (await res.json()) as { url: string };
@@ -78,7 +79,7 @@ export default function PhotoUploader({ photos, onChange }: Props) {
         // inservible (blob:) que quedaría roto al recargar.
         onChange(photosRef.current.filter((p) => p.id !== photo.id));
         URL.revokeObjectURL(photo.src);
-        alert(`No se pudo subir "${file.name}". Debe ser una imagen menor a 4.5MB.`);
+        alert(`No se pudo subir "${file.name}". Usa una imagen JPG o PNG e intenta de nuevo.`);
       } finally {
         mark(setUploading, photo.id, false);
       }

@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { Plus, Pencil, Trash2, Star, Check, ArrowLeft, Search, ExternalLink } from "lucide-react";
+import { Plus, Pencil, Trash2, Star, Check, ArrowLeft, Search, ExternalLink, FileSpreadsheet } from "lucide-react";
 import {
   CATEGORIAS,
   categoriaInfo,
@@ -41,12 +42,14 @@ export default function PropertyManager({
   advisors,
   startInForm = false,
   showEstados = false,
+  verBorradores = false,
 }: {
   initialProperties: Property[];
   advisors: AdvisorOption[];
   startInForm?: boolean;
   /** Muestra la pestaña Estados (solo administradores). */
   showEstados?: boolean;
+  verBorradores?: boolean;
 }) {
   const [list, setList] = useState<Property[]>(initialProperties);
   const [view, setView] = useState<View>(
@@ -54,7 +57,7 @@ export default function PropertyManager({
   );
   const [toast, setToast] = useState("");
   const [selectedCats, setSelectedCats] = useState<Set<string>>(new Set());
-  const [statusTab, setStatusTab] = useState<StatusTab>("all");
+  const [statusTab, setStatusTab] = useState<StatusTab>(verBorradores ? "draft" : "all");
   const [q, setQ] = useState("");
   const [isPending, startTransition] = useTransition();
   const reduce = useReducedMotion();
@@ -169,14 +172,25 @@ export default function PropertyManager({
             {list.filter((p) => p.destacado).length} TOP
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setView({ mode: "form", editingId: null })}
-          className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-[0.88rem] font-semibold text-white transition-colors hover:bg-brand-dark"
-        >
-          <Plus className="h-4 w-4" />
-          Agregar propiedad
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {showEstados && (
+            <Link
+              href="/admin/propiedades/importar"
+              className="inline-flex items-center gap-2 rounded-lg border-2 border-line bg-white px-4 py-2 text-[0.88rem] font-semibold text-navy transition-colors hover:bg-surface"
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              Subir desde Excel
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => setView({ mode: "form", editingId: null })}
+            className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-[0.88rem] font-semibold text-white transition-colors hover:bg-brand-dark"
+          >
+            <Plus className="h-4 w-4" />
+            Agregar propiedad
+          </button>
+        </div>
       </div>
 
       {/* Filtro por estado de publicación */}
