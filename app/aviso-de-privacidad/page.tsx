@@ -83,7 +83,7 @@ export default async function AvisoPrivacidadPage() {
 
             <H>Cookies y medición</H>
             <p>
-              Usamos cookies propias y de terceros (Google Analytics, Google Tag Manager y Meta) para medir el uso
+              Usamos cookies propias y de terceros (Google Analytics, Google Tag Manager, Meta y TikTok) para medir el uso
               del sitio y mejorar nuestras campañas. Las cookies de medición y publicidad solo se activan si las
               aceptas en el aviso de cookies; puedes cambiar tu decisión en cualquier momento borrando las cookies
               de tu navegador.

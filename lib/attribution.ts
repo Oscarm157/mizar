@@ -20,7 +20,10 @@ export function captureAttribution(): void {
   try {
     const params = new URLSearchParams(window.location.search);
     const lona = params.get("lona");
-    const src = params.get("utm_source");
+    // Sin UTM, el identificador que agrega cada red al clic basta para saber de dónde llegó.
+    const src =
+      params.get("utm_source") ??
+      (params.has("fbclid") ? "facebook" : params.has("ttclid") ? "tiktok" : params.has("gclid") ? "google" : null);
     if (!src && !lona) {
       // Sin parámetros: solo se registra el landing si no había nada.
       if (!localStorage.getItem(KEY)) {

@@ -7,6 +7,7 @@ import ContactoForm from "@/components/site/ContactoForm";
 import { ChatButton } from "@/components/site/HeroActions";
 import { CONTACT } from "@/lib/contact";
 import { getContact } from "@/lib/site-contact";
+import MapFrame from "@/components/propiedad-detalle/MapFrame";
 
 export const revalidate = 300;
 
@@ -63,7 +64,11 @@ export default async function ContactoPage() {
               <h2 className="mt-8 text-[1.15rem] font-semibold text-navy">Oficina</h2>
               <ul className="mt-4 grid gap-4">
                 {CONTACT.offices.map((o) => (
-                  <li key={o.city} className="rounded-2xl bg-surface p-5">
+                  <li key={o.city} className="overflow-hidden rounded-2xl border-2 border-line bg-white">
+                    <div className="h-64 border-b-2 border-line bg-surface sm:h-72">
+                      <MapFrame src={`https://maps.google.com/maps?q=${encodeURIComponent(o.address)}&z=16&output=embed`} title={`Mapa de la oficina en ${o.city}`} locked={false} />
+                    </div>
+                    <div className="p-5">
                     <p className="font-semibold text-navy">{o.city}</p>
                     <p className="mt-1.5 flex gap-2 text-[0.9rem] leading-relaxed text-ink">
                       <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-violet" /> {o.address}
@@ -76,6 +81,7 @@ export default async function ContactoPage() {
                     >
                       Cómo llegar
                     </a>
+                    </div>
                   </li>
                 ))}
               </ul>

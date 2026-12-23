@@ -74,7 +74,7 @@ export default function EditLayer({ children }: { children: React.ReactNode }) {
             Editando sitio
           </span>
           <span className="hidden text-[0.78rem] text-white/55 sm:inline">
-            Pasa el cursor sobre un texto o imagen
+            Haz clic en un texto o en Cambiar foto
           </span>
           <button
             onClick={exit}

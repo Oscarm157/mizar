@@ -13,8 +13,9 @@ import {
   ExternalLink,
   Menu,
   X,
-  MessageSquare, MessagesSquare, Calculator, ListChecks, Settings } from "lucide-react";
+  MessagesSquare, Calculator, ListChecks, Settings, BookOpen } from "lucide-react";
 import { Pencil } from "lucide-react";
+import { temaDePantalla } from "@/lib/guia";
 import Logo from "@/components/Logo";
 import { enterEditMode } from "@/app/admin/actions";
 
@@ -37,7 +38,6 @@ export function AppSidebar({
   showDashboard,
   showBlog,
   showUsers,
-  showFeedback,
   overdueCount = 0,
   logoutAction,
 }: {
@@ -45,12 +45,12 @@ export function AppSidebar({
   showDashboard: boolean;
   showBlog: boolean;
   showUsers: boolean;
-  showFeedback: boolean;
   overdueCount?: number;
   logoutAction: () => void;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const tema = temaDePantalla(pathname);
 
   const items: Item[] = [];
   if (showDashboard) items.push({ href: "/admin", label: "Dashboard", icon: LayoutDashboard });
@@ -61,7 +61,6 @@ export function AppSidebar({
   items.push({ href: "/admin/cotizador", label: "Cotizador", icon: Calculator });
   if (showBlog) items.push({ href: "/admin/blog", label: "Blog", icon: Newspaper });
   if (showUsers) items.push({ href: "/admin/configuracion", label: "Configuración", icon: Settings, also: ["/admin/usuarios"] });
-  if (showFeedback) items.push({ href: "/admin/feedback", label: "Comentarios del sitio", icon: MessageSquare });
 
   const panel = (
     <div className="flex h-full flex-col bg-navy text-white">
@@ -106,6 +105,17 @@ export function AppSidebar({
       </nav>
 
       <div className="border-t border-white/10 px-3 py-3">
+        {/* Abre la guía en el tema de la pantalla actual. */}
+        <Link
+          href={`/admin/guia${tema ? `?tema=${tema}` : ""}`}
+          onClick={() => setOpen(false)}
+          className={`mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.85rem] font-medium transition-colors ${
+            pathname === "/admin/guia" ? "bg-brand text-white" : "text-white/80 hover:bg-white/8 hover:text-white"
+          }`}
+        >
+          <BookOpen className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
+          Guía de uso
+        </Link>
         <Link
           href="/"
           className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.85rem] font-medium text-white/55 transition-colors hover:bg-white/8 hover:text-white"

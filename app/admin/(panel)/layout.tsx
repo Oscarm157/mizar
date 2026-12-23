@@ -20,7 +20,6 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         showDashboard={canViewDashboard(me.role)}
         showBlog={BLOG_ENABLED && canManageBlog(me.role)}
         showUsers={canManageUsers(me.role)}
-        showFeedback={me.role === "admin"}
         overdueCount={overdueCount}
         logoutAction={logout}
       />

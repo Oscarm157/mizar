@@ -1,0 +1,52 @@
+// Textos del inicio que se pueden cambiar desde "Editar sitio". Clave -> texto original.
+export const HOME_CONTENT: Record<string, string> = {
+  // Lámina 1
+  "home.nosotros.eyebrow": "Más de 15 años vendiendo propiedades en todo México",
+  "home.nosotros.title": "Tu terreno, casa o inversión, en un solo lugar",
+  "home.nosotros.sub":
+    "Contamos con varias formas de comprar: puedes apartar tu lote con 10% de enganche, estrenar casa sin esperar obra o invertir en cesiones de derechos a precio de remate.",
+  "home.comprar.title": "¿Cómo quieres comprar?",
+  "home.comprar.1.title": "Terrenos a mensualidades",
+  "home.comprar.1.text": "Aparta con 10% y paga a meses, sin banco ni intereses.",
+  "home.comprar.2.title": "Casas con entrega inmediata",
+  "home.comprar.2.text": "Listas para vivir o rentar, por debajo del precio de mercado.",
+  "home.comprar.3.title": "Cesiones de derechos",
+  "home.comprar.3.text": "Vienen de remates hipotecarios, por eso cuestan menos. De contado y ante notario.",
+  // Lámina 2: el número de propiedades se calcula solo y va entre los dos textos
+  "home.propiedades.eyebrow": "Propiedades en todo México",
+  "home.propiedades.antes": "Busca entre",
+  "home.propiedades.despues": "propiedades",
+  "home.propiedades.sub": "Casas, departamentos, terrenos y cesiones en todo México. Busca por ciudad o entra por categoría.",
+  "home.buscador.title": "¿Dónde buscas?",
+  // Lámina 3
+  "home.hero.eyebrow": "Desarrollo en Tijuana, Baja California",
+  "home.hero.title": "Tu terreno en Tijuana desde 10% de enganche",
+  "home.hero.sub": "Lotes con escritura y mensualidades fijas, directo con nosotros. Sin bancos, sin buró, sin intereses.",
+  "home.hero.foto": "",
+  "home.hero.foto.nota": "Vista aérea del terreno",
+  "home.hero.foto.pie": "218 lotes · Blvd. 2000, salida a Tecate",
+  // Secciones
+  "home.top.title": "Propiedades TOP",
+  "home.top.sub": "Nuestras mejores opciones a nivel nacional, elegidas por el equipo.",
+  "home.estados.title": "Propiedades por estado",
+  "home.estados.sub": "Tenemos propiedades en estos estados. Elige el tuyo y ve lo que hay disponible ahí.",
+  "home.venados.pre": "Desarrollo",
+  "home.venados.title": "Los Venados",
+  "home.venados.eyebrow": "Terrenos a mensualidades en Tijuana",
+  "home.venados.sub":
+    "218 lotes sobre el Blvd. 2000, por la salida a Tecate. Terreno con escritura, en una zona que está creciendo.",
+  "home.venados.foto": "",
+  "home.venados.foto.nota": "Vista aérea del terreno",
+  "home.venados.foto.pie": "Blvd. 2000, por la salida a Tecate",
+  "home.plan.title": "Arma tu plan de pagos en Los Venados",
+  "home.plan.sub": "Elige el tipo de lote, el enganche y el plazo. Te mandamos el plan de pagos exacto por WhatsApp.",
+  "home.aliados.title": "Trabaja con Mizar",
+  "home.aliados.sub": "Además de vender propiedades, colaboramos con dueños de terrenos y con brokers.",
+  "home.aliados.1.title": "¿Tienes un terreno?",
+  "home.aliados.1.text": "Evaluamos tu terreno y te proponemos el esquema más conveniente para comercializarlo.",
+  "home.aliados.2.title": "¿Eres broker?",
+  "home.aliados.2.text": "Ofrece nuestro inventario a tus clientes y recibe comisión por cada operación cerrada.",
+  "home.faq.title": "Preguntas frecuentes",
+  "home.cta.title": "¿Dudas? Te asesoramos sin costo",
+  "home.cta.sub": "Déjanos tus datos y un asesor te comparte disponibilidad, plano y el plan de pagos exacto.",
+};

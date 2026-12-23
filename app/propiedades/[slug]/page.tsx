@@ -39,6 +39,7 @@ import { getProperties, getPropertyBySlug, getPropertySlugs } from "@/lib/proper
 import { stateName } from "@/lib/mexicoStates";
 import { getContact } from "@/lib/site-contact";
 import { SITE } from "@/lib/site";
+import VerPropiedad from "@/components/analytics/VerPropiedad";
 
 export const revalidate = 300;
 
@@ -128,6 +129,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     <>
       <Navbar />
       <main className="pt-16 lg:pt-[4.5rem]" data-chat-context={p.title}>
+        <VerPropiedad slug={p.slug} titulo={p.title} categoria={p.categoria} precio={p.precio} moneda={p.moneda} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="container-x">
           <nav aria-label="Migas" className="flex flex-wrap items-center gap-1 py-4 text-[0.8rem] text-ink">

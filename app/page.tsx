@@ -16,10 +16,11 @@ import InfoTip from "@/components/site/InfoTip";
 import VideoButton from "@/components/site/VideoButton";
 import LeadForm from "@/components/site/LeadForm";
 import { ChatButton } from "@/components/site/HeroActions";
-import { EditableText } from "@/components/editable/Editable";
+import { EditableImage, EditableText } from "@/components/editable/Editable";
 import { CATEGORIAS, formatAmount, formatMoney, totalPrice } from "@/components/propiedades/data";
 import { CONTACT, telHref } from "@/lib/contact";
 import { contentMany } from "@/lib/content";
+import { HOME_CONTENT } from "@/lib/home-content";
 import { FAQ } from "@/lib/faq";
 import {
   getActiveEstados,
@@ -48,26 +49,14 @@ const PILARES = [
 
 export default async function Home() {
   const [c, venados, top, estados, catCounts] = await Promise.all([
-    contentMany({
-      "home.hero.eyebrow": "Nuevo: Los Venados, Tijuana",
-      "home.hero.title": "Tu terreno en Tijuana desde 10% de enganche",
-      "home.hero.sub":
-        "Lotes con escritura y mensualidades fijas, directo con nosotros. Sin bancos, sin buró, sin intereses.",
-      "home.identidad":
-        "Mizar Credit vende terrenos con financiamiento directo y propiedades con descuento en todo México: casas con entrega inmediata, desarrollos y cesiones de derechos.",
-      "home.venados.title": "Los Venados",
-      "home.venados.sub":
-        "218 lotes sobre el Blvd. 2000, por la salida a Tecate. Terreno con escritura, en una zona que está creciendo.",
-      "home.finder.title": "¿No sabes por dónde empezar?",
-      "home.finder.sub": "Contesta tres preguntas y te decimos cuántas opciones hay para ti.",
-      "home.cta.title": "¿Dudas? Te asesoramos sin costo",
-      "home.cta.sub": "Déjanos tus datos y un asesor te comparte disponibilidad, plano y el plan de pagos exacto.",
-    }),
+    contentMany(HOME_CONTENT),
     getPropertyBySlug("los-venados").catch(() => null),
     getFeaturedProperties(9).catch(() => []),
     getActiveEstados().catch(() => []),
     getCategoriaCounts().catch(() => ({}) as Record<string, number>),
   ]);
+
+  const t = (id: string, multiline = false) => <EditableText id={id} value={c[id]} multiline={multiline} />;
 
   const v = {
     m2: venados?.terrenoM2 ?? 160,
@@ -117,13 +106,12 @@ export default async function Home() {
             {/* 1. Quiénes somos y qué hacemos */}
             <div className="container-x grid h-full content-start gap-6 pb-8 pt-7 sm:content-normal sm:gap-7 sm:pt-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-36">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-[1.05rem] font-semibold text-accent sm:text-[1.25rem]">Más de 15 años vendiendo propiedades en todo México</p>
+                <p className="inline-flex items-center gap-1.5 text-[1.05rem] font-semibold text-accent sm:text-[1.25rem]">{t("home.nosotros.eyebrow")}</p>
                 <h1 className="mt-4 text-balance font-display text-[1.95rem] font-bold leading-[1.1] tracking-tight sm:text-[2.4rem] lg:text-[2.6rem]">
-                  Tu terreno, casa o inversión, en un solo lugar
+                  {t("home.nosotros.title")}
                 </h1>
                 <p className="mt-4 hidden max-w-xl sm:block text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">
-                  Contamos con varias formas de comprar: puedes apartar tu lote con 10% de enganche,
-                  estrenar casa sin esperar obra o invertir en cesiones de derechos a precio de remate.
+                  {t("home.nosotros.sub", true)}
                 </p>
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
                   <Link href="/propiedades" className="btn-accent justify-center">
@@ -149,17 +137,19 @@ export default async function Home() {
                   ))}
                 </dl>
               </div>
-              <LineasMizar />
+              <LineasMizar c={c} />
             </div>
 
             {/* 2. Las propiedades en general */}
             <div className="container-x grid h-full content-start gap-6 pb-8 pt-7 sm:content-normal sm:gap-7 sm:pt-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-36">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-[1.05rem] font-semibold text-accent sm:text-[1.25rem]">Propiedades en todo México</p>
+                <p className="inline-flex items-center gap-1.5 text-[1.05rem] font-semibold text-accent sm:text-[1.25rem]">{t("home.propiedades.eyebrow")}</p>
                 <h2 className="mt-4 text-balance font-display text-[1.95rem] font-bold leading-[1.1] tracking-tight sm:text-[2.4rem] lg:text-[2.6rem]">
-                  Busca entre {totalPublicadas > 0 && <span className="text-accent">{totalPublicadas} </span>}propiedades
+                  {t("home.propiedades.antes")}{" "}
+                  {totalPublicadas > 0 && <span className="text-accent">{totalPublicadas} </span>}
+                  {t("home.propiedades.despues")}
                 </h2>
-                <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">Casas, departamentos, terrenos y cesiones en todo México. Busca por ciudad o entra por categoría.</p>
+                <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">{t("home.propiedades.sub", true)}</p>
                 <ul className="mt-6 flex flex-wrap gap-2">
                   {CATEGORIAS.filter((cat) => (catCounts as Record<string, number>)[cat.value]).map((cat) => (
                     <li key={cat.value}>
@@ -181,7 +171,7 @@ export default async function Home() {
                 role="search"
                 className="flex flex-col rounded-3xl bg-white p-5 text-navy shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)] sm:p-7"
               >
-                <p className="font-display text-[1.15rem] font-bold leading-tight sm:text-[1.4rem]">¿Dónde buscas?</p>
+                <p className="font-display text-[1.15rem] font-bold leading-tight sm:text-[1.4rem]">{t("home.buscador.title")}</p>
                 <label className="relative mt-4 block">
                   <span className="sr-only">Ciudad, estado o desarrollo</span>
                   <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[1.1rem] w-[1.1rem] -translate-y-1/2 text-ink" />
@@ -215,13 +205,14 @@ export default async function Home() {
                 </div>
               </form>
                 {topItems.length >= 3 && (
-                  <ul className="mt-3 hidden grid-cols-3 gap-3 sm:grid">
+                  <ul className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
                     {topItems.slice(0, 3).map((p) => (
                       <li key={p.slug}>
-                        <Link href={`/propiedades/${p.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-white/10">
-                          <Image src={p.image} alt="" fill sizes="180px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                          <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-navy/90 to-transparent px-2.5 pb-2 pt-6 text-[0.8rem] font-semibold text-white">
-                            {p.title}
+                        <Link href={`/propiedades/${p.slug}`} className="group relative block aspect-[3/4] overflow-hidden rounded-2xl bg-white/10 sm:aspect-[4/5]">
+                          <Image src={p.image} alt="" fill sizes="(max-width: 1024px) 33vw, 200px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy via-navy/75 to-transparent px-2.5 pb-2.5 pt-10 text-white">
+                            <span className="block truncate text-[0.85rem] font-semibold">{p.title}</span>
+                            <span className="block truncate text-[0.78rem] text-white/85">{p.city}</span>
                           </span>
                         </Link>
                       </li>
@@ -235,13 +226,13 @@ export default async function Home() {
             <div className="container-x grid h-full content-start gap-6 pb-8 pt-7 sm:content-normal sm:gap-7 sm:pt-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-12 lg:pt-36">
               <div>
                 <p className="inline-flex items-center gap-1.5 text-[1.05rem] font-semibold text-accent sm:text-[1.25rem]">
-                  <MapPin className="h-4 w-4" /> Desarrollo en Tijuana, Baja California
+                  <MapPin className="h-4 w-4" /> {t("home.hero.eyebrow")}
                 </p>
                 <h2 className="mt-4 text-balance font-display text-[1.95rem] font-bold leading-[1.1] tracking-tight sm:text-[2.4rem] lg:text-[2.6rem]">
-                  <EditableText id="home.hero.title" value={c["home.hero.title"]} />
+                  {t("home.hero.title")}
                 </h2>
                 <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75 sm:text-[1.1rem]">
-                  <EditableText id="home.hero.sub" value={c["home.hero.sub"]} multiline />
+                  {t("home.hero.sub", true)}
                 </p>
                 <p className="mt-6 flex items-baseline gap-2 border-l-4 border-accent pl-4">
                   <span className="font-display text-[1.9rem] font-bold leading-none text-white sm:text-[2.25rem]">
@@ -265,18 +256,21 @@ export default async function Home() {
                   </Link>
                 </div>
               </div>
+              <div className="relative">
               <Link href={venadosHref} className="relative block aspect-[4/3] overflow-hidden rounded-3xl bg-white/10 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)]">
-                <Image src={venadosFoto} alt="Tijuana, Baja California" fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover" />
+                <Image src={c["home.hero.foto"] || venadosFoto} alt="Tijuana, Baja California" fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover" />
                 <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[0.9rem] font-bold text-navy">
                   <MapPin className="h-4 w-4 text-accent" /> Tijuana, B.C.
                 </span>
                 <span className="absolute right-4 top-4 rounded-md bg-navy/75 px-2 py-1 text-[0.75rem] font-medium text-white">
-                  Vista aérea del terreno
+                  {t("home.hero.foto.nota")}
                 </span>
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 to-transparent px-4 pb-4 pt-12 text-[0.95rem] font-semibold text-white">
-                  218 lotes · Blvd. 2000, salida a Tecate
+                  {t("home.hero.foto.pie")}
                 </span>
               </Link>
+              <EditableImage id="home.hero.foto" className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+              </div>
             </div>
           </HeroSlider>
 
@@ -289,14 +283,14 @@ export default async function Home() {
               <SectionHead
                 title={
                   <>
-                    Propiedades TOP
+                    {t("home.top.title")}
                     <InfoTip
                       label="Propiedades TOP"
                       tip="Lo mejor del inventario: las oportunidades de inversión que nuestro equipo considera más atractivas hoy."
                     />
                   </>
                 }
-                sub="Nuestras mejores opciones a nivel nacional, elegidas por el equipo."
+                sub={t("home.top.sub", true)}
                 action={
                   <Link href="/top" className="btn-outline">
                     Ver todas <ArrowRight className="h-4 w-4" />
@@ -313,8 +307,8 @@ export default async function Home() {
           <section className="py-14 sm:py-20">
             <div className="container-x">
               <SectionHead
-                title="Propiedades por estado"
-                sub="Tenemos propiedades en estos estados. Elige el tuyo y ve lo que hay disponible ahí."
+                title={t("home.estados.title")}
+                sub={t("home.estados.sub", true)}
                 action={
                   <Link href="/estados" className="btn-outline">
                     Ver todos los estados <ArrowRight className="h-4 w-4" />
@@ -331,7 +325,8 @@ export default async function Home() {
           <div className="container-x">
             <div className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-14">
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface lg:aspect-[5/4]">
-                <Image src={venadosFoto} alt="Vista aérea del terreno de Los Venados, en Tijuana" fill sizes="(max-width: 1024px) 100vw, 600px" className="object-cover" />
+                <EditableImage id="home.venados.foto" className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+                <Image src={c["home.venados.foto"] || venadosFoto} alt="Vista aérea del terreno de Los Venados, en Tijuana" fill sizes="(max-width: 1024px) 100vw, 600px" className="object-cover" />
                 <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-[0.8rem] font-semibold text-navy">
                   Tijuana, B.C.
                 </span>
@@ -340,8 +335,8 @@ export default async function Home() {
                 </span>
                 <span className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-2 bg-gradient-to-t from-navy/90 via-navy/55 to-transparent px-3 pb-3 pt-10">
                   <span className="text-white">
-                    <span className="block text-[0.95rem] font-bold leading-tight">Vista aérea del terreno</span>
-                    <span className="block text-[0.8rem] text-white/85">Blvd. 2000, por la salida a Tecate</span>
+                    <span className="block text-[0.95rem] font-bold leading-tight">{t("home.venados.foto.nota")}</span>
+                    <span className="block text-[0.8rem] text-white/85">{t("home.venados.foto.pie")}</span>
                   </span>
                   <VideoButton
                     src="/video/los-venados.mp4"
@@ -353,11 +348,11 @@ export default async function Home() {
               </div>
               <div>
                 <h2 className="font-display text-[1.9rem] font-bold leading-[1.1] tracking-tight text-navy sm:text-[2.5rem]">
-                  Desarrollo <EditableText id="home.venados.title" value={c["home.venados.title"]} />
+                  {t("home.venados.pre")} {t("home.venados.title")}
                 </h2>
-                <p className="mt-1.5 text-[1.05rem] font-semibold text-accent-dark">Terrenos a mensualidades en Tijuana</p>
+                <p className="mt-1.5 text-[1.05rem] font-semibold text-accent-dark">{t("home.venados.eyebrow")}</p>
                 <p className="mt-3 max-w-lg text-[1.02rem] leading-relaxed text-ink">
-                  <EditableText id="home.venados.sub" value={c["home.venados.sub"]} multiline />
+                  {t("home.venados.sub", true)}
                 </p>
                 <dl className="mt-6 divide-y divide-line border-y border-line">
                   {venadosFicha.map(([k, val]) => (
@@ -375,10 +370,10 @@ export default async function Home() {
 
             <div className="mt-14 sm:mt-20">
               <h2 className="font-display text-[1.75rem] font-bold leading-[1.15] tracking-tight text-navy sm:text-[2.25rem]">
-                Arma tu plan de pagos en Los Venados
+                {t("home.plan.title")}
               </h2>
               <p className="mb-6 mt-2 text-[0.98rem] text-ink">
-                Elige el tipo de lote, el enganche y el plazo. Te mandamos el plan de pagos exacto por WhatsApp.
+                {t("home.plan.sub", true)}
               </p>
               <Calculadora defaults={{ ...v, plusvaliaPct: venados?.plusvaliaPct ?? 4, titulo: "Los Venados", tipos: LOTES_VENADOS }} detalleCerrado />
             </div>
@@ -388,14 +383,14 @@ export default async function Home() {
         {/* ---------- DUEÑOS DE TERRENO Y BROKERS ---------- */}
         <section className="py-14 sm:py-20">
           <div className="container-x">
-            <Aliados />
+            <Aliados c={c} />
           </div>
         </section>
 
         {/* ---------- FAQ ---------- */}
         <section className="bg-surface py-14 sm:py-20">
           <div className="container-x max-w-4xl">
-            <SectionHead title="Preguntas frecuentes" />
+            <SectionHead title={t("home.faq.title")} />
             <Faq groups={FAQ} initial="terrenos" />
             <p className="mt-8 text-[0.95rem] text-ink">
               ¿No encuentras tu respuesta?{" "}
@@ -412,10 +407,10 @@ export default async function Home() {
             <div className="-mx-5 grid gap-8 bg-navy px-5 py-10 text-white sm:mx-0 sm:gap-10 sm:rounded-3xl sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-14 lg:p-14">
               <div>
                 <h2 className="text-balance font-display text-[1.75rem] font-bold leading-[1.15] tracking-tight sm:text-[2.25rem]">
-                  <EditableText id="home.cta.title" value={c["home.cta.title"]} />
+                  {t("home.cta.title")}
                 </h2>
                 <p className="mt-3 max-w-md text-[1rem] leading-relaxed text-white/75">
-                  <EditableText id="home.cta.sub" value={c["home.cta.sub"]} multiline />
+                  {t("home.cta.sub", true)}
                 </p>
                 <ul className="mt-7 space-y-3 text-[1rem]">
                   <li>

@@ -21,7 +21,7 @@ const csp = [
   // Beacons de analítica, verificación de Turnstile y subida/lectura de Vercel Blob.
   // PREVIEW_OPEN_CSP=1 abre connect-src a cualquier https/wss SOLO para revisar con
   // herramientas de anotación (Agentation) en el preview. NUNCA setear en producción.
-  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://stats.g.doubleclick.net https://analytics.tiktok.com https://connect.facebook.net https://www.facebook.com https://challenges.cloudflare.com https://*.blob.vercel-storage.com" +
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://stats.g.doubleclick.net https://googleads.g.doubleclick.net https://www.google.com https://*.tiktok.com https://*.facebook.com https://analytics.tiktok.com https://connect.facebook.net https://www.facebook.com https://challenges.cloudflare.com https://*.blob.vercel-storage.com" +
     (process.env.PREVIEW_OPEN_CSP === "1" ? " https: wss:" : ""),
   "object-src 'none'",
   "base-uri 'self'",

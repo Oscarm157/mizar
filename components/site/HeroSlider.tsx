@@ -1,6 +1,7 @@
 "use client";
 
 import { Children, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEdit } from "@/components/editable/EditLayer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // Carrusel del inicio. Usa el scroll horizontal nativo (scroll-snap), así en
@@ -20,6 +21,7 @@ export default function HeroSlider({
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [auto, setAuto] = useState(true);
+  const { editMode } = useEdit();
 
   const goTo = useCallback((i: number) => {
     const el = track.current;
@@ -39,12 +41,12 @@ export default function HeroSlider({
   }, []);
 
   useEffect(() => {
-    if (!auto || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!auto || editMode || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = window.setInterval(() => {
       if (!document.hidden) goTo(active + 1);
     }, 7000);
     return () => window.clearInterval(t);
-  }, [auto, active, goTo]);
+  }, [auto, editMode, active, goTo]);
 
   const stop = () => setAuto(false);
 

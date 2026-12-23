@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { EditableText } from "@/components/editable/Editable";
 
 // "¿Qué es Mizar Credit?" de un vistazo: una sola empresa inmobiliaria con tres líneas.
 
@@ -46,40 +47,35 @@ function Descuento() {
 const LINEAS = [
   {
     Dibujo: Lotes,
-    nombre: "Terrenos a mensualidades",
-    queEs: "Aparta con 10% y paga a meses, sin banco ni intereses.",
     href: "/desarrollos",
   },
   {
     Dibujo: Casa,
-    nombre: "Casas con entrega inmediata",
-    queEs: "Listas para vivir o rentar, por debajo del precio de mercado.",
     href: "/entregas-inmediatas",
   },
   {
     Dibujo: Descuento,
-    nombre: "Cesiones de derechos",
-    queEs: "Vienen de remates hipotecarios, por eso cuestan menos. De contado y ante notario.",
     href: "/cesiones",
   },
 ];
 
 /** Las tres líneas como diagrama: un tronco (la empresa) y tres ramas. Va en la primera lámina del inicio. */
-export default function LineasMizar() {
+export default function LineasMizar({ c }: { c: Record<string, string> }) {
+  const t = (id: string) => <EditableText id={id} value={c[id]} />;
   return (
     <div className="rounded-3xl bg-white p-5 text-navy shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)] sm:p-7">
-      <p className="mb-3 font-display text-[1.15rem] font-bold leading-tight sm:mb-4 sm:text-[1.4rem]">¿Cómo quieres comprar?</p>
+      <p className="mb-3 font-display text-[1.15rem] font-bold leading-tight sm:mb-4 sm:text-[1.4rem]">{t("home.comprar.title")}</p>
       <ol>
       {LINEAS.map((l, i) => (
-        <li key={l.nombre} className="border-t-2 border-line py-3 last:pb-0 sm:py-4">
+        <li key={l.href} className="border-t-2 border-line py-3 last:pb-0 sm:py-4">
           <Link href={l.href} className="group flex items-center gap-4 sm:gap-5">
             <l.Dibujo />
             <span className="min-w-0 flex-1">
               <span className="block text-[1.05rem] font-bold leading-snug text-navy sm:text-[1.15rem]">
                 <span className="mr-1.5 text-accent">{i + 1}.</span>
-                {l.nombre}
+                {t(`home.comprar.${i + 1}.title`)}
               </span>
-              <span className="mt-1 hidden text-[0.95rem] leading-snug text-ink sm:block">{l.queEs}</span>
+              <span className="mt-1 hidden text-[0.95rem] leading-snug text-ink sm:block">{t(`home.comprar.${i + 1}.text`)}</span>
             </span>
             <ArrowRight className="h-5 w-5 shrink-0 text-accent transition-transform group-hover:translate-x-1" />
           </Link>
