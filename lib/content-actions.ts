@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { put } from "@vercel/blob";
 import { db } from "./db";
 import { siteContent } from "./schema";
@@ -27,8 +27,8 @@ export async function saveContent(
       target: siteContent.key,
       set: { value: clean, type, updatedBy: me.id, updatedAt: new Date() },
     });
-  // expire:0 = invalidación inmediata para que el admin vea su cambio al refrescar.
-  revalidateTag(SITE_CONTENT_TAG, { expire: 0 });
+  // updateTag: invalidación inmediata, para que el admin vea su cambio al refrescar.
+  updateTag(SITE_CONTENT_TAG);
   // El tag solo tira el cache de datos; el HTML del home vive aparte (ISR).
   revalidatePath("/");
 }

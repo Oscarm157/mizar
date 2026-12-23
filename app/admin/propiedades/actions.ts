@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { put } from "@vercel/blob";
 import { requireAdmin } from "@/lib/crm-session";
 import {
@@ -33,7 +33,7 @@ function revalidateAll(slug?: string) {
   revalidatePath("/propiedades");
   revalidatePath("/estados", "layout");
   if (slug) revalidatePath(`/propiedades/${slug}`);
-  revalidateTag("catalogo", { expire: 0 });
+  updateTag("catalogo");
 }
 
 export async function createPropertyAction(property: Property): Promise<Property> {

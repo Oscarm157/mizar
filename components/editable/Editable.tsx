@@ -8,6 +8,13 @@ import { Pencil, ImagePlus, Loader2 } from "lucide-react";
 import { saveContent, uploadContentImage } from "@/lib/content-actions";
 import { useEdit } from "./EditLayer";
 
+// La primera recarga puede traer todavía la página anterior mientras se
+// regenera; la segunda ya trae el cambio.
+function refrescar(router: { refresh: () => void }) {
+  router.refresh();
+  window.setTimeout(() => router.refresh(), 1200);
+}
+
 // Texto editable in situ. Fuera de modo edición renderiza el string tal cual
 // (idéntico al original); en modo edición agrega outline + lápiz y un popover.
 export function EditableText({
@@ -24,15 +31,19 @@ export function EditableText({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
   const [saving, setSaving] = useState(false);
+  // Lo recién guardado se muestra de inmediato, sin esperar la recarga.
+  const [guardado, setGuardado] = useState<string | null>(null);
+  const actual = guardado ?? value;
 
-  if (!editMode) return <>{value}</>;
+  if (!editMode) return <>{actual}</>;
 
   async function save() {
     setSaving(true);
     try {
       await saveContent(id, draft);
+      setGuardado(draft.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim());
       setOpen(false);
-      router.refresh();
+      refrescar(router);
     } catch {
       alert("No se pudo guardar el cambio. Intenta de nuevo.");
     } finally {
@@ -46,12 +57,12 @@ export function EditableText({
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          setDraft(value);
+          setDraft(actual);
           setOpen(true);
         }}
         className="cursor-pointer rounded outline-dashed outline-1 outline-offset-2 outline-brand/60 transition-colors hover:bg-brand/10"
       >
-        {value}
+        {actual}
         <Pencil className="ml-1 inline h-[0.7em] w-[0.7em] -translate-y-[0.1em] text-brand" />
       </span>
 
@@ -135,7 +146,7 @@ export function EditableImage({
       fd.set("file", await reducirFoto(file));
       const { url } = await uploadContentImage(fd);
       await saveContent(id, url, "image");
-      router.refresh();
+      refrescar(router);
     } catch {
       alert("No se pudo subir la foto. Usa una imagen JPG o PNG e intenta de nuevo.");
     } finally {
