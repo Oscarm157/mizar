@@ -142,7 +142,7 @@ export default async function Corrida({ searchParams }: { searchParams: Promise<
               apartar.
             </p>
             <p className="mt-2 font-medium text-navy">
-              {contact.phoneDisplay} · {contact.email} · Oficinas en Tijuana y Aguascalientes
+              {contact.phoneDisplay} · {contact.email} · Oficina en Tijuana
             </p>
           </footer>
         </article>

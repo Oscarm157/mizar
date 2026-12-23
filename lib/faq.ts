@@ -26,7 +26,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: "¿Cuánta experiencia tienen?",
-        a: "Más de 15 años en el mercado inmobiliario y de carteras hipotecarias, con oficinas en Tijuana y Aguascalientes y propiedades en más de 20 ciudades.",
+        a: "Más de 15 años en el mercado inmobiliario y de carteras hipotecarias, con oficina en Tijuana y propiedades en más de 20 ciudades.",
       },
       {
         q: "Soy broker, ¿puedo trabajar con ustedes?",
@@ -41,8 +41,8 @@ export const FAQ: FaqGroup[] = [
         a: "En varios estados del país. En la sección Propiedades por estado ves cuáles son y cuántas propiedades hay en cada uno.",
       },
       {
-        q: "¿Dónde están sus oficinas?",
-        a: "En Tijuana (Torela Corporativo, Blvd. Agua Caliente 9955, piso 5) y en Aguascalientes (Sierra del Humo 214, Bosques del Prado Sur). También te atendemos por WhatsApp y por el chat del sitio.",
+        q: "¿Dónde está su oficina?",
+        a: "En Tijuana (Torela Corporativo, Blvd. Agua Caliente 9955, piso 5). También te atendemos por WhatsApp y por el chat del sitio.",
       },
       {
         q: "¿Cómo empiezo si me interesa una propiedad?",

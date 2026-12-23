@@ -15,11 +15,6 @@ export const CONTACT = {
       address: "Torela Corporativo, Blvd. Agua Caliente 9955, Piso 5, 22044 Tijuana, B.C.",
       maps: "https://goo.gl/maps/GvPJ5KNiJ1GNAYDy6",
     },
-    {
-      city: "Aguascalientes",
-      address: "Sierra del Humo 214, Bosques del Prado Sur, 20130 Aguascalientes, Ags.",
-      maps: "https://maps.app.goo.gl/UDN6rMfxL9y9Wy8MA",
-    },
   ],
   social: {
     facebook: "https://www.facebook.com/Mizarmx",

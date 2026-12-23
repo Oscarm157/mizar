@@ -134,13 +134,13 @@ export default async function Home() {
                   </ChatButton>
                 </div>
                 <p className="mt-5 border-l-4 border-accent pl-3 text-[0.95rem] font-semibold leading-snug sm:hidden">
-                  +20 ciudades · oficinas en Tijuana y Aguascalientes
+                  +20 ciudades · oficina en Tijuana
                 </p>
                 <dl className="mt-7 hidden max-w-lg grid-cols-3 gap-4 sm:grid border-l-4 border-accent pl-4">
                   {[
                     ["+15", "años de experiencia"],
                     ["+20", "ciudades"],
-                    ["2", "oficinas: Tijuana y Aguascalientes"],
+                    ["Tijuana", "oficina en Blvd. Agua Caliente"],
                   ].map(([n, t]) => (
                     <div key={t}>
                       <dd className="font-display text-[1.9rem] font-bold leading-none sm:text-[2.25rem]">{n}</dd>

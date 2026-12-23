@@ -12,7 +12,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Contacto",
-  description: "Habla con un asesor de Mizar Credit en Tijuana o Aguascalientes. WhatsApp, teléfono, correo o chat.",
+  description: "Habla con un asesor de Mizar Credit en Tijuana. WhatsApp, teléfono, correo o chat.",
   alternates: { canonical: "/contacto" },
 };
 
@@ -60,8 +60,8 @@ export default async function ContactoPage() {
                 </li>
               </ul>
 
-              <h2 className="mt-8 text-[1.15rem] font-semibold text-navy">Oficinas</h2>
-              <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <h2 className="mt-8 text-[1.15rem] font-semibold text-navy">Oficina</h2>
+              <ul className="mt-4 grid gap-4">
                 {CONTACT.offices.map((o) => (
                   <li key={o.city} className="rounded-2xl bg-surface p-5">
                     <p className="font-semibold text-navy">{o.city}</p>
