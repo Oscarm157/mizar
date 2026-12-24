@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 import Logo from "@/components/Logo";
 import Reveal from "@/components/Reveal";
+import BotonEnviar from "@/components/admin/BotonEnviar";
 import { labelClass, inputClass } from "@/components/admin/fieldStyles";
 import { login } from "../actions";
 
@@ -109,14 +110,22 @@ export default async function AdminLogin({
                   autoFocus
                   autoComplete="username"
                   className={inputClass}
-                  placeholder="tu@mizar.mx"
+                  placeholder="nombre@correo.com"
                 />
               </div>
 
               <div>
-                <label htmlFor="password" className={labelClass}>
-                  Contraseña
-                </label>
+                <div className="flex items-baseline justify-between gap-3">
+                  <label htmlFor="password" className={labelClass}>
+                    Contraseña
+                  </label>
+                  <Link
+                    href="/admin/login/recuperar"
+                    className="-my-2 py-2 text-[0.88rem] font-semibold text-navy underline underline-offset-4 hover:text-brand"
+                  >
+                    ¿Olvidaste tu contraseña?
+                  </Link>
+                </div>
                 <input
                   id="password"
                   name="password"
@@ -137,9 +146,9 @@ export default async function AdminLogin({
                 </p>
               )}
 
-              <button type="submit" className="btn-primary mt-1 h-11 w-full">
+              <BotonEnviar ocupado="Entrando…" className="mt-1">
                 Entrar
-              </button>
+              </BotonEnviar>
             </form>
 
             <p className="mt-8 border-t border-line pt-5 text-[0.78rem] text-ink/70">

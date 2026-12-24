@@ -7,7 +7,7 @@ import { siteContent } from "./schema";
 
 export const CRM_CONFIG_KEY = "crm.config";
 
-import { MODOS, CRM_CONFIG_DEFAULT, type CrmConfig, type ModoAsignacion } from "./crm-config-shared";
+import { MODOS, MENU_CRM, ordenMenu, CRM_CONFIG_DEFAULT, type CrmConfig, type ModoAsignacion } from "./crm-config-shared";
 export { MODOS, CRM_CONFIG_DEFAULT, type CrmConfig, type ModoAsignacion };
 
 export function normalizarConfig(raw: unknown): CrmConfig {
@@ -18,6 +18,7 @@ export function normalizarConfig(raw: unknown): CrmConfig {
   return {
     asignacion: {
       modo,
+      previo: modo !== "manual" ? modo : MODOS.some((m) => m.value === a.previo && m.value !== "manual") ? (a.previo as ModoAsignacion) : null,
       personaId: typeof a.personaId === "string" && a.personaId ? a.personaId : null,
       participantes: Array.isArray(a.participantes) ? a.participantes.filter((x) => typeof x === "string") : [],
       ultimoTurno: typeof a.ultimoTurno === "string" ? a.ultimoTurno : null,
@@ -25,12 +26,18 @@ export function normalizarConfig(raw: unknown): CrmConfig {
     zonas: Array.isArray(r.zonas)
       ? r.zonas
           .filter((z) => z && typeof z.texto === "string" && z.texto.trim() && typeof z.userId === "string" && z.userId)
-          .map((z) => ({ texto: z.texto.trim().slice(0, 80), userId: z.userId }))
+          .map((z) => ({ texto: z.texto.trim().slice(0, 80), userId: z.userId, activa: z.activa !== false }))
           .slice(0, 20)
       : [],
     tareaAuto: {
       activa: r.tareaAuto?.activa !== false,
       horas: Number.isFinite(horas) && horas >= 1 && horas <= 168 ? Math.round(horas) : 24,
+    },
+    avisoLead: r.avisoLead !== false,
+    avisoVencidas: r.avisoVencidas !== false,
+    menu: {
+      orden: ordenMenu(Array.isArray(r.menu?.orden) ? r.menu.orden : []),
+      ocultos: MENU_CRM.filter((m) => !m.fija && Array.isArray(r.menu?.ocultos) && r.menu.ocultos.includes(m.key)).map((m) => m.key),
     },
   };
 }

@@ -26,7 +26,7 @@ export default function AccordionSection({
   const reduce = useReducedMotion();
 
   return (
-    <div id={`sec-${step}`} className="scroll-mt-48 overflow-hidden rounded-xl border border-line bg-white">
+    <div id={`sec-${step}`} className="scroll-mt-48 overflow-hidden rounded-xl border-2 border-line bg-white">
       <button
         type="button"
         onClick={onToggle}

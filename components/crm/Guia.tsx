@@ -1,9 +1,17 @@
 "use client";
 
+import { PageHeader } from "@/components/crm/PageShell";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ExternalLink, Printer } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Building2, ExternalLink, Printer, Settings, Users } from "lucide-react";
 import type { GuiaImagen, GuiaMarca, GuiaPaso, GuiaTema } from "@/lib/guia";
+
+// Icono de cada sección del índice.
+const ICONO_GRUPO: Record<string, typeof Users> = {
+  "Atender clientes": Users,
+  "Propiedades y cotizaciones": Building2,
+  Administración: Settings,
+};
 
 const src = (id: string) => `/img/guia/${id}.webp`;
 
@@ -100,7 +108,10 @@ export function Guia({ temas, imagenes, inicial }: { temas: GuiaTema[]; imagenes
     setT(i);
     setPaso(p);
     window.history.replaceState(null, "", `/admin/guia?tema=${temas[i].id}`);
-    arriba.current?.scrollIntoView({ block: "nearest" });
+    // Sube al inicio del tema sin que la barra de pasos cambie de lugar.
+    const y = arriba.current?.getBoundingClientRect().top ?? 0;
+    const tope = window.innerWidth < 1024 ? 64 : 0;
+    if (y < tope) window.scrollBy(0, y - tope);
   };
 
   // La hoja para PDF se monta solo al pedirla y espera a que carguen las capturas.
@@ -123,27 +134,58 @@ export function Guia({ temas, imagenes, inicial }: { temas: GuiaTema[]; imagenes
     destino ? (
       <Link
         href={destino.href}
-        className={`shrink-0 items-center gap-2 rounded-lg border-2 border-line px-3.5 py-2 text-[0.88rem] font-semibold text-navy transition-colors hover:bg-surface ${cls}`}
+        className={`min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#b4501a] px-4 py-2 text-[0.92rem] font-semibold text-white transition-colors hover:bg-[#963f12] ${cls}`}
       >
         {destino.label} <ExternalLink className="h-4 w-4" />
       </Link>
     ) : null;
 
+  const anterior = () => (paso > 0 ? setPaso(paso - 1) : irA(t - 1, temas[t - 1].pasos.length - 1));
+  const siguiente = () => (fin ? irA(0) : ultimo ? irA(t + 1) : setPaso(paso + 1));
+  // Van siempre en el mismo lugar (arriba en computadora, abajo en celular) para
+  // avanzar con clics seguidos sin mover el cursor ni la pantalla.
+  const controles = (
+    <>
+      <button
+        type="button"
+        disabled={t === 0 && paso === 0}
+        onClick={anterior}
+        aria-label="Paso anterior"
+        className="grid min-h-11 w-12 shrink-0 cursor-pointer place-items-center rounded-lg border-2 border-line bg-white text-navy transition-colors hover:bg-surface disabled:cursor-default disabled:opacity-40"
+      >
+        <ArrowLeft className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        onClick={siguiente}
+        className="inline-flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2 text-[0.92rem] font-semibold text-white transition-colors hover:bg-brand-dark lg:w-[13.5rem] lg:flex-none"
+      >
+        <span className="truncate">{fin ? "Volver al inicio" : ultimo ? "Siguiente tema" : "Siguiente paso"}</span>
+        <ArrowRight className="h-4 w-4 shrink-0" />
+      </button>
+    </>
+  );
+
   const grupos = [...new Set(temas.map((x) => x.grupo))];
 
   return (
     <>
-      <div className="print:hidden">
-        <div ref={arriba} className="mb-5 flex scroll-mt-20 flex-wrap items-center justify-between gap-3">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">Guía de uso</h1>
+      <div className="pb-20 lg:pb-0 print:hidden">
+        <div>
+          <PageHeader
+            title="Guía de uso"
+            description="Cómo se hace cada cosa en el CRM, paso a paso."
+            actions={
           <button
             type="button"
             onClick={() => setHoja(true)}
             disabled={hoja}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-2 border-line bg-white px-3.5 py-2 text-[0.88rem] font-semibold text-navy transition-colors hover:bg-surface disabled:opacity-60"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-2 border-line bg-white min-h-11 px-3.5 text-[0.88rem] font-semibold text-navy transition-colors hover:bg-surface disabled:opacity-60"
           >
             <Printer className="h-4 w-4" /> {hoja ? "Preparando…" : "Guardar en PDF"}
           </button>
+            }
+          />
         </div>
 
         <label className="mb-4 block lg:hidden">
@@ -163,34 +205,49 @@ export function Guia({ temas, imagenes, inicial }: { temas: GuiaTema[]; imagenes
           </select>
         </label>
 
-        <div className="overflow-hidden rounded-2xl border-2 border-line bg-white lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
-          <nav aria-label="Temas de la guía" className="hidden border-r-2 border-line bg-surface p-3 lg:block">
-            {grupos.map((g) => (
-              <div key={g} className="mb-4 last:mb-0">
-                <p className="px-2.5 pb-1.5 text-[0.8rem] font-semibold text-ink">{g}</p>
-                <ul className="space-y-0.5">
-                  {temas.map((x, i) =>
-                    x.grupo === g ? (
-                      <li key={x.id}>
-                        <button
-                          type="button"
-                          onClick={() => irA(i)}
-                          aria-current={i === t ? "page" : undefined}
-                          className={`w-full cursor-pointer rounded-lg px-2.5 py-2 text-left text-[0.9rem] font-semibold leading-snug transition-colors ${
-                            i === t ? "bg-navy text-white" : "text-navy hover:bg-white"
-                          }`}
-                        >
-                          {x.titulo}
-                        </button>
-                      </li>
-                    ) : null
-                  )}
-                </ul>
-              </div>
-            ))}
+        <div ref={arriba} className="overflow-clip rounded-2xl border-2 border-line bg-white lg:grid lg:grid-cols-[14.5rem_minmax(0,1fr)]">
+          <nav aria-label="Temas de la guía" className="hidden border-r-2 border-line bg-white lg:block">
+            {grupos.map((g) => {
+              const Icono = ICONO_GRUPO[g] ?? BookOpen;
+              return (
+                <div key={g} className="border-b-2 border-line last:border-b-0">
+                  <p className="flex items-center gap-2.5 border-b-2 border-line bg-[#dde4f0] px-3 py-2.5 text-[0.92rem] font-bold leading-tight text-navy">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-white">
+                      <Icono className="h-4 w-4" strokeWidth={2} aria-hidden />
+                    </span>
+                    {g}
+                  </p>
+                  <ul className="my-2 ml-[1.6rem] mr-2 border-l-2 border-line pl-2">
+                    {temas.map((x, i) =>
+                      x.grupo === g ? (
+                        <li key={x.id}>
+                          <button
+                            type="button"
+                            onClick={() => irA(i)}
+                            aria-current={i === t ? "page" : undefined}
+                            className={`w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[0.88rem] leading-snug transition-colors ${
+                              i === t ? "bg-navy font-semibold text-white" : "font-medium text-ink hover:bg-surface hover:text-navy"
+                            }`}
+                          >
+                            {x.titulo}
+                          </button>
+                        </li>
+                      ) : null
+                    )}
+                  </ul>
+                </div>
+              );
+            })}
           </nav>
 
-          <section className="p-4 sm:p-6">
+          <section className="min-w-0">
+            <div className="sticky top-0 z-30 hidden items-center justify-between gap-4 border-b-2 border-line bg-surface px-6 py-3 lg:flex">
+              <p className="text-[0.95rem] font-semibold tabular-nums text-navy" aria-live="polite">
+                {`Paso ${paso + 1} de ${tema.pasos.length}`}
+              </p>
+              <div className="flex gap-2">{controles}</div>
+            </div>
+            <div className="p-4 sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 max-w-2xl">
                 <h2 className="hidden font-display text-[1.35rem] font-bold leading-tight text-navy lg:block">{tema.titulo}</h2>
@@ -198,8 +255,17 @@ export function Guia({ temas, imagenes, inicial }: { temas: GuiaTema[]; imagenes
               </div>
               {abrir("hidden lg:inline-flex")}
             </div>
+            {abrir("mt-3 flex justify-center lg:hidden")}
 
             <div className="mt-4 grid gap-3 lg:mt-5 xl:gap-5 xl:grid-cols-[minmax(0,1fr)_16rem]">
+                {/* Celular: solo el paso activo, arriba de la captura para leerlo sin bajar */}
+                <div className="flex gap-3 lg:hidden" aria-live="polite">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-[0.82rem] font-bold text-white">{paso + 1}</span>
+                  <p className="min-h-[5.5rem] min-w-0 pt-0.5 text-[0.95rem] leading-relaxed text-ink">
+                    <strong className="block font-semibold text-navy">{tema.pasos[paso].titulo}</strong>
+                    {tema.pasos[paso].texto}
+                  </p>
+                </div>
               <div className="min-w-0">
                 <div className="lg:hidden">
                   <Captura tema={tema} img={img} paso={paso} setPaso={setPaso} zoom={2.3} />
@@ -210,15 +276,7 @@ export function Guia({ temas, imagenes, inicial }: { temas: GuiaTema[]; imagenes
               </div>
 
               <div className="flex flex-col">
-                {/* Celular: solo el paso activo, pegado a la captura */}
-                <div className="mb-3 flex gap-3 lg:hidden" aria-live="polite">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-[0.82rem] font-bold text-white">{paso + 1}</span>
-                  <p className="min-h-[5.5rem] min-w-0 pt-0.5 text-[0.95rem] leading-relaxed text-ink">
-                    <strong className="block font-semibold text-navy">{tema.pasos[paso].titulo}</strong>
-                    {tema.pasos[paso].texto}
-                  </p>
-                </div>
-                <ol className="hidden lg:block order-2 mt-4 space-y-1.5 xl:order-1 xl:mt-0">
+                <ol className="mt-4 hidden space-y-1.5 lg:block xl:mt-0">
                   {tema.pasos.map((p, i) => (
                     <li key={p.titulo}>
                       <button
@@ -244,31 +302,17 @@ export function Guia({ temas, imagenes, inicial }: { temas: GuiaTema[]; imagenes
                     </li>
                   ))}
                 </ol>
-                <div className="order-1 flex gap-2 xl:order-2 xl:mt-4 xl:border-t-2 xl:border-line xl:pt-4">
-                  <button
-                    type="button"
-                    disabled={t === 0 && paso === 0}
-                    onClick={() => (paso > 0 ? setPaso(paso - 1) : irA(t - 1, temas[t - 1].pasos.length - 1))}
-                    aria-label="Paso anterior"
-                    className="grid min-h-11 w-12 cursor-pointer place-items-center rounded-lg border-2 border-line text-navy transition-colors hover:bg-surface disabled:cursor-default disabled:opacity-40"
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => (fin ? irA(0) : ultimo ? irA(t + 1) : setPaso(paso + 1))}
-                    className="inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-[0.9rem] font-semibold text-white transition-colors hover:bg-brand-dark"
-                  >
-                    <span className="truncate">
-                      {fin ? "Volver al inicio" : ultimo ? `Siguiente: ${temas[t + 1].titulo}` : "Siguiente paso"}
-                    </span>
-                    <ArrowRight className="h-4 w-4 shrink-0" />
-                  </button>
-                </div>
-                {abrir("order-3 mt-3 flex justify-center lg:hidden")}
               </div>
             </div>
+            </div>
           </section>
+        </div>
+
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t-2 border-line bg-white px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] lg:hidden">
+          <span className="shrink-0 pr-1 text-[0.88rem] font-semibold tabular-nums text-navy" aria-label={`Paso ${paso + 1} de ${tema.pasos.length}`}>
+            {`${paso + 1} de ${tema.pasos.length}`}
+          </span>
+          {controles}
         </div>
       </div>
 

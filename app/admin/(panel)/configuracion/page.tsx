@@ -6,7 +6,6 @@ import { getCurrentUser } from "@/lib/crm-session";
 import { canManageUsers } from "@/lib/crm-permissions";
 import { getCrmConfig } from "@/lib/crm-config";
 import { PageHeader } from "@/components/crm/PageShell";
-import { ConfigTabs } from "@/components/crm/ConfigTabs";
 import { ConfigForm } from "@/components/crm/ConfigForm";
 
 export const dynamic = "force-dynamic";
@@ -20,25 +19,24 @@ export default async function Configuracion() {
   const [cfg, equipo] = await Promise.all([
     getCrmConfig(),
     db
-      .select({ id: users.id, name: users.name, role: users.role, isDeveloper: users.isDeveloper })
+      .select({ id: users.id, name: users.name, role: users.role })
       .from(users)
-      .where(and(eq(users.active, true), inArray(users.role, ["admin", "agent"])))
+      .where(and(eq(users.active, true), eq(users.isDeveloper, false), inArray(users.role, ["admin", "agent"])))
       .orderBy(asc(users.name)),
   ]);
 
   return (
-    <main className="container-v py-10 sm:py-14">
-      <ConfigTabs actual="reglas" />
+    <main className="container-v py-6">
       <PageHeader
-        title="Configuración"
-        description="Reglas para que los leads se atiendan sin que alguien tenga que repartirlos a mano. Aplican a los leads que llegan del sitio: formularios y el chat de Mariana."
+        title="Reglas automáticas"
+        description="Todo lo que el CRM hace solo con los leads que llegan del sitio. Apaga lo que no usen; se puede volver a encender cuando quieran."
       />
       <ConfigForm
         inicial={cfg}
         equipo={equipo.map((u) => ({
           id: u.id,
           name: u.name,
-          rol: u.isDeveloper ? "Desarrollador" : u.role === "admin" ? "Administrador" : "Asesor de ventas",
+          rol: u.role === "admin" ? "Administrador" : "Asesor de ventas",
         }))}
       />
     </main>

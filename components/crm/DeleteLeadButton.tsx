@@ -15,7 +15,7 @@ export function DeleteLeadButton({ id }: { id: string }) {
           start(() => deleteLead(id));
       }}
       title="Eliminar lead"
-      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:border-[#be123c]/40 hover:text-[#be123c] disabled:opacity-60"
+      className="inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-line bg-white px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:border-[#be123c]/40 hover:text-[#be123c] disabled:opacity-60"
     >
       {pending ? (
         <Loader2 className="size-3.5 animate-spin" strokeWidth={2} />

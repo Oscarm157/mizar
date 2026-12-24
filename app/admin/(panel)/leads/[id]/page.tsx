@@ -120,7 +120,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
     : null;
 
   return (
-    <main className="container-v py-8 sm:py-12">
+    <main className="container-v py-6">
       <Link
         href="/admin/leads"
         className="inline-flex items-center gap-1 text-[13px] font-medium text-ink transition-colors hover:text-navy"
@@ -146,7 +146,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
                 </h1>
                 <SourceBadge source={lead.source} canal={canalOf(lead)} />
                 {!editable && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2 py-0.5 text-[12px] font-medium text-ink">
+                  <span className="inline-flex items-center gap-1 rounded-full border-2 border-line bg-surface px-2 py-0.5 text-[12px] font-medium text-ink">
                     <Lock className="size-3" strokeWidth={2} />
                     Solo lectura
                   </span>
@@ -193,7 +193,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
                 </a>
                 <a
                   href={`tel:${lead.phone}`}
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 text-[13.5px] font-semibold text-navy hover:border-navy/30 sm:flex-none"
+                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-line bg-white px-4 text-[13.5px] font-semibold text-navy hover:border-navy/30 sm:flex-none"
                 >
                   <Phone className="size-4" strokeWidth={2} />
                   Llamar

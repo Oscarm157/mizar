@@ -42,7 +42,7 @@ function NativeSelect({
         aria-label={ariaLabel}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 w-full appearance-none rounded-lg border border-line bg-white pl-3 pr-8 text-[12.5px] font-medium text-navy transition-colors hover:border-brand/40"
+        className="h-11 w-full appearance-none sm:h-10 rounded-lg border-2 border-line bg-white pl-3 pr-8 text-[14px] font-medium text-navy transition-colors hover:border-brand/40"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -83,7 +83,7 @@ export function DashboardFilters({
   return (
     <div className="flex flex-wrap items-center gap-2" data-pending={pending ? "" : undefined}>
       {/* control segmentado de rango */}
-      <div className="inline-flex rounded-lg border border-line bg-surface p-0.5">
+      <div className="inline-flex rounded-lg border-2 border-line bg-surface p-0.5">
         {RANGES.map((r) => {
           const on = r.value === range;
           return (
@@ -91,7 +91,7 @@ export function DashboardFilters({
               key={r.value}
               type="button"
               onClick={() => setParam("range", r.value === "30d" ? "" : r.value)}
-              className={`relative h-8 rounded-md px-3 text-[12.5px] font-medium transition-colors ${
+              className={`relative h-10 rounded-md sm:h-9 px-3 text-[14px] font-medium transition-colors ${
                 on ? "text-white" : "text-navy/70 hover:text-navy"
               }`}
             >
@@ -109,7 +109,7 @@ export function DashboardFilters({
       </div>
 
       {showAgent && (
-        <div className="w-[170px]">
+        <div className="w-full sm:w-[185px]">
           <NativeSelect
             ariaLabel="Agente"
             value={owner || "all"}
@@ -122,7 +122,7 @@ export function DashboardFilters({
         </div>
       )}
 
-      <div className="w-[160px]">
+      <div className="w-full sm:w-[180px]">
         <NativeSelect
           ariaLabel="Origen"
           value={source || "all"}

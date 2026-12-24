@@ -65,7 +65,7 @@ export function CoverImageInput({ defaultUrl = "", defaultPathname = "" }: Props
       <input type="hidden" name="coverUrl" value={url} />
       <input type="hidden" name="coverPathname" value={pathname} />
 
-      <div className="mb-3 inline-flex items-center gap-0.5 rounded-lg border border-line bg-surface p-0.5">
+      <div className="mb-3 inline-flex items-center gap-0.5 rounded-lg border-2 border-line bg-surface p-0.5">
         {(["upload", "url"] as Tab[]).map((t) => (
           <button
             key={t}
@@ -93,7 +93,7 @@ export function CoverImageInput({ defaultUrl = "", defaultPathname = "" }: Props
             transition={{ duration: 0.16 }}
           >
             {hasPreview ? (
-              <div className="flex items-center gap-3 rounded-xl border border-line bg-white p-2.5">
+              <div className="flex items-center gap-3 rounded-xl border-2 border-line bg-white p-2.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={url} alt="Portada" className="h-14 w-20 shrink-0 rounded-lg object-cover" />
                 <div className="min-w-0 flex-1">

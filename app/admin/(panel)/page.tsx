@@ -99,19 +99,20 @@ export default async function AdminDashboard({
   ];
 
   return (
-    <main className="container-v space-y-5 py-10 sm:py-14">
+    <main className="container-v py-6">
       <PageHeader
-        title="Resumen"
+        title="Dashboard"
         description={`Actividad de leads en ${RANGE_COPY[range]}.`}
         actions={<DashboardFilters agents={agents} showAgent />}
       >
         {readOnly && (
-          <span className="mt-2.5 inline-flex rounded-full border border-line bg-surface px-2.5 py-0.5 text-[11.5px] font-medium text-ink">
+          <span className="mt-2.5 inline-flex rounded-full border-2 border-line bg-surface px-2.5 py-0.5 text-[11.5px] font-medium text-ink">
             Solo lectura
           </span>
         )}
       </PageHeader>
 
+      <div className="space-y-5">
       <KpiCards totals={metrics.totals} />
 
       <CommercialKpis totals={metrics.totals} />
@@ -131,6 +132,7 @@ export default async function AdminDashboard({
       <AgentTable byAgent={metrics.byAgent} />
 
       <CatalogBand total={properties.length} sections={catalogSections} />
+      </div>
     </main>
   );
 }

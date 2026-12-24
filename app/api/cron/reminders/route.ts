@@ -1,7 +1,8 @@
-import { and, eq, inArray, isNotNull, isNull, lte } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { leadActivities, leads, users } from "@/lib/schema";
 import { ACTIVITY_TYPE_LABELS } from "@/lib/crm-status";
+import { getCrmConfig } from "@/lib/crm-config";
 import { sendEmail, escHtml as esc } from "@/lib/email";
 
 export const runtime = "nodejs";
@@ -27,6 +28,9 @@ export async function GET(req: Request) {
     return new Response("Unauthorized", { status: 401 });
   }
 
+  // Regla "Aviso de tareas vencidas" de /admin/configuracion.
+  if (!(await getCrmConfig()).avisoVencidas) return Response.json({ ok: true, desactivado: true });
+
   const due = await db
     .select({
       activityId: leadActivities.id,
@@ -40,9 +44,9 @@ export async function GET(req: Request) {
     })
     .from(leadActivities)
     .innerJoin(leads, eq(leadActivities.leadId, leads.id))
-    // El inner join con users descarta actividades cuyo dueño fue borrado
-    // (createdBy quedó null): no hay a quién avisar.
-    .innerJoin(users, eq(leadActivities.createdBy, users.id))
+    // Avisa a quien la programó; las automáticas no tienen autor y van al asesor
+    // del lead. Sin ninguno de los dos no hay a quién avisar.
+    .innerJoin(users, eq(users.id, sql`coalesce(${leadActivities.createdBy}, ${leads.assignedTo})`))
     .where(
       and(
         isNotNull(leadActivities.dueAt),

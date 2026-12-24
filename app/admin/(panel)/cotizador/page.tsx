@@ -11,5 +11,5 @@ export const metadata = {
 export default async function AdminCotizador() {
   const me = await getCurrentUser();
   if (!me) redirect("/admin/login");
-  return <Cotizador asesor={me.name} />;
+  return <Cotizador asesor={me.isDeveloper ? "" : me.name} />;
 }

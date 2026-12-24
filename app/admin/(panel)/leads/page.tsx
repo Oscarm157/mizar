@@ -103,7 +103,7 @@ export default async function LeadsList({
   const filtered = Boolean(opts.search || opts.owner || opts.source || status);
 
   return (
-    <main className="container-v py-10 sm:py-14">
+    <main className="container-v py-6">
       <PageHeader
         title="Leads"
         description={
@@ -113,7 +113,7 @@ export default async function LeadsList({
               {total === 1 ? "lead" : "leads"}
             </span>
             {readOnly && (
-              <span className="rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink">
+              <span className="rounded-md border-2 border-line bg-surface px-1.5 py-0.5 text-[12.5px] font-medium text-ink">
                 Solo lectura
               </span>
             )}
@@ -133,11 +133,11 @@ export default async function LeadsList({
               href={tabHref(t.key)}
               scroll={false}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors ${
-                on ? "bg-navy text-white" : "border border-line bg-white text-ink hover:text-navy"
+                on ? "bg-navy text-white" : "border-2 border-line bg-white text-ink hover:text-navy"
               }`}
             >
               {t.label}
-              <span className={`text-[11.5px] tabular-nums ${on ? "text-white/70" : "text-ink/60"}`}>
+              <span className={`text-[12.5px] tabular-nums ${on ? "text-white/70" : "text-ink"}`}>
                 {counts[t.key]}
               </span>
             </Link>
@@ -146,7 +146,7 @@ export default async function LeadsList({
       </div>
 
       {leads.length === 0 ? (
-        <div className="mt-6 flex flex-col items-center rounded-2xl border border-line bg-white px-6 py-16 text-center">
+        <div className="mt-6 flex flex-col items-center rounded-2xl border-2 border-line bg-white px-6 py-16 text-center">
           <span className="grid size-11 place-items-center rounded-xl bg-brand-light text-brand">
             <Inbox className="size-5" strokeWidth={1.5} />
           </span>
@@ -169,7 +169,7 @@ export default async function LeadsList({
                 <li key={lead.id}>
                   <Link
                     href={`/admin/leads/${lead.id}`}
-                    className="block rounded-2xl border border-line bg-white p-4 transition-colors active:bg-surface"
+                    className="block rounded-2xl border-2 border-line bg-white p-4 transition-colors active:bg-surface"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <span className="font-display text-[15px] font-semibold text-navy">
@@ -186,7 +186,7 @@ export default async function LeadsList({
                       {owner ? (
                         <OwnerChip name={owner.name} />
                       ) : (
-                        <span className="text-[12px] text-ink/60">Sin asignar</span>
+                        <span className="text-[12px] text-ink">Sin asignar</span>
                       )}
                       <span className="ml-auto text-[12px] tabular-nums text-ink/70">
                         {fmtDate(lead.createdAt)}
@@ -199,7 +199,7 @@ export default async function LeadsList({
           </ul>
 
           {/* Escritorio: tabla */}
-          <div className="mt-4 hidden overflow-hidden rounded-2xl border border-line sm:block">
+          <div className="mt-4 hidden overflow-hidden rounded-2xl border-2 border-line sm:block">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-left">
                 <thead>
@@ -238,7 +238,7 @@ export default async function LeadsList({
                             href={`/admin/leads/${lead.id}`}
                             className="flex items-center gap-2.5 before:absolute before:inset-0 before:content-['']"
                           >
-                            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-light text-[11px] font-semibold text-brand">
+                            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-light text-[12.5px] font-semibold text-brand">
                               {initials(lead.name)}
                             </span>
                             <span className="text-[14px] font-semibold text-navy transition-colors group-hover:text-brand">
@@ -259,7 +259,7 @@ export default async function LeadsList({
                           {owner ? (
                             <OwnerChip name={owner.name} />
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ink/60">
+                            <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ink">
                               <span className="size-1.5 rounded-full bg-line" />
                               Sin asignar
                             </span>
@@ -293,12 +293,12 @@ export default async function LeadsList({
                   <Link
                     href={buildHref({ page: String(page - 1) })}
                     scroll={false}
-                    className="rounded-lg border border-line bg-white px-3 py-1.5 text-[12.5px] font-medium text-navy transition-colors hover:bg-surface"
+                    className="rounded-lg border-2 border-line bg-white px-3 py-1.5 text-[12.5px] font-medium text-navy transition-colors hover:bg-surface"
                   >
                     Anterior
                   </Link>
                 ) : (
-                  <span className="rounded-lg border border-line bg-surface px-3 py-1.5 text-[12.5px] font-medium text-ink/40">
+                  <span className="rounded-lg border-2 border-line bg-surface px-3 py-1.5 text-[12.5px] font-medium text-ink/40">
                     Anterior
                   </span>
                 )}
@@ -309,12 +309,12 @@ export default async function LeadsList({
                   <Link
                     href={buildHref({ page: String(page + 1) })}
                     scroll={false}
-                    className="rounded-lg border border-line bg-white px-3 py-1.5 text-[12.5px] font-medium text-navy transition-colors hover:bg-surface"
+                    className="rounded-lg border-2 border-line bg-white px-3 py-1.5 text-[12.5px] font-medium text-navy transition-colors hover:bg-surface"
                   >
                     Siguiente
                   </Link>
                 ) : (
-                  <span className="rounded-lg border border-line bg-surface px-3 py-1.5 text-[12.5px] font-medium text-ink/40">
+                  <span className="rounded-lg border-2 border-line bg-surface px-3 py-1.5 text-[12.5px] font-medium text-ink/40">
                     Siguiente
                   </span>
                 )}

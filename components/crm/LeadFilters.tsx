@@ -30,7 +30,7 @@ const SORTS = [
 ];
 
 const selectCls =
-  "h-10 w-full rounded-lg border border-line bg-white px-3 text-[13px] text-navy outline-none transition-colors focus:border-brand";
+  "h-10 w-full rounded-lg border-2 border-line bg-white px-3 text-[13px] text-navy outline-none transition-colors focus:border-brand";
 
 export function LeadFilters({ owners, showOwner }: { owners: Owner[]; showOwner: boolean }) {
   const router = useRouter();
@@ -81,7 +81,7 @@ export function LeadFilters({ owners, showOwner }: { owners: Owner[]; showOwner:
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar nombre, correo o teléfono…"
-            className="h-10 w-full rounded-lg border border-line bg-white pl-10 pr-9 text-[14px] text-navy outline-none transition-colors focus:border-brand"
+            className="h-10 w-full rounded-lg border-2 border-line bg-white pl-10 pr-9 text-[14px] text-navy outline-none transition-colors focus:border-brand"
           />
           {search && (
             <button
@@ -96,10 +96,10 @@ export function LeadFilters({ owners, showOwner }: { owners: Owner[]; showOwner:
 
         <button
           onClick={() => setAdvanced((v) => !v)}
-          className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium transition-colors ${
+          className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border-2 px-3 text-[14px] font-medium transition-colors ${
             advanced
               ? "border-brand/40 bg-brand-light text-brand"
-              : "border-line bg-white text-ink hover:border-brand/40 hover:text-navy"
+              : "border-line bg-white text-navy hover:border-navy/50"
           }`}
         >
           <SlidersHorizontal className="size-3.5" />

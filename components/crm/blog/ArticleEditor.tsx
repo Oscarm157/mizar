@@ -33,7 +33,7 @@ function MarkdownField({
         <label className="text-[12.5px] font-medium text-ink/70" htmlFor={name}>
           {label}
         </label>
-        <div className="inline-flex items-center gap-0.5 rounded-lg border border-line bg-surface p-0.5">
+        <div className="inline-flex items-center gap-0.5 rounded-lg border-2 border-line bg-surface p-0.5">
           <button
             type="button"
             onClick={() => setMode("write")}
@@ -68,7 +68,7 @@ function MarkdownField({
 
       {mode === "preview" && (
         <div
-          className="overflow-y-auto rounded-xl border border-line bg-white px-4 py-3.5"
+          className="overflow-y-auto rounded-xl border-2 border-line bg-white px-4 py-3.5"
           style={{ minHeight: `${rows * 1.6}rem` }}
         >
           <MarkdownPreview>{value}</MarkdownPreview>
@@ -195,7 +195,7 @@ export function ArticleEditor({
                   defaultPathname={article.coverPathname ?? ""}
                 />
               </div>
-              <label className="flex items-start gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-[12.5px] leading-snug text-ink cursor-pointer">
+              <label className="flex items-start gap-2.5 rounded-xl border-2 border-line bg-surface px-3 py-2.5 text-[12.5px] leading-snug text-ink cursor-pointer">
                 <input
                   type="checkbox"
                   name="featured"

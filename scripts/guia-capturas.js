@@ -55,9 +55,13 @@ const TEMAS = [
     [p.locator('button:has-text("Este mes")'), p.locator("main select").last()],
     [p.locator(':text("Leads del periodo")').first(), p.locator(':text("De creación a cierre")').first()],
     [p.locator('h2:has-text("Tendencia")'), p.locator(':text("nuevos leads")').first().locator('xpath=../following::*[name()="svg"][1]')], [p.locator('h2:has-text("Embudo")'), p.locator(':text("Perdidos en el periodo")').first(), p.locator('h2:has-text("Embudo")').locator("xpath=..")]]],
-  ["reparto", "/admin/configuracion", null, { ...PANEL, height: 1010 }, (p) => [
-    [p.locator('label:has-text("Manual")').first(), p.locator('label:has-text("Al azar")').first()], p.locator('button:has-text("Agregar regla")'),
-    [p.locator('main :text("Plazo para contactarlo")').first(), p.locator("main select").last()], p.locator('button:has-text("Guardar cambios")')]],
+  ["reparto", "/admin/configuracion", async (p) => {
+    await p.click('button[aria-label="Regla: reparto de leads"]');
+    await p.click('label:has-text("Ana López")'); await p.waitForTimeout(500);
+  }, { ...PANEL, height: 1210 }, (p) => [
+    p.locator('button[aria-label="Regla: reparto de leads"]'),
+    [p.locator('label:has-text("Todo a una persona")').first(), p.locator('label:has-text("Luis Torres")')], p.locator('button:has-text("Agregar regla por zona")'),
+    p.locator('li:has(button[aria-label="Regla: tarea de primer contacto"])'), p.locator('button:has-text("Guardar cambios")')]],
   ["usuarios", "/admin/usuarios", async (p) => { await p.click('button:has-text("Agregar usuario")'); await p.waitForTimeout(500); }, { x: 256, y: 0, width: 1024, height: 800 }, (p) => [
     [p.locator('input[placeholder="Nombre completo"]'), p.locator('input[placeholder^="nombre@"]')], p.locator('input[placeholder^="664"]'),
     [p.locator('label:has-text("Asesor de ventas"), button:has-text("Asesor de ventas")').first(), p.locator('label:has-text("Solo"), label:has-text("Lector"), button:has-text("Lector")').last()],

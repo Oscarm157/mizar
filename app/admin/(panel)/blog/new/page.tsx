@@ -24,7 +24,7 @@ export default async function NewArticlePage() {
   const categories = await getDistinctCategories();
 
   return (
-    <main className="container-v py-10 sm:py-14">
+    <main className="container-v py-6">
       <Link
         href="/admin/blog"
         className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-ink/70 transition-colors hover:text-navy"

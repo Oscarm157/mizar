@@ -35,10 +35,9 @@ export function StatusBadge({ status }: { status: LeadStatus }) {
   const m = STATUS_META[status] ?? STATUS_META.new;
   return (
     <span
-      style={{ color: m.color, background: m.bg }}
-      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
+      style={{ background: m.color }}
+      className="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12.5px] font-semibold text-white"
     >
-      <span style={{ background: m.color }} className="size-1.5 rounded-full" />
       {STATUS_LABELS[status]}
     </span>
   );
@@ -55,11 +54,10 @@ export function SourceBadge({ source, canal }: { source: LeadSource; canal?: str
   const isForm = source === "form" || source === "chat";
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[11.5px] font-medium ${
-        isForm ? "bg-brand-light text-brand" : "border border-line bg-surface text-ink"
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12.5px] font-medium ${
+        isForm ? "bg-[#dde4f0] text-navy" : "border-2 border-line bg-white text-navy"
       }`}
     >
-      <span className={`size-1 rounded-full ${isForm ? "bg-brand" : "bg-ink/50"}`} />
       {SOURCE_LABELS[source]}
       {canal && canal !== "Manual" && canal !== SOURCE_LABELS[source] && (
         <span className="font-semibold">· {canal}</span>

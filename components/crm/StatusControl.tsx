@@ -75,7 +75,7 @@ export function StatusControl({
       </button>
 
       {open && (
-        <div className="absolute right-0 z-30 mt-1 w-full min-w-[180px] rounded-lg border border-line bg-white p-1 shadow-card">
+        <div className="absolute right-0 z-30 mt-1 w-full min-w-[180px] rounded-lg border-2 border-line bg-white p-1 shadow-card">
           {STATUS_ORDER.map((s) => {
             const sm = STATUS_META[s];
             return (

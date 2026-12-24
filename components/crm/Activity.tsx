@@ -183,7 +183,7 @@ function CompleteButton({
           router.refresh();
         })
       }
-      className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 py-1 text-[12px] font-medium text-navy transition-colors hover:border-brand hover:text-brand disabled:opacity-60"
+      className="mt-2 inline-flex items-center gap-1.5 rounded-lg border-2 border-line bg-white px-2.5 py-1 text-[12px] font-medium text-navy transition-colors hover:border-brand hover:text-brand disabled:opacity-60"
     >
       {pending ? <Loader2 className="size-3 animate-spin" strokeWidth={2} /> : <Check className="size-3" strokeWidth={2} />}
       Completar
@@ -276,7 +276,7 @@ export function Activity({
           <div className="mb-2 flex items-center justify-end">
             <MxClock />
           </div>
-          <div className="mb-3 flex gap-1 rounded-lg border border-line bg-surface p-1">
+          <div className="mb-3 flex gap-1 rounded-lg border-2 border-line bg-surface p-1">
             {(["programar", "registrar"] as const).map((m) => (
               <button
                 key={m}
@@ -324,7 +324,7 @@ export function Activity({
                       name="type"
                       value={type}
                       onChange={(e) => setType(e.target.value as FormType)}
-                      className="w-full rounded-lg border border-line bg-white px-3 py-2 text-[13.5px] text-navy outline-none transition-colors focus:border-brand"
+                      className="w-full rounded-lg border-2 border-line bg-white px-3 py-2 text-[13.5px] text-navy outline-none transition-colors focus:border-brand"
                     >
                       {ACTIVITY_TYPE_ORDER.map((t) => (
                         <option key={t} value={t}>
@@ -343,7 +343,7 @@ export function Activity({
                       type="datetime-local"
                       name="dueAt"
                       required
-                      className="w-full rounded-lg border border-line bg-white px-3 py-2 text-[13.5px] text-navy outline-none transition-colors focus:border-brand"
+                      className="w-full rounded-lg border-2 border-line bg-white px-3 py-2 text-[13.5px] text-navy outline-none transition-colors focus:border-brand"
                     />
                   </div>
                 </div>
@@ -353,7 +353,7 @@ export function Activity({
                       key={q.label}
                       type="button"
                       onClick={() => setQuickDate(q.days)}
-                      className="rounded-full border border-line bg-white px-2.5 py-1 text-[12px] font-medium text-ink transition-colors hover:border-brand hover:text-brand"
+                      className="rounded-full border-2 border-line bg-white px-2.5 py-1 text-[12px] font-medium text-ink transition-colors hover:border-brand hover:text-brand"
                     >
                       {q.label}
                     </button>
@@ -370,7 +370,7 @@ export function Activity({
                   name="type"
                   value={type}
                   onChange={(e) => setType(e.target.value as FormType)}
-                  className="w-full max-w-[280px] rounded-lg border border-line bg-white px-3 py-2 text-[13.5px] text-navy outline-none transition-colors focus:border-brand"
+                  className="w-full max-w-[280px] rounded-lg border-2 border-line bg-white px-3 py-2 text-[13.5px] text-navy outline-none transition-colors focus:border-brand"
                 >
                   <option value={NOTE_VALUE}>Nota libre</option>
                   {ACTIVITY_TYPE_ORDER.map((t) => (
@@ -397,7 +397,7 @@ export function Activity({
                       ? "Con qué propósito, qué acordaron, qué preparar."
                       : "Deja constancia de lo que ya pasó."
                   }
-                  className="w-full resize-y rounded-lg border border-line bg-white px-3 py-2 text-[14px] leading-relaxed text-navy outline-none transition-colors focus:border-brand"
+                  className="w-full resize-y rounded-lg border-2 border-line bg-white px-3 py-2 text-[14px] leading-relaxed text-navy outline-none transition-colors focus:border-brand"
                 />
               </div>
               <SendButton label={mode === "programar" ? "Programar" : "Agregar"} />
@@ -458,7 +458,7 @@ export function Activity({
         </div>
       ) : (
         editable && (
-          <p className="mb-6 rounded-lg border border-dashed border-line px-3.5 py-3 text-[13px] text-ink">
+          <p className="mb-6 rounded-lg border-2 border-dashed border-line px-3.5 py-3 text-[13px] text-ink">
             Sin acciones pendientes. Programa la siguiente para no perder el seguimiento.
           </p>
         )
@@ -501,7 +501,7 @@ export function Activity({
                     </p>
                   )}
                   {e.isNote ? (
-                    <div className="rounded-lg border border-line bg-surface px-3.5 py-2.5">
+                    <div className="rounded-lg border-2 border-line bg-surface px-3.5 py-2.5">
                       <div className="mb-1 flex items-center gap-1.5">
                         <span className="grid size-5 place-items-center rounded-full bg-navy text-[9px] font-semibold text-white">
                           {initials(e.authorName)}
@@ -515,7 +515,7 @@ export function Activity({
                       <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-navy">{e.detail}</p>
                     </div>
                   ) : e.isActivity ? (
-                    <div className="rounded-lg border border-line bg-surface px-3.5 py-2.5">
+                    <div className="rounded-lg border-2 border-line bg-surface px-3.5 py-2.5">
                       <div className="mb-1 flex flex-wrap items-center gap-1.5">
                         <span className="grid size-5 place-items-center rounded-full bg-navy text-[9px] font-semibold text-white">
                           {initials(e.authorName)}

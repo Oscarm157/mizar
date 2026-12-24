@@ -78,7 +78,7 @@ export function Modal({
               exit={{ opacity: 0, y: 8, scale: 0.985 }}
               transition={{ type: "spring", stiffness: 360, damping: 30 }}
               style={{ maxWidth }}
-              className="w-full rounded-2xl border border-line bg-white p-6 shadow-card-float"
+              className="w-full rounded-2xl border-2 border-line bg-white p-6 shadow-card-float"
               onMouseDown={(e) => e.stopPropagation()}
             >
               {title && (

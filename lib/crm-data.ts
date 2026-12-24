@@ -181,12 +181,12 @@ export async function getOverdueActivityCount(viewer: { id: string; role: UserRo
   return rows[0]?.c ?? 0;
 }
 
-/** Usuarios activos para los selectores de responsable. */
+/** Usuarios activos para los selectores de responsable. El desarrollador no participa en ventas. */
 export async function getActiveUsers() {
   return db
     .select({ id: users.id, name: users.name })
     .from(users)
-    .where(eq(users.active, true))
+    .where(and(eq(users.active, true), eq(users.isDeveloper, false)))
     .orderBy(asc(users.name));
 }
 

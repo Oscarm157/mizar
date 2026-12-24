@@ -88,7 +88,7 @@ export function Funnel({ funnel }: { funnel: DashboardMetrics["funnel"] }) {
             </p>
           )}
 
-          <div className="mt-auto rounded-lg border border-line bg-surface px-3 py-2.5">
+          <div className="mt-auto rounded-lg border-2 border-line bg-surface px-3 py-2.5">
             <div className="flex items-baseline justify-between gap-3">
               <span className="flex items-baseline gap-1.5">
                 <span
@@ -142,7 +142,7 @@ function Bar({
         </span>
         <span className="flex shrink-0 items-baseline gap-1.5 tabular-nums">
           <span className="font-semibold text-navy">{reached}</span>
-          {value > 0 && <span className="text-[11.5px] text-ink">{fmtMoney(value)}</span>}
+          {value > 0 && <span className="text-[12.5px] text-ink">{fmtMoney(value)}</span>}
         </span>
       </div>
       <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-track">
@@ -183,7 +183,7 @@ function Step({
       <span className="h-4 w-px shrink-0 bg-line" />
       {pct !== null && (
         <motion.span
-          className="truncate text-[11.5px] text-ink"
+          className="truncate text-[12.5px] text-ink"
           title={`${pct}% pasó de ${from} a ${to}`}
           initial={{ opacity: reduce ? 1 : 0 }}
           animate={{ opacity: 1 }}

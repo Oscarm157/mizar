@@ -75,7 +75,7 @@ export function Files({
       {editable && (
         <>
           <label
-            className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-surface px-3 py-3 text-[13.5px] font-semibold text-navy transition-colors hover:border-navy/30 hover:bg-white ${
+            className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line bg-surface px-3 py-3 text-[13.5px] font-semibold text-navy transition-colors hover:border-navy/30 hover:bg-white ${
               busy ? "pointer-events-none opacity-60" : ""
             }`}
           >
@@ -94,7 +94,7 @@ export function Files({
 
       {files.length > 0 && (
         <ul
-          className={`${editable ? "mt-4" : ""} divide-y divide-line overflow-hidden rounded-xl border border-line`}
+          className={`${editable ? "mt-4" : ""} divide-y divide-line overflow-hidden rounded-xl border-2 border-line`}
         >
           {files.map((f) => (
             <li

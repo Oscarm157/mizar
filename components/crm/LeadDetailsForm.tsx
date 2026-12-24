@@ -36,7 +36,7 @@ const mxn = new Intl.NumberFormat("es-MX", {
 });
 
 const inputCls =
-  "w-full rounded-lg border border-line bg-white px-3 py-2 text-[14px] text-navy outline-none transition-colors focus:border-brand";
+  "w-full rounded-lg border-2 border-line bg-white px-3 py-2 text-[14px] text-navy outline-none transition-colors focus:border-brand";
 const labelCls = "mb-1 block text-[12.5px] font-medium text-ink";
 const legendCls = "mb-3 text-[13.5px] font-semibold text-navy";
 
@@ -93,7 +93,7 @@ export function LeadDetailsForm({
           <div className="mb-3 flex justify-end">
             <button
               onClick={() => setEditing(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-navy transition-colors hover:bg-surface"
+              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-line bg-white px-3 py-1.5 text-[13px] font-medium text-navy transition-colors hover:bg-surface"
             >
               <Pencil className="size-3.5" strokeWidth={2} />
               Editar
@@ -221,7 +221,7 @@ export function LeadDetailsForm({
         <button
           type="button"
           onClick={() => setEditing(false)}
-          className="rounded-lg border border-line bg-white px-3.5 py-2 text-[13px] font-medium text-navy transition-colors hover:bg-surface"
+          className="rounded-lg border-2 border-line bg-white px-3.5 py-2 text-[13px] font-medium text-navy transition-colors hover:bg-surface"
         >
           Cancelar
         </button>

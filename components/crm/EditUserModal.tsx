@@ -8,7 +8,7 @@ import { Overlay, RolePicker } from "@/components/crm/AddUserModal";
 
 const labelCls = "mb-1.5 block text-[0.82rem] font-semibold text-navy";
 const inputCls =
-  "w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[0.92rem] text-navy placeholder:text-ink/50 outline-none transition-colors focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15";
+  "w-full rounded-lg border-2 border-line bg-surface px-3.5 py-2.5 text-base sm:text-[0.92rem] text-navy placeholder:text-ink/50 outline-none transition-colors focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15";
 
 type EditUser = { id: string; name: string; email: string; role: UserRole; phone?: string | null };
 
@@ -102,7 +102,7 @@ export function UserRowActions({
       <EditUserModal user={user} />
 
       {temp ? (
-        <span className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-2.5 py-1.5">
+        <span className="inline-flex items-center gap-2 rounded-lg border-2 border-line bg-surface px-2.5 py-1.5">
           <code className="text-[0.8rem] font-medium tabular-nums text-navy">{temp}</code>
           <button
             type="button"

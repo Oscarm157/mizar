@@ -74,7 +74,7 @@ export function KpiCards({ totals }: { totals: DashboardMetrics["totals"] }) {
   ];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-[#cdd6e6] shadow-[0_1px_2px_rgba(16,32,58,0.05),0_12px_26px_-16px_rgba(16,32,58,0.18)]">
+    <div className="overflow-hidden rounded-2xl border-2 border-line bg-[#cdd6e6] shadow-[0_1px_2px_rgba(16,32,58,0.05),0_12px_26px_-16px_rgba(16,32,58,0.18)]">
       <div className="grid grid-cols-2 gap-px sm:grid-cols-3 xl:grid-cols-5">
         {cards.map((c, i) => {
           const sizeCls =

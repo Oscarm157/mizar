@@ -10,7 +10,6 @@ import Reveal from "@/components/Reveal";
 import { AddUserModal } from "@/components/crm/AddUserModal";
 import { UserRowActions } from "@/components/crm/EditUserModal";
 import { PageHeader } from "@/components/crm/PageShell";
-import { ConfigTabs } from "@/components/crm/ConfigTabs";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -25,9 +24,9 @@ const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 const ROLE_CHIP: Record<UserRole, string> = {
-  admin: "border border-brand/30 bg-brand-light text-brand",
-  agent: "border border-line bg-surface text-ink",
-  viewer: "border border-line bg-surface text-ink/70",
+  admin: "bg-navy text-white",
+  agent: "bg-[#2c4c8f] text-white",
+  viewer: "bg-[#5b6678] text-white",
 };
 
 const AVATAR_COLOR: Record<UserRole, string> = {
@@ -46,8 +45,8 @@ export default async function AdminUsuarios() {
 
   if (!canManageUsers(me.role)) {
     return (
-      <main className="container-v py-10 sm:py-14">
-        <div className="flex items-center gap-4 rounded-2xl border border-line bg-white p-6">
+      <main className="container-v py-6">
+        <div className="flex items-center gap-4 rounded-2xl border-2 border-line bg-white p-6">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-light text-brand">
             <ShieldAlert className="h-5 w-5" />
           </span>
@@ -81,8 +80,7 @@ export default async function AdminUsuarios() {
   const adminCount = all.filter((u) => u.role === "admin").length;
 
   return (
-    <main className="container-v py-10 sm:py-14">
-      <ConfigTabs actual="usuarios" />
+    <main className="container-v py-6">
       <PageHeader
         eyebrow="Equipo"
         title="Usuarios"
@@ -91,7 +89,7 @@ export default async function AdminUsuarios() {
       />
 
       <Reveal className="mt-0" delay={0.05}>
-        <div className="overflow-hidden rounded-2xl border border-line bg-white">
+        <div className="overflow-hidden rounded-2xl border-2 border-line bg-white">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left">
               <thead>
@@ -123,7 +121,7 @@ export default async function AdminUsuarios() {
                           <span className="flex items-center gap-1.5">
                             <span className="text-[0.9rem] font-semibold text-navy">{u.name}</span>
                             {isSelf && (
-                              <span className="rounded border border-line px-1 py-px text-[0.62rem] font-medium text-ink">
+                              <span className="rounded border-2 border-line px-1 py-px text-[0.62rem] font-medium text-ink">
                                 tú
                               </span>
                             )}

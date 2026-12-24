@@ -24,7 +24,7 @@ export function UpcomingActivities({ items, now }: { items: UpcomingActivityRow[
           <h2 className="font-display text-[15px] font-semibold text-navy">Próximas actividades</h2>
           <p className="mt-1 text-[12px] text-ink">Llamadas, reuniones, visitas y tareas con fecha</p>
         </div>
-        <CalendarClock className="size-4 shrink-0 text-ink/50" strokeWidth={1.75} />
+        <CalendarClock className="size-4 shrink-0 text-ink" strokeWidth={1.75} />
       </div>
 
       {items.length === 0 ? (

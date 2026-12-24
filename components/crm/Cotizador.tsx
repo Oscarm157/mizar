@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/crm/PageShell";
 import { useMemo, useState } from "react";
 import { Check, Copy, Printer } from "lucide-react";
 import { LOTES_LOS_VENADOS } from "@/lib/los-venados";
@@ -79,13 +80,13 @@ export default function Cotizador({ asesor: asesorSesion }: { asesor?: string })
 
   return (
     <>
-    <div className="mx-auto max-w-5xl p-4 sm:p-8 print:hidden">
-      <h1 className="text-2xl font-bold tracking-tight text-navy">Cotizador de Los Venados</h1>
-      <p className="mt-1 text-[14px] text-ink">
-        Cotiza el lote exacto del plano, con su medida real. La disponibilidad no se lleva aquí: confírmala antes de apartar.
-      </p>
+    <div className="container-v py-6 print:hidden">
+      <PageHeader
+        title="Cotizador de Los Venados"
+        description="Cotiza el lote exacto del plano, con su medida real. La disponibilidad no se lleva aquí: confírmala antes de apartar."
+      />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <div className="space-y-4 rounded-2xl border-2 border-line bg-white p-5 print:hidden">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">

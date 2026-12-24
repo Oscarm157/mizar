@@ -1,10 +1,11 @@
 "use client";
 
+import { PageHeader } from "@/components/crm/PageShell";
+import { Interruptor } from "@/components/crm/Interruptor";
 import { useMemo, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { Check, ImagePlus, Loader2, Search } from "lucide-react";
 import type { Estado } from "@/lib/properties";
-import PropTabs from "./PropTabs";
 import { saveEstadoAction } from "@/app/admin/propiedades/actions";
 
 // Vitrina de los 32 estados: el equipo decide cuáles se ven en el sitio y qué
@@ -42,15 +43,11 @@ export default function EstadosManager({
   }
 
   return (
-    <div className="container-v py-8">
-      <PropTabs active="estados" />
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-5">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">Estados</h1>
-          <p className="mt-1 text-[0.85rem] text-ink">
-            {activos} de 32 visibles en el sitio. El número que se muestra por estado se captura manualmente.
-          </p>
-        </div>
+    <div className="container-v py-6">
+      <PageHeader
+        title="Estados"
+        description={`${activos} de 32 visibles en el sitio. El número que se muestra por estado se captura manualmente.`}
+        actions={
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/50" />
@@ -58,10 +55,10 @@ export default function EstadosManager({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Buscar estado"
-              className="w-48 rounded-lg border border-line bg-white py-2 pl-9 pr-3 text-[0.88rem] text-navy outline-none focus:border-brand"
+              className="w-48 rounded-lg border-2 border-line bg-white py-2 pl-9 pr-3 text-[0.88rem] text-navy outline-none focus:border-brand"
             />
           </label>
-          <div className="inline-flex rounded-lg border border-line bg-surface p-0.5">
+          <div className="inline-flex rounded-lg border-2 border-line bg-surface p-0.5">
             {(
               [
                 ["all", "Todos"],
@@ -74,7 +71,7 @@ export default function EstadosManager({
                 type="button"
                 onClick={() => setFilter(k)}
                 className={`rounded-md px-3 py-1.5 text-[0.82rem] font-semibold ${
-                  filter === k ? "bg-white text-navy shadow-sm" : "text-ink"
+                  filter === k ? "bg-navy text-white" : "text-navy"
                 }`}
               >
                 {l}
@@ -82,9 +79,10 @@ export default function EstadosManager({
             ))}
           </div>
         </div>
-      </div>
+        }
+      />
 
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {visible.map((e) => (
           <EstadoCard
             key={e.slug}
@@ -162,7 +160,7 @@ function EstadoCard({
 
   return (
     <li
-      className={`flex flex-col overflow-hidden rounded-xl border bg-white transition-opacity ${
+      className={`flex flex-col overflow-hidden rounded-xl border-2 bg-white transition-opacity ${
         draft.active ? "border-line" : "border-dashed border-line opacity-75"
       }`}
     >
@@ -195,25 +193,17 @@ function EstadoCard({
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-center justify-between gap-3">
           <p className="font-semibold text-navy">{draft.name}</p>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={draft.active}
-            aria-label={`Mostrar ${draft.name} en el sitio`}
+          <Interruptor
+            on={draft.active}
             disabled={pending}
-            onClick={() => {
-              const next = { ...draft, active: !draft.active };
+            textos={["Visible", "Oculto"]}
+            label={`Mostrar ${draft.name} en el sitio`}
+            onChange={(active) => {
+              const next = { ...draft, active };
               setDraft(next);
               save(next);
             }}
-            className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${draft.active ? "bg-brand" : "bg-ink/20"}`}
-          >
-            <span
-              className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
-                draft.active ? "left-[1.375rem]" : "left-0.5"
-              }`}
-            />
-          </button>
+          />
         </div>
         <label className="block">
           <span className="text-[0.78rem] font-medium text-ink">Número a mostrar</span>
@@ -222,7 +212,7 @@ function EstadoCard({
             min={0}
             value={draft.contador}
             onChange={(ev) => setDraft({ ...draft, contador: Number(ev.target.value) || 0 })}
-            className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-[0.92rem] font-semibold text-navy outline-none focus:border-brand focus:bg-white"
+            className="mt-1 w-full rounded-lg border-2 border-line bg-surface px-3 py-2 text-[0.92rem] font-semibold text-navy outline-none focus:border-brand focus:bg-white"
           />
           <span className="mt-1 block text-[0.72rem] text-ink/70">
             {publicadas} {publicadas === 1 ? "publicada" : "publicadas"} hoy en el sitio
@@ -244,7 +234,7 @@ function EstadoCard({
             value={draft.intro ?? ""}
             onChange={(ev) => setDraft({ ...draft, intro: ev.target.value })}
             placeholder={`Propiedades en ${draft.name}…`}
-            className="mt-1 w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-[0.85rem] text-navy outline-none focus:border-brand focus:bg-white"
+            className="mt-1 w-full resize-y rounded-lg border-2 border-line bg-surface px-3 py-2 text-[0.85rem] text-navy outline-none focus:border-brand focus:bg-white"
           />
         </label>
         <button

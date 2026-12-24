@@ -79,7 +79,7 @@ export function ArticleComposer({ categories }: Props) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="mb-5 flex items-start gap-3 rounded-xl border border-line bg-surface p-4"
+            className="mb-5 flex items-start gap-3 rounded-xl border-2 border-line bg-surface p-4"
           >
             <span aria-hidden className="mt-[7px] inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-red-400" />
             <p className="text-[13px] leading-relaxed text-ink">
@@ -100,7 +100,7 @@ export function ArticleComposer({ categories }: Props) {
             <h2 className="text-[18px] font-semibold text-navy">Fuente</h2>
           </div>
 
-          <div className="mb-5 flex gap-1 rounded-xl border border-line bg-surface p-1">
+          <div className="mb-5 flex gap-1 rounded-xl border-2 border-line bg-surface p-1">
             {TABS.map((t) => {
               const active = mode === t.id;
               return (

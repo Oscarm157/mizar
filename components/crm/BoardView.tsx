@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/crm/PageShell";
 import { Fragment, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
@@ -94,7 +95,7 @@ function Card({
       {(interes || presupuesto) && (
         <div className="relative z-[1] mt-2.5 flex flex-wrap gap-1.5">
           {interes && (
-            <span className="rounded-md border border-line bg-surface px-1.5 py-0.5 text-[12px] text-ink">
+            <span className="rounded-md border-2 border-line bg-surface px-1.5 py-0.5 text-[12px] text-ink">
               {interes}
             </span>
           )}
@@ -171,7 +172,7 @@ function Column({
             {STATUS_LABELS[status]}
           </span>
         </div>
-        <span className="min-w-5 rounded-md border border-line bg-surface px-1.5 py-0.5 text-center text-[12px] font-medium tabular-nums text-ink">
+        <span className="min-w-5 rounded-md border-2 border-line bg-surface px-1.5 py-0.5 text-center text-[12px] font-medium tabular-nums text-ink">
           {leads.length}
         </span>
       </div>
@@ -291,21 +292,12 @@ export function BoardView({
   }
 
   return (
-    <main className="container-v py-10 sm:py-14">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="flex items-baseline gap-2.5 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
-            Pipeline
-            <span className="text-[15px] font-normal tabular-nums text-ink">{items.length}</span>
-          </h1>
-          <p className="mt-2 text-[0.95rem] text-ink">
-            {viewer.role === "viewer"
-              ? "Vista de solo lectura del pipeline."
-              : "Arrastra un lead a otra columna para cambiar su estado."}
-          </p>
-        </div>
-
-        <div className="inline-flex items-center rounded-lg border border-line bg-white p-0.5">
+    <main className="container-v py-6">
+      <PageHeader
+        title="Pipeline"
+        description={`${items.length} ${items.length === 1 ? "lead" : "leads"}. ${viewer.role === "viewer" ? "Vista de solo lectura." : "Arrastra un lead a otra columna para cambiar su etapa."}`}
+        actions={
+        <div className="inline-flex items-center rounded-lg border-2 border-line bg-white p-0.5">
           <Link
             href="/admin/leads"
             className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium text-ink transition-colors hover:text-navy"
@@ -318,7 +310,8 @@ export function BoardView({
             Pipeline
           </span>
         </div>
-      </div>
+        }
+      />
 
       <div
         ref={scrollRef}

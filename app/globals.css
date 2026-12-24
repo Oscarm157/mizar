@@ -109,6 +109,26 @@ h3 {
   padding-inline: max(1.5rem, calc((100% - 1320px) / 4 + 0.75rem));
 }
 
+/* Botones del panel: misma forma en todas las pantallas (los redondos son del sitio). */
+.crm-main .btn-primary,
+.crm-main .btn-secondary,
+.crm-main .btn-outline,
+.crm-main .btn-accent {
+  border-radius: 0.5rem;
+  box-shadow: none;
+}
+.crm-main .btn-secondary,
+.crm-main .btn-outline {
+  border: 2px solid var(--color-line);
+}
+.crm-main .btn-primary:not(.btn-sm),
+.crm-main .btn-secondary:not(.btn-sm),
+.crm-main .btn-outline:not(.btn-sm) {
+  min-height: 2.75rem;
+  padding-block: 0.5rem;
+  font-size: 0.9rem;
+}
+
 /* Contenedor del sitio público: 20px de margen en móvil (las tiras con
    scroll horizontal usan -mx-5/px-5 para llegar al borde). */
 .container-x {
@@ -136,7 +156,7 @@ h3 {
   /* Card del panel admin: borde + sombra de asiento para que se despegue del
      canvas y se vea dónde empieza y termina cada sección, también con sol. */
   .panel-card {
-    @apply rounded-2xl border border-line bg-white;
+    @apply rounded-2xl border-2 border-line bg-white;
     box-shadow: 0 1px 2px rgba(16, 32, 58, 0.05), 0 12px 26px -16px rgba(16, 32, 58, 0.18);
   }
 
@@ -196,13 +216,13 @@ h3 {
 
   /* Inputs del CRM */
   .vt-input {
-    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-[13.5px] text-navy outline-none transition-colors placeholder:text-ink/40;
+    @apply w-full rounded-lg border-2 border-line bg-white px-3 py-2 text-[14px] text-navy outline-none transition-colors placeholder:text-ink/70;
   }
   .vt-input:focus {
     @apply border-brand ring-2 ring-brand/20;
   }
   .vt-textarea {
-    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-[13.5px] text-navy outline-none transition-colors placeholder:text-ink/40 resize-y;
+    @apply w-full rounded-lg border-2 border-line bg-white px-3 py-2 text-[14px] text-navy outline-none transition-colors placeholder:text-ink/70 resize-y;
   }
   .vt-textarea:focus {
     @apply border-brand ring-2 ring-brand/20;
@@ -308,5 +328,14 @@ h3 {
   .bleed-x {
     padding-inline: max(2rem, calc((100vw - 1240px) / 2 + 2rem));
     scroll-padding-inline: max(2rem, calc((100vw - 1240px) / 2 + 2rem));
+  }
+}
+
+/* iPhone acerca la pantalla al tocar un campo con letra menor a 16 px. */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
   }
 }

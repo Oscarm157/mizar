@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/crm/PageShell";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { and, asc, eq, isNull, or, sql, type SQL } from "drizzle-orm";
@@ -93,23 +94,24 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
   }
   const soloLectura = isReadOnly(me.role);
   const tab = (on: boolean) =>
-    `inline-flex h-10 items-center rounded-lg border-2 px-3.5 text-[13px] font-semibold lg:h-9 ${
+    `inline-flex h-11 items-center rounded-lg border-2 px-3.5 text-[14px] font-semibold ${
       on ? "border-navy bg-navy text-white" : "border-navy/20 bg-white text-ink hover:text-navy"
     }`;
 
   return (
     <main className="container-v py-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-navy sm:text-[1.7rem]">
-          {equipo ? "Tareas del equipo" : "Mis tareas"}
-        </h1>
-        {puedeVerTodo && (
-          <div className="flex gap-1.5">
-            <Link href="/admin/tareas" className={tab(!equipo)}>Mías</Link>
-            <Link href="/admin/tareas?ver=equipo" className={tab(equipo)}>Todo el equipo</Link>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        title={equipo ? "Tareas del equipo" : "Mis tareas"}
+        description="Llamadas, visitas y seguimientos pendientes con tus leads."
+        actions={
+          puedeVerTodo && (
+            <>
+              <Link href="/admin/tareas" className={tab(!equipo)}>Mías</Link>
+              <Link href="/admin/tareas?ver=equipo" className={tab(equipo)}>Todo el equipo</Link>
+            </>
+          )
+        }
+      />
 
       {rows.length === 0 ? (
         <div className="flex flex-col items-center rounded-2xl border-2 border-navy/25 bg-white px-6 py-14 text-center">
@@ -129,7 +131,7 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
             const venc = g.key === "vencidas";
             return (
               <section key={g.key} className="overflow-hidden rounded-2xl border-2 border-navy/25 bg-white">
-                <h2 className={`flex items-center gap-2 border-b-2 border-navy/20 px-4 py-2.5 font-display text-[14px] font-semibold ${venc ? "bg-[#be123c] text-white" : "bg-surface text-navy"}`}>
+                <h2 className={`flex items-center gap-2 border-b-2 border-navy/20 px-4 py-2.5 font-display text-[16px] font-semibold ${venc ? "bg-[#be123c] text-white" : "bg-[#dde4f0] text-navy"}`}>
                   {g.label}
                   <span className={`tabular-nums ${venc ? "text-white/80" : "text-ink"}`}>{items.length}</span>
                 </h2>

@@ -45,7 +45,7 @@ export function OwnerControl({
   // Solo el admin reasigna. El resto ve el responsable como texto plano.
   if (!canEditAnyLead(viewerRole)) {
     return (
-      <span className="inline-flex w-full items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-navy sm:w-[180px]">
+      <span className="inline-flex w-full items-center gap-2 rounded-lg border-2 border-line bg-surface px-3 py-2 text-[13px] text-navy sm:w-[180px]">
         <UserCircle2 className="size-3.5 shrink-0 text-ink" strokeWidth={1.75} />
         <span className="truncate">{ownerName ?? "Sin asignar"}</span>
       </span>
@@ -67,7 +67,7 @@ export function OwnerControl({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Asignar responsable"
-        className="flex w-full items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-[13px] text-navy outline-none transition-colors hover:border-brand/40"
+        className="flex w-full items-center gap-2 rounded-lg border-2 border-line bg-white px-3 py-2 text-[13px] text-navy outline-none transition-colors hover:border-brand/40"
       >
         {pending ? (
           <Loader2 className="size-3.5 shrink-0 animate-spin text-ink" strokeWidth={2} />
@@ -79,7 +79,7 @@ export function OwnerControl({
       </button>
 
       {open && (
-        <div className="absolute right-0 z-30 mt-1 max-h-[280px] w-full min-w-[180px] overflow-y-auto rounded-lg border border-line bg-white p-1 shadow-card">
+        <div className="absolute right-0 z-30 mt-1 max-h-[280px] w-full min-w-[180px] overflow-y-auto rounded-lg border-2 border-line bg-white p-1 shadow-card">
           <button
             type="button"
             onClick={() => choose(null)}

@@ -17,9 +17,10 @@ import {
 import { Pencil } from "lucide-react";
 import { temaDePantalla } from "@/lib/guia";
 import Logo from "@/components/Logo";
+import { ordenMenu, type CrmConfig } from "@/lib/crm-config-shared";
 import { enterEditMode } from "@/app/admin/actions";
 
-type Item = { href: string; label: string; icon: typeof Users2; also?: string[] };
+type Item = { key: string; href: string; label: string; icon: typeof Users2; also?: string[]; subs?: { href: string; label: string }[] };
 
 const roleLabels: Record<string, string> = {
   developer: "Desarrollador",
@@ -38,6 +39,7 @@ export function AppSidebar({
   showDashboard,
   showBlog,
   showUsers,
+  menu,
   overdueCount = 0,
   logoutAction,
 }: {
@@ -45,6 +47,8 @@ export function AppSidebar({
   showDashboard: boolean;
   showBlog: boolean;
   showUsers: boolean;
+  /** Orden y secciones ocultas que eligió el administrador. */
+  menu: CrmConfig["menu"];
   overdueCount?: number;
   logoutAction: () => void;
 }) {
@@ -52,15 +56,37 @@ export function AppSidebar({
   const [open, setOpen] = useState(false);
   const tema = temaDePantalla(pathname);
 
-  const items: Item[] = [];
-  if (showDashboard) items.push({ href: "/admin", label: "Dashboard", icon: LayoutDashboard });
-  items.push({ href: "/admin/tareas", label: "Mis tareas", icon: ListChecks });
-  items.push({ href: "/admin/leads", label: "Leads", icon: Users2 });
-  if (showUsers) items.push({ href: "/admin/conversaciones", label: "Chats del bot (IA)", icon: MessagesSquare });
-  items.push({ href: "/admin/propiedades", label: "Propiedades", icon: Building2 });
-  items.push({ href: "/admin/cotizador", label: "Cotizador", icon: Calculator });
-  if (showBlog) items.push({ href: "/admin/blog", label: "Blog", icon: Newspaper });
-  if (showUsers) items.push({ href: "/admin/configuracion", label: "Configuración", icon: Settings, also: ["/admin/usuarios"] });
+  const todos: Item[] = [];
+  if (showDashboard) todos.push({ key: "dashboard", href: "/admin", label: "Dashboard", icon: LayoutDashboard });
+  todos.push({ key: "tareas", href: "/admin/tareas", label: "Mis tareas", icon: ListChecks });
+  todos.push({ key: "leads", href: "/admin/leads", label: "Leads", icon: Users2 });
+  if (showUsers) todos.push({ key: "conversaciones", href: "/admin/conversaciones", label: "Chats del bot (IA)", icon: MessagesSquare });
+  todos.push({
+    key: "propiedades",
+    href: "/admin/propiedades",
+    label: "Propiedades",
+    icon: Building2,
+    subs: showUsers
+      ? [
+          { href: "/admin/propiedades", label: "Todas las propiedades" },
+          { href: "/admin/propiedades/estados", label: "Estados" },
+          { href: "/admin/propiedades/importar", label: "Subir desde Excel" },
+        ]
+      : undefined,
+  });
+  todos.push({ key: "cotizador", href: "/admin/cotizador", label: "Cotizador", icon: Calculator });
+  if (showBlog) todos.push({ key: "blog", href: "/admin/blog", label: "Blog", icon: Newspaper });
+  if (showUsers) todos.push({ key: "configuracion", href: "/admin/configuracion", label: "Configuración", icon: Settings, also: ["/admin/usuarios"],
+      subs: [
+        { href: "/admin/configuracion", label: "Reglas automáticas" },
+        { href: "/admin/configuracion/menu", label: "Orden del menú" },
+        { href: "/admin/usuarios", label: "Usuarios" },
+      ],
+    });
+
+  const orden = ordenMenu(menu.orden);
+  const pos = (k: string) => (orden.includes(k) ? orden.indexOf(k) : orden.length);
+  const items = todos.filter((i) => !menu.ocultos.includes(i.key)).sort((a, b) => pos(a.key) - pos(b.key));
 
   const panel = (
     <div className="flex h-full flex-col bg-navy text-white">
@@ -78,18 +104,27 @@ export function AppSidebar({
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1 px-3 py-2">
-        {items.map(({ href, label, icon: Icon, also }) => {
+      <nav aria-label="Secciones del CRM" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-2">
+        {items.map(({ href, label, icon: Icon, also, subs }) => {
           const active = isActive(pathname, href) || (also ?? []).some((h) => isActive(pathname, h));
+          const abierta = active && subs;
+          // La subsección activa es la de la ruta más específica.
+          const actual = abierta
+            ? [...subs].sort((a, b) => b.href.length - a.href.length).find((x) => isActive(pathname, x.href))?.href
+            : undefined;
           return (
+            <div key={href}>
             <Link
-              key={href}
               href={href}
-              onClick={() => setOpen(false)}
+              // Con subsecciones, en el celular el menú sigue abierto para elegir una.
+              onClick={() => !subs && setOpen(false)}
+              aria-current={active && !subs ? "page" : undefined}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.9rem] font-medium transition-colors ${
-                active
-                  ? "bg-brand text-white"
-                  : "text-white/65 hover:bg-white/8 hover:text-white"
+                abierta
+                  ? "text-white"
+                  : active
+                    ? "bg-white font-semibold text-navy"
+                    : "text-white/80 hover:bg-white/10 hover:text-white"
               }`}
             >
               <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
@@ -100,6 +135,25 @@ export function AppSidebar({
                 </span>
               )}
             </Link>
+            {abierta && (
+              <ul className="mb-1.5 ml-[1.3rem] mt-0.5 space-y-0.5 border-l-2 border-white/30 pl-2.5">
+                {subs.map((x) => (
+                  <li key={x.href}>
+                    <Link
+                      href={x.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={x.href === actual ? "page" : undefined}
+                      className={`flex min-h-9 items-center rounded-lg px-3 py-1.5 text-[0.86rem] transition-colors ${
+                        x.href === actual ? "bg-white font-semibold text-navy" : "font-medium text-white/80 hover:bg-white/10 hover:text-white"
+                      }`}
+                    >
+                      {x.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            </div>
           );
         })}
       </nav>
@@ -110,7 +164,7 @@ export function AppSidebar({
           href={`/admin/guia${tema ? `?tema=${tema}` : ""}`}
           onClick={() => setOpen(false)}
           className={`mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.85rem] font-medium transition-colors ${
-            pathname === "/admin/guia" ? "bg-brand text-white" : "text-white/80 hover:bg-white/8 hover:text-white"
+            pathname === "/admin/guia" ? "bg-white font-semibold text-navy" : "text-white/80 hover:bg-white/8 hover:text-white"
           }`}
         >
           <BookOpen className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
@@ -118,7 +172,7 @@ export function AppSidebar({
         </Link>
         <Link
           href="/"
-          className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.85rem] font-medium text-white/55 transition-colors hover:bg-white/8 hover:text-white"
+          className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.85rem] font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
         >
           <ExternalLink className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
           Ver sitio
@@ -127,7 +181,7 @@ export function AppSidebar({
         <form action={enterEditMode}>
           <button
             type="submit"
-            className="mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[0.85rem] font-medium text-white/55 transition-colors hover:bg-white/8 hover:text-white"
+            className="mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[0.85rem] font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
           >
             <Pencil className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
             Editar sitio

@@ -8,7 +8,7 @@ import type { UserRole } from "@/lib/schema";
 
 const labelCls = "mb-1.5 block text-[0.82rem] font-semibold text-navy";
 const inputCls =
-  "w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[0.92rem] text-navy placeholder:text-ink/50 outline-none transition-colors focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15";
+  "w-full rounded-lg border-2 border-line bg-surface px-3.5 py-2.5 text-[0.92rem] text-navy placeholder:text-ink/50 outline-none transition-colors focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15";
 
 const ROLE_OPTIONS: { value: UserRole; label: string; hint: string; icon: typeof ShieldCheck }[] = [
   { value: "agent", label: "Asesor de ventas", hint: "Solo ve y trabaja los leads que tiene asignados", icon: UserCog },
@@ -59,7 +59,7 @@ export function Overlay({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 360, damping: 30 }}
-            className="relative w-full max-w-[420px] rounded-t-2xl border border-line bg-white p-6 shadow-card-float sm:rounded-2xl"
+            className="relative w-full max-w-[420px] rounded-t-2xl border-2 border-line bg-white p-6 shadow-card-float sm:rounded-2xl"
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-display text-[1.15rem] font-semibold tracking-tight text-navy">{title}</h2>
@@ -204,7 +204,7 @@ export function AddUserModal() {
               <input id="u-phone" name="phone" type="tel" inputMode="tel" className={inputCls} placeholder="664 123 4567" />
               <p className="mt-1 text-[0.78rem] text-ink">Se muestra en las propiedades donde sea el asesor.</p>
             </div>
-            <p className="rounded-lg border border-line bg-surface px-3 py-2 text-[0.8rem] text-ink">
+            <p className="rounded-lg border-2 border-line bg-surface px-3 py-2 text-[0.8rem] text-ink">
               No se define contraseña aquí: al crear la cuenta se genera una invitación y la persona elige su propia contraseña.
             </p>
 

@@ -45,7 +45,7 @@ export default async function FeedbackPage() {
   const openCount = notes.filter((n) => n.status === "open").length;
 
   return (
-    <main className="container-v py-10 sm:py-14">
+    <main className="container-v py-6">
       <PageHeader
         eyebrow="Sitio público"
         title="Comentarios del sitio"

@@ -419,13 +419,13 @@ export async function getCategoriaEstadoCounts(): Promise<Record<string, Record<
   return out;
 }
 
-/** Usuarios activos del CRM que pueden ser asesores de una propiedad. */
+/** Usuarios activos del CRM que pueden ser asesores de una propiedad (el desarrollador no participa en ventas). */
 export async function getAdvisorOptions(): Promise<{ id: string; name: string; phone?: string }[]> {
   if (DEMO_MODE) return [];
   const rows = await db
     .select({ id: users.id, name: users.name, phone: users.phone, role: users.role })
     .from(users)
-    .where(eq(users.active, true))
+    .where(and(eq(users.active, true), eq(users.isDeveloper, false)))
     .orderBy(asc(users.name));
   return rows.filter((r) => r.role !== "viewer").map((r) => ({ id: r.id, name: r.name, phone: r.phone ?? undefined }));
 }

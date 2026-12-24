@@ -13,7 +13,7 @@ export default async function AdminBlogPage() {
   const articles = await getAllArticles();
 
   return (
-    <main className="container-v py-10 sm:py-14">
+    <main className="container-v py-6">
       <PageHeader eyebrow="Contenido" title="Blog" />
       <BlogIndex articles={articles} />
     </main>

@@ -33,7 +33,7 @@ export default async function AdminPerfil() {
   if (!me) redirect("/admin/login");
 
   return (
-    <main className="container-v py-10 sm:py-14">
+    <main className="container-v py-6">
       <PageHeader
         eyebrow="Cuenta"
         title="Tu perfil"
@@ -42,7 +42,7 @@ export default async function AdminPerfil() {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Reveal immediate delay={0.05}>
-          <section className="rounded-2xl border border-line bg-white p-6">
+          <section className="rounded-2xl border-2 border-line bg-white p-6">
             <div className="flex items-center gap-4">
               <span className="grid size-14 shrink-0 place-items-center rounded-full bg-brand-light text-[1.05rem] font-semibold text-brand">
                 {initials(me.name)}
@@ -76,7 +76,7 @@ export default async function AdminPerfil() {
 
         <Reveal immediate delay={0.1}>
           <aside className="space-y-4">
-            <div className="rounded-2xl border border-line bg-white p-5">
+            <div className="rounded-2xl border-2 border-line bg-white p-5">
               <p className="text-[0.8rem] font-semibold text-ink">Rol</p>
               <p className="mt-2 inline-flex items-center gap-2 font-display text-lg font-semibold tracking-tight text-navy">
                 <span className="size-1.5 rounded-full bg-brand" />
@@ -85,7 +85,7 @@ export default async function AdminPerfil() {
               <p className="mt-2 text-[0.82rem] leading-relaxed text-ink">{ROLE_NOTE[me.role]}</p>
             </div>
 
-            <div className="rounded-2xl border border-line bg-white p-5">
+            <div className="rounded-2xl border-2 border-line bg-white p-5">
               <div className="flex items-start gap-3">
                 <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-light text-brand">
                   <KeyRound className="size-4" strokeWidth={1.8} />
@@ -99,7 +99,7 @@ export default async function AdminPerfil() {
               </div>
               <Link
                 href="/admin/cambiar-password"
-                className="group mt-3.5 flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-white text-[0.9rem] font-semibold text-navy transition-colors hover:bg-surface"
+                className="group mt-3.5 flex h-11 w-full items-center justify-center gap-2 rounded-lg border-2 border-line bg-white text-[0.9rem] font-semibold text-navy transition-colors hover:bg-surface"
               >
                 Cambiar contraseña
                 <ArrowRight className="size-4 text-brand transition-transform group-hover:translate-x-0.5" />

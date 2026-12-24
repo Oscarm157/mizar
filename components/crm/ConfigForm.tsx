@@ -1,192 +1,295 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { Check, Plus, Trash2 } from "lucide-react";
+import { useState, useTransition, type ReactNode } from "react";
+import { Check, ChevronDown, Plus, Trash2 } from "lucide-react";
 import { guardarConfig } from "@/app/admin/(panel)/configuracion/actions";
-import { MODOS, type CrmConfig, type ModoAsignacion } from "@/lib/crm-config-shared";
+import { MODOS, type CrmConfig } from "@/lib/crm-config-shared";
+import { BarraGuardar, Interruptor } from "./Interruptor";
 
 type Persona = { id: string; name: string; rol: string };
 
-const card = "rounded-2xl border-2 border-navy/25 bg-white";
-const head = "border-b-2 border-navy/20 bg-surface px-5 py-3 rounded-t-[14px]";
-const h2 = "font-display text-[16px] font-semibold text-navy";
-const sub = "mt-0.5 text-[13px] text-ink";
 const sel =
-  "h-10 rounded-lg border-2 border-navy/25 bg-white px-3 text-[14px] text-navy outline-none focus:border-navy";
+  "h-11 rounded-lg border-2 border-navy/25 bg-white px-3 text-[15px] text-navy outline-none focus:border-navy";
+const btn =
+  "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border-2 border-navy/25 bg-white px-3 text-[13.5px] font-semibold text-navy hover:border-navy/50";
+
+/** Una regla en lenguaje llano: cuándo se cumple, qué hace el CRM y si está encendida. */
+function Regla({
+  id,
+  cuando,
+  hace,
+  on,
+  onChange,
+  abierta,
+  onAbrir,
+  extra,
+  children,
+}: {
+  id: string;
+  cuando: ReactNode;
+  hace: ReactNode;
+  on: boolean;
+  onChange: (v: boolean) => void;
+  abierta?: boolean;
+  onAbrir?: () => void;
+  extra?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <li className="px-5 py-4">
+      <div className="grid gap-x-5 gap-y-2 lg:grid-cols-[12rem_minmax(0,1fr)_23.5rem] lg:items-center">
+        <p className="text-[14px] text-ink">{cuando}</p>
+        <p className={`text-[15.5px] font-semibold leading-snug ${on ? "text-navy" : "text-ink"}`}>{hace}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Interruptor on={on} onChange={onChange} label={`Regla: ${id}`} />
+          {onAbrir && (
+            <button type="button" onClick={onAbrir} aria-expanded={abierta} className={btn}>
+              Cambiar <ChevronDown className={`size-4 transition-transform ${abierta ? "rotate-180" : ""}`} />
+            </button>
+          )}
+          {extra}
+        </div>
+      </div>
+      {abierta && <div className="mt-4 rounded-xl border-2 border-navy/20 bg-surface p-4">{children}</div>}
+    </li>
+  );
+}
+
+function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <section className="overflow-hidden rounded-2xl border-2 border-navy/25 bg-white">
+      <h2 className="border-b-2 border-navy/25 bg-[#dde4f0] px-5 py-3 font-display text-[16px] font-semibold text-navy">{titulo}</h2>
+      <ul className="divide-y-2 divide-navy/15">{children}</ul>
+    </section>
+  );
+}
+
+type Datos = Omit<CrmConfig, "menu">;
 
 export function ConfigForm({ inicial, equipo }: { inicial: CrmConfig; equipo: Persona[] }) {
-  const [modo, setModo] = useState<ModoAsignacion>(inicial.asignacion.modo);
-  const [personaId, setPersonaId] = useState(inicial.asignacion.personaId ?? "");
-  const [participantes, setParticipantes] = useState<string[]>(inicial.asignacion.participantes);
-  const [zonas, setZonas] = useState(inicial.zonas);
-  const [tareaActiva, setTareaActiva] = useState(inicial.tareaAuto.activa);
-  const [horas, setHoras] = useState(inicial.tareaAuto.horas);
+  const de = (c: CrmConfig): Datos => ({ asignacion: c.asignacion, zonas: c.zonas, tareaAuto: c.tareaAuto, avisoLead: c.avisoLead, avisoVencidas: c.avisoVencidas });
+  const [guardado, setGuardado] = useState<Datos>(() => de(inicial));
+  const [d, setD] = useState<Datos>(guardado);
+  const [abierta, setAbierta] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
+  const cambios = JSON.stringify(d) !== JSON.stringify(guardado);
+  const poner = (p: Partial<Datos>) => {
+    setMsg(null);
+    setD((x) => ({ ...x, ...p }));
+  };
+  const asig = (p: Partial<Datos["asignacion"]>) => poner({ asignacion: { ...d.asignacion, ...p } });
+  const zona = (i: number, p: Partial<Datos["zonas"][number]>) => poner({ zonas: d.zonas.map((z, j) => (j === i ? { ...z, ...p } : z)) });
+  const abrir = (k: string) => setAbierta((a) => (a === k ? null : k));
+
+  const { modo, personaId, participantes } = d.asignacion;
   const reparto = modo === "turnos" || modo === "equilibrado" || modo === "aleatorio";
-  const toggle = (id: string) =>
-    setParticipantes((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const nombre = (id: string | null) => equipo.find((u) => u.id === id)?.name;
+  const nombres = participantes.map(nombre).filter(Boolean).join(", ");
+  const horas = d.tareaAuto.horas;
+
+  const textoReparto =
+    modo === "manual"
+      ? "Se reparte automáticamente entre los asesores"
+      : modo === "persona"
+        ? `Se asigna a ${nombre(personaId) ?? "…"}`
+        : `${modo === "turnos" ? "Se asigna por turnos" : modo === "equilibrado" ? "Se asigna a quien tenga menos leads abiertos" : "Se asigna al azar"}${nombres ? ` entre: ${nombres}` : ""}`;
+
+  const vigentes = participantes.filter((id) => nombre(id));
+  const falta =
+    modo === "persona" && !nombre(personaId) ? "Falta elegir a la persona" : reparto && !vigentes.length ? "Falta elegir quién participa" : null;
 
   const guardar = () =>
     start(async () => {
       setMsg(null);
-      const res = await guardarConfig({
-        asignacion: { modo, personaId: personaId || null, participantes },
-        zonas: zonas.filter((z) => z.texto.trim() && z.userId),
-        tareaAuto: { activa: tareaActiva, horas },
-      });
-      setMsg(res.error ? { ok: false, text: res.error } : { ok: true, text: "Cambios guardados. Aplican desde el siguiente lead." });
+      const incompleta = d.zonas.some((z) => !z.texto.trim() || !z.userId);
+      if (incompleta) return setMsg({ ok: false, text: "Completa la zona y el asesor de cada regla, o elimínala." });
+      const res = await guardarConfig(d).catch(() => ({ error: "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo." }));
+      if (res.error) return setMsg({ ok: false, text: res.error });
+      setGuardado(d);
+      setMsg({ ok: true, text: "Cambios guardados. Aplican desde el siguiente lead." });
     });
 
   return (
-    <div className="grid gap-5 xl:grid-cols-2">
-      <section className={`${card} xl:row-span-2`}>
-        <div className={head}>
-          <h2 className={h2}>1. ¿A quién se asigna un lead nuevo?</h2>
-          <p className={sub}>Quien lo recibe lo ve en “Mis tareas” y en sus leads. Un administrador siempre puede reasignarlo.</p>
-        </div>
-        <div className="space-y-2 p-5">
-          {MODOS.map((m) => {
-            const on = modo === m.value;
-            return (
-              <div key={m.value} className={`rounded-xl border-2 ${on ? "border-navy bg-brand-light/40" : "border-navy/15"}`}>
-                <label className="flex cursor-pointer items-start gap-3 px-4 py-3">
-                  <input
-                    type="radio"
-                    name="modo"
-                    checked={on}
-                    onChange={() => setModo(m.value)}
-                    className="mt-1 size-4 accent-[#011F5B]"
-                  />
+    <>
+      <div className="space-y-5">
+        <Grupo titulo="Quién atiende cada lead">
+          <Regla
+            id="reparto de leads"
+            cuando="Cuando llega un lead"
+            hace={falta ? <span className="text-[#be123c]">{falta}</span> : textoReparto}
+            on={modo !== "manual"}
+            onChange={(v) => {
+              if (v) {
+                // Recupera el último modo; si nadie participa aún, propone a los asesores de ventas.
+                const asesores = equipo.filter((u) => u.rol === "Asesor de ventas").map((u) => u.id);
+                asig({ modo: d.asignacion.previo ?? "turnos", participantes: participantes.length ? participantes : asesores });
+              } else asig({ modo: "manual", previo: modo });
+              setAbierta(v ? "reparto" : null);
+            }}
+            abierta={abierta === "reparto"}
+            onAbrir={() => abrir("reparto")}
+          >
+            <div className="space-y-2">
+              {MODOS.filter((m) => m.value !== "manual").map((m) => (
+                <label key={m.value} className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-white px-4 py-3 ${modo === m.value ? "border-navy" : "border-navy/15"}`}>
+                  <input type="radio" name="modo" checked={modo === m.value} onChange={() => asig({ modo: m.value, previo: m.value })} className="mt-1 size-4 accent-[#011F5B]" />
                   <span>
                     <span className="block text-[14.5px] font-semibold text-navy">{m.label}</span>
-                    <span className="block text-[13px] text-ink">{m.hint}</span>
+                    <span className="block text-[13.5px] text-ink">{m.hint}</span>
                   </span>
                 </label>
-                {on && m.value === "persona" && (
-                  <div className="border-t border-navy/15 px-4 py-3">
-                    <select value={personaId} onChange={(e) => setPersonaId(e.target.value)} className={`${sel} w-full sm:w-auto`} aria-label="Persona que recibe los leads">
-                      <option value="">Elige a la persona</option>
-                      {equipo.map((u) => (
-                        <option key={u.id} value={u.id}>{u.name} ({u.rol})</option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-                {on && reparto && (
-                  <div className="border-t border-navy/15 px-4 py-3">
-                    <p className="mb-2 text-[13px] font-semibold text-navy">¿Quiénes participan en el reparto?</p>
-                    <div className="flex flex-wrap gap-2">
-                      {equipo.map((u) => {
-                        const c = participantes.includes(u.id);
-                        return (
-                          <label
-                            key={u.id}
-                            className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border-2 px-3 py-2 text-[13.5px] ${
-                              c ? "border-navy bg-navy text-white" : "border-navy/25 bg-white text-navy"
-                            }`}
-                          >
-                            <input type="checkbox" checked={c} onChange={() => toggle(u.id)} className="sr-only" />
-                            {c && <Check className="size-3.5" strokeWidth={3} />}
-                            <span className="font-semibold">{u.name}</span>
-                            <span className={c ? "text-white/75" : "text-ink"}>{u.rol}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                    <p className="mt-2 text-[12.5px] text-ink">
-                      Un administrador también puede atender leads: márcalo aquí. Quien no esté marcado no recibe leads automáticos.
-                    </p>
-                  </div>
-                )}
+              ))}
+            </div>
+            {modo === "persona" && (
+              <label className="mt-4 block text-[14px] font-semibold text-navy">
+                Persona que recibe los leads
+                <select value={personaId ?? ""} onChange={(e) => asig({ personaId: e.target.value || null })} className={`${sel} mt-1.5 block w-full font-normal sm:w-80`}>
+                  <option value="">Elige a la persona</option>
+                  {equipo.map((u) => (
+                    <option key={u.id} value={u.id}>{u.name} ({u.rol})</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {reparto && (
+              <div className="mt-4">
+                <p className="mb-2 text-[14px] font-semibold text-navy">¿Quiénes participan?</p>
+                <div className="flex flex-wrap gap-2">
+                  {equipo.map((u) => {
+                    const c = participantes.includes(u.id);
+                    return (
+                      <label
+                        key={u.id}
+                        className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 px-3 text-[14px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${
+                          c ? "border-navy bg-navy text-white" : "border-navy/25 bg-white text-navy"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={c}
+                          onChange={() => asig({ participantes: c ? participantes.filter((x) => x !== u.id) : [...participantes, u.id] })}
+                          className="sr-only"
+                        />
+                        {c && <Check className="size-3.5" strokeWidth={3} />}
+                        <span className="font-semibold">{u.name}</span>
+                        <span className={c ? "text-white/85" : "text-ink"}>{u.rol}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <p className="mt-2 text-[13.5px] text-ink">Quien no esté marcado no recibe leads automáticos.</p>
               </div>
-            );
-          })}
-        </div>
-      </section>
+            )}
+          </Regla>
 
-      <section className={card}>
-        <div className={head}>
-          <h2 className={h2}>2. Reglas por zona</h2>
-          <p className={sub}>
-            Tienen prioridad sobre el reparto de arriba. Si la ubicación que escribió el lead o la propiedad que consultó menciona la zona, el lead va directo a ese asesor.
-          </p>
-        </div>
-        <div className="space-y-2.5 p-5">
-          {zonas.length === 0 && <p className="text-[13.5px] text-ink">Sin reglas por zona. Ejemplo: “Cancún, Quintana Roo” → el asesor de esa plaza.</p>}
-          {zonas.map((z, i) => (
-            <div key={i} className="flex flex-wrap items-center gap-2">
-              <input
-                value={z.texto}
-                onChange={(e) => setZonas((zs) => zs.map((x, j) => (j === i ? { ...x, texto: e.target.value } : x)))}
-                placeholder="Zona (ej. Cancún, Quintana Roo)"
-                aria-label="Zona"
-                className={`${sel} min-w-[11rem] flex-1`}
-              />
-              <span className="text-[13px] text-ink">va con</span>
-              <select
-                value={z.userId}
-                onChange={(e) => setZonas((zs) => zs.map((x, j) => (j === i ? { ...x, userId: e.target.value } : x)))}
-                aria-label="Asesor de la zona"
-                className={sel}
-              >
-                <option value="">Elige asesor</option>
-                {equipo.map((u) => (
-                  <option key={u.id} value={u.id}>{u.name}</option>
+          {d.zonas.map((z, i) => (
+            <Regla
+              key={i}
+              id={`zona ${z.texto || i + 1}`}
+              cuando={z.texto.trim() ? <>Cuando el lead busca en <strong className="font-semibold text-navy">{z.texto}</strong></> : "Cuando el lead busca en una zona"}
+              hace={nombre(z.userId) ? `Se asigna a ${nombre(z.userId)}` : <span className="text-[#be123c]">Falta elegir al asesor</span>}
+              on={z.activa}
+              onChange={(v) => zona(i, { activa: v })}
+              abierta={abierta === `zona${i}`}
+              onAbrir={() => abrir(`zona${i}`)}
+              extra={
+                <button
+                  type="button"
+                  onClick={() => {
+                    poner({ zonas: d.zonas.filter((_, j) => j !== i) });
+                    setAbierta(null);
+                  }}
+                  className={`${btn} hover:border-[#be123c] hover:text-[#be123c]`}
+                >
+                  <Trash2 className="size-4" /> Eliminar
+                </button>
+              }
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block text-[14px] font-semibold text-navy">
+                  Zona
+                  <input value={z.texto} onChange={(e) => zona(i, { texto: e.target.value })} placeholder="Ej. Cancún, Quintana Roo" className={`${sel} mt-1.5 w-full font-normal`} />
+                </label>
+                <label className="block text-[14px] font-semibold text-navy">
+                  Asesor
+                  <select value={z.userId} onChange={(e) => zona(i, { userId: e.target.value })} className={`${sel} mt-1.5 w-full font-normal`}>
+                    <option value="">Elige al asesor</option>
+                    {equipo.map((u) => (
+                      <option key={u.id} value={u.id}>{u.name}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <p className="mt-2.5 text-[13.5px] text-ink">Puedes escribir varias zonas separadas por coma. Se revisa la ubicación del lead y la propiedad que consultó.</p>
+            </Regla>
+          ))}
+
+          <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4">
+            <button
+              type="button"
+              onClick={() => {
+                poner({ zonas: [...d.zonas, { texto: "", userId: "", activa: true }] });
+                setAbierta(`zona${d.zonas.length}`);
+              }}
+              className={btn}
+            >
+              <Plus className="size-4" /> Agregar regla por zona
+            </button>
+            <p className="min-w-0 flex-1 basis-60 text-[13.5px] text-ink">Para que los leads de una plaza lleguen siempre al mismo asesor. Tiene prioridad sobre el reparto general.</p>
+          </li>
+        </Grupo>
+
+        <Grupo titulo="Seguimiento y avisos">
+          <Regla
+            id="tarea de primer contacto"
+            cuando="Cuando llega un lead"
+            hace={`Se crea la tarea “Primer contacto” con ${horas === 1 ? "1 hora" : `${horas} horas`} de plazo`}
+            on={d.tareaAuto.activa}
+            onChange={(v) => poner({ tareaAuto: { ...d.tareaAuto, activa: v } })}
+            abierta={abierta === "tarea"}
+            onAbrir={() => abrir("tarea")}
+          >
+            <label className="block text-[14px] font-semibold text-navy">
+              Plazo para contactar al lead
+              <select value={horas} onChange={(e) => poner({ tareaAuto: { ...d.tareaAuto, horas: Number(e.target.value) } })} className={`${sel} mt-1.5 block w-full font-normal sm:w-48`}>
+                {[1, 2, 4, 8, 12, 24, 48, 72].map((h) => (
+                  <option key={h} value={h}>{h === 1 ? "1 hora" : `${h} horas`}</option>
                 ))}
               </select>
-              <button
-                type="button"
-                onClick={() => setZonas((zs) => zs.filter((_, j) => j !== i))}
-                aria-label="Quitar regla"
-                className="grid size-10 place-items-center rounded-lg border-2 border-navy/25 text-navy hover:border-[#be123c] hover:text-[#be123c]"
-              >
-                <Trash2 className="size-4" />
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={() => setZonas((zs) => [...zs, { texto: "", userId: "" }])}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg border-2 border-navy/25 bg-white px-3 text-[13px] font-semibold text-navy hover:border-navy/50"
-          >
-            <Plus className="size-4" /> Agregar regla
-          </button>
-          <p className="text-[12.5px] text-ink">Puedes poner varias palabras separadas por coma. No distingue mayúsculas ni acentos.</p>
-        </div>
-      </section>
-
-      <section className={card}>
-        <div className={head}>
-          <h2 className={h2}>3. Tarea automática de primer contacto</h2>
-          <p className={sub}>Cada lead nuevo llega con una tarea de llamada ya programada, para que aparezca en “Mis tareas” sin crearla a mano.</p>
-        </div>
-        <div className="space-y-3 p-5">
-          <label className="flex cursor-pointer items-center gap-3">
-            <input type="checkbox" checked={tareaActiva} onChange={(e) => setTareaActiva(e.target.checked)} className="size-4 accent-[#011F5B]" />
-            <span className="text-[14.5px] font-semibold text-navy">Crear la tarea “Primer contacto” al llegar un lead</span>
-          </label>
-          <div className={`flex flex-wrap items-center gap-2 text-[14px] text-navy ${tareaActiva ? "" : "opacity-50"}`}>
-            <span>Plazo para contactarlo:</span>
-            <select value={horas} disabled={!tareaActiva} onChange={(e) => setHoras(Number(e.target.value))} className={sel} aria-label="Plazo en horas">
-              {[1, 2, 4, 8, 12, 24, 48, 72].map((h) => (
-                <option key={h} value={h}>{h === 1 ? "1 hora" : `${h} horas`}</option>
-              ))}
-            </select>
-          </div>
-          <p className="text-[12.5px] text-ink">Pasado el plazo sin marcarla como hecha, la tarea aparece en rojo como vencida.</p>
-        </div>
-      </section>
-
-      <div className="flex flex-wrap items-center gap-3 xl:col-span-2">
-        <button type="button" onClick={guardar} disabled={pending} className="btn-primary h-11 px-6 disabled:opacity-60">
-          {pending ? "Guardando..." : "Guardar cambios"}
-        </button>
-        {msg && (
-          <p role="status" className={`text-[13.5px] font-semibold ${msg.ok ? "text-emerald-700" : "text-[#be123c]"}`}>{msg.text}</p>
-        )}
+            </label>
+            <p className="mt-2.5 text-[13.5px] text-ink">Si se cumple el plazo sin marcarla como hecha, aparece en rojo en “Mis tareas”. Apagar la regla no borra las tareas que ya existen.</p>
+          </Regla>
+          <Regla
+            id="correo de lead nuevo"
+            cuando="Cuando llega un lead"
+            hace="Se envía un correo a ventas y al asesor asignado"
+            on={d.avisoLead}
+            onChange={(v) => poner({ avisoLead: v })}
+          />
+          <Regla
+            id="correo de tareas vencidas"
+            cuando="Cada mañana"
+            hace="Se envía un correo a cada persona con sus tareas vencidas"
+            on={d.avisoVencidas}
+            onChange={(v) => poner({ avisoVencidas: v })}
+          />
+        </Grupo>
       </div>
-    </div>
+
+      <BarraGuardar
+        cambios={cambios}
+        pending={pending}
+        falta={falta ? `Reparto de leads: ${falta.charAt(0).toLowerCase()}${falta.slice(1)}.` : null}
+        msg={msg}
+        guardar={guardar}
+        descartar={() => {
+          setD(guardado);
+          setMsg(null);
+          setAbierta(null);
+        }}
+      />
+    </>
   );
 }

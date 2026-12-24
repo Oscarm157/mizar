@@ -39,7 +39,7 @@ function StatusPill({ status }: { status: string }) {
 function Thumb({ url, title }: { url: string | null; title: string }) {
   if (url) {
     return (
-      <span className="block size-12 shrink-0 overflow-hidden rounded-lg border border-line bg-surface sm:size-[52px]">
+      <span className="block size-12 shrink-0 overflow-hidden rounded-lg border-2 border-line bg-surface sm:size-[52px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={url}
@@ -54,7 +54,7 @@ function Thumb({ url, title }: { url: string | null; title: string }) {
     <span
       aria-hidden
       title={title}
-      className="grid size-12 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink/30 sm:size-[52px]"
+      className="grid size-12 shrink-0 place-items-center rounded-lg border-2 border-line bg-surface text-ink/30 sm:size-[52px]"
     >
       <svg viewBox="0 0 24 24" fill="none" className="size-5">
         <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" strokeWidth="1.5" />
@@ -92,7 +92,7 @@ export function BlogIndex({ articles }: { articles: ArticleRow[] }) {
     <div>
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         {/* Tabs de estado */}
-        <div className="flex flex-wrap items-center gap-0.5 self-start rounded-xl border border-line bg-surface p-0.5">
+        <div className="flex flex-wrap items-center gap-0.5 self-start rounded-xl border-2 border-line bg-surface p-0.5">
           {TABS.map((t) => {
             const active = tab === t.key;
             return (

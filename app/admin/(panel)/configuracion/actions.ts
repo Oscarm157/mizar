@@ -4,10 +4,10 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/crm-session";
 import { getCrmConfig, normalizarConfig, saveCrmConfig, type CrmConfig } from "@/lib/crm-config";
 
-export async function guardarConfig(cfg: Omit<CrmConfig, "asignacion"> & { asignacion: Omit<CrmConfig["asignacion"], "ultimoTurno"> }): Promise<{ error?: string }> {
+export async function guardarConfig(cfg: Omit<CrmConfig, "asignacion" | "menu"> & { asignacion: Omit<CrmConfig["asignacion"], "ultimoTurno"> }): Promise<{ error?: string }> {
   const me = await requireAdmin();
   const actual = await getCrmConfig();
-  const nuevo = normalizarConfig({ ...cfg, asignacion: { ...cfg.asignacion, ultimoTurno: actual.asignacion.ultimoTurno } });
+  const nuevo = normalizarConfig({ ...cfg, menu: actual.menu, asignacion: { ...cfg.asignacion, ultimoTurno: actual.asignacion.ultimoTurno } });
 
   const { modo, personaId, participantes } = nuevo.asignacion;
   if (modo === "persona" && !personaId) return { error: "Elige a la persona que recibirá todos los leads." };
@@ -16,5 +16,14 @@ export async function guardarConfig(cfg: Omit<CrmConfig, "asignacion"> & { asign
 
   await saveCrmConfig(nuevo, me.id);
   revalidatePath("/admin/configuracion");
+  return {};
+}
+
+export async function guardarMenu(menu: CrmConfig["menu"], apagarTarea = false): Promise<{ error?: string }> {
+  const me = await requireAdmin();
+  const actual = await getCrmConfig();
+  await saveCrmConfig({ ...actual, menu, tareaAuto: { ...actual.tareaAuto, activa: actual.tareaAuto.activa && !apagarTarea } }, me.id);
+  // El menú lateral vive en el layout del panel.
+  revalidatePath("/admin", "layout");
   return {};
 }

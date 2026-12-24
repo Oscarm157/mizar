@@ -13,25 +13,27 @@ export type Asignacion = {
   /** Texto para el historial del lead. */
   motivo: string | null;
   tarea: CrmConfig["tareaAuto"];
+  /** Si se manda el correo de lead nuevo. */
+  avisar: boolean;
 };
 
 export async function asignarLeadNuevo(input: { ubicacion?: string | null; propertyId?: string | null }): Promise<Asignacion> {
   const cfg = await getCrmConfig();
-  const sin: Asignacion = { userId: null, nombre: null, email: null, motivo: null, tarea: cfg.tareaAuto };
+  const sin: Asignacion = { userId: null, nombre: null, email: null, motivo: null, tarea: cfg.tareaAuto, avisar: cfg.avisoLead };
   try {
-    // Solo reciben leads cuentas activas que pueden trabajarlos (no lectores).
+    // Solo reciben leads cuentas activas que pueden trabajarlos (ni lectores ni el desarrollador).
     const equipo = await db
       .select({ id: users.id, name: users.name, email: users.email })
       .from(users)
-      .where(and(eq(users.active, true), inArray(users.role, ["admin", "agent"])));
+      .where(and(eq(users.active, true), eq(users.isDeveloper, false), inArray(users.role, ["admin", "agent"])));
     const porId = new Map(equipo.map((u) => [u.id, u]));
     const con = (id: string, motivo: string): Asignacion => {
       const u = porId.get(id)!;
-      return { userId: u.id, nombre: u.name, email: u.email, motivo, tarea: cfg.tareaAuto };
+      return { userId: u.id, nombre: u.name, email: u.email, motivo, tarea: cfg.tareaAuto, avisar: cfg.avisoLead };
     };
 
     // 1) Reglas por zona: comparan contra la ubicación que dio el lead y la propiedad que consultó.
-    if (cfg.zonas.length) {
+    if (cfg.zonas.some((z) => z.activa)) {
       let texto = input.ubicacion ?? "";
       if (input.propertyId) {
         const [p] = await db
@@ -42,7 +44,7 @@ export async function asignarLeadNuevo(input: { ubicacion?: string | null; prope
       }
       const t = plano(texto);
       for (const z of cfg.zonas) {
-        if (!porId.has(z.userId)) continue;
+        if (!z.activa || !porId.has(z.userId)) continue;
         const claves = z.texto.split(",").map((x) => plano(x.trim())).filter(Boolean);
         const hit = claves.find((c) => t.includes(c));
         if (hit) return con(z.userId, `regla de zona "${z.texto}"`);

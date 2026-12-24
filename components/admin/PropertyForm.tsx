@@ -209,7 +209,7 @@ export default function PropertyForm({
   return (
     <div>
       {/* Encabezado con acciones */}
-      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white/95 p-5 shadow-[0_18px_40px_-26px_rgba(1,31,91,0.4)] backdrop-blur sm:px-6 sm:py-4">
+      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-line bg-white/95 p-5 shadow-[0_18px_40px_-26px_rgba(1,31,91,0.4)] backdrop-blur sm:px-6 sm:py-4">
         <div>
           <span className="flex flex-wrap items-center gap-2.5">
             <span
@@ -235,7 +235,7 @@ export default function PropertyForm({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-line px-4 py-2.5 text-[0.88rem] font-semibold text-navy transition-colors hover:bg-surface"
+            className="rounded-lg border-2 border-line px-4 py-2.5 text-[0.88rem] font-semibold text-navy transition-colors hover:bg-surface"
           >
             Cancelar
           </button>
@@ -243,7 +243,7 @@ export default function PropertyForm({
             type="button"
             disabled={!saveable}
             onClick={() => save("draft")}
-            className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 text-[0.88rem] font-semibold text-navy transition-colors hover:border-brand/40 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-lg border-2 border-line bg-white px-4 py-2.5 text-[0.88rem] font-semibold text-navy transition-colors hover:border-brand/40 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {isPublished ? <Undo2 className="h-4 w-4" /> : <Check className="h-4 w-4" />}
             {isPublished ? "Pasar a borrador" : "Guardar borrador"}
@@ -441,7 +441,7 @@ export default function PropertyForm({
             <div className="space-y-5">
               <div>
                 <span className={labelClass}>Moneda</span>
-                <div className="mt-1.5 inline-flex rounded-lg border border-line bg-surface p-0.5">
+                <div className="mt-1.5 inline-flex rounded-lg border-2 border-line bg-surface p-0.5">
                   {(["MXN", "USD"] as const).map((m) => (
                     <button
                       key={m}
@@ -581,7 +581,7 @@ export default function PropertyForm({
                   <button
                     type="button"
                     onClick={addFeature}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line px-3.5 text-[0.85rem] font-semibold text-navy transition-colors hover:border-brand/40"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border-2 border-line px-3.5 text-[0.85rem] font-semibold text-navy transition-colors hover:border-brand/40"
                   >
                     <Plus className="h-4 w-4" /> Agregar
                   </button>
@@ -617,7 +617,7 @@ export default function PropertyForm({
               <div>
                 <label className={labelClass}>Ficha o plano (PDF)</label>
                 <div className="mt-1.5 flex flex-wrap items-center gap-3">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2.5 text-[0.85rem] font-semibold text-navy transition-colors hover:border-brand/40">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-2 border-line bg-surface px-4 py-2.5 text-[0.85rem] font-semibold text-navy transition-colors hover:border-brand/40">
                     <FileText className="h-4 w-4 text-brand" />
                     {draft.brochureName ? "Cambiar PDF" : "Subir PDF"}
                     <input

@@ -9,7 +9,7 @@ import { CANALES_MANUALES } from "@/lib/lead-canal";
 
 const labelCls = "mb-1 block text-[12.5px] font-medium text-navy";
 const inputCls =
-  "w-full rounded-lg border border-line bg-white px-3 py-2 text-[14px] text-navy outline-none transition-colors focus:border-brand";
+  "w-full rounded-lg border-2 border-line bg-white px-3 py-2 text-[14px] text-navy outline-none transition-colors focus:border-brand";
 
 function CreateButton({ disabled }: { disabled: boolean }) {
   const { pending } = useFormStatus();
@@ -36,7 +36,7 @@ export function NewLeadModal() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-[0.9rem] font-semibold text-white transition-colors hover:bg-brand-dark"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-4 py-2 text-[0.9rem] font-semibold text-white transition-colors hover:bg-brand-dark"
       >
         <Plus className="size-[15px]" strokeWidth={2.1} />
         Nuevo lead

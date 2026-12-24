@@ -165,7 +165,7 @@ export default function PhotoUploader({ photos, onChange }: Props) {
                 onDragStart={() => (dragIndex.current = i)}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={() => reorder(i)}
-                className="group relative overflow-hidden rounded-lg border border-line bg-white"
+                className="group relative overflow-hidden rounded-lg border-2 border-line bg-white"
               >
                 <div className="relative aspect-[4/3]">
                   <Image src={p.src} alt={p.caption || "Foto"} fill sizes="200px" className="object-cover" unoptimized />

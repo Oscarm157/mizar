@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/crm/PageShell";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
@@ -87,7 +88,7 @@ export default async function Conversaciones({
 
   return (
     <main className="container-v py-6 lg:flex lg:h-dvh lg:flex-col">
-      <h1 className="mb-3 font-display text-2xl font-semibold tracking-tight text-navy sm:text-[1.7rem]">Conversaciones del bot (IA)</h1>
+      <PageHeader title="Chats del bot (IA)" description="Todo lo que los visitantes platican con Mariana en el sitio, dejen o no sus datos." />
 
       {rows.length === 0 ? (
         <div className="flex flex-col items-center rounded-2xl border-2 border-navy/25 bg-white px-6 py-16 text-center">

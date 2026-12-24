@@ -76,7 +76,7 @@ export function TrendChart({ trend }: { trend: DashboardMetrics["trend"] }) {
             <span className="text-[12px] text-ink">nuevos leads, por semana</span>
           </div>
         </div>
-        <div className="flex items-center gap-3 text-[11px] text-ink">
+        <div className="flex items-center gap-3 text-[12.5px] text-ink">
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2 rounded-[2px] bg-brand/30" />
             Leads
@@ -172,7 +172,7 @@ export function TrendChart({ trend }: { trend: DashboardMetrics["trend"] }) {
 
           {active && (
             <div
-              className="pointer-events-none absolute z-10 rounded-lg border border-line bg-white px-2.5 py-1.5 text-center shadow-card-sm"
+              className="pointer-events-none absolute z-10 rounded-lg border-2 border-line bg-white px-2.5 py-1.5 text-center shadow-card-sm"
               style={{
                 left: `${Math.min(88, Math.max(12, (active.cx / W) * 100))}%`,
                 top: `${(active.yLeads / H) * 100}%`,
@@ -180,7 +180,7 @@ export function TrendChart({ trend }: { trend: DashboardMetrics["trend"] }) {
                 marginTop: "-10px",
               }}
             >
-              <p className="text-[11.5px] font-medium text-ink">Semana del {active.label}</p>
+              <p className="text-[12.5px] font-medium text-ink">Semana del {active.label}</p>
               <p className="text-[14px] font-semibold leading-tight tabular-nums text-navy">
                 {active.leads} {active.leads === 1 ? "lead" : "leads"}
                 {active.won > 0 && (

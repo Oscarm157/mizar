@@ -74,7 +74,8 @@ export async function createLead(formData: FormData) {
       utmCampaign: canal === "lona" && lona ? `lona-${lona}` : null,
       qualification: perfil ? { perfil } : null,
       // Se asigna a quien lo crea para que un agente conserve acceso a su propio lead.
-      assignedTo: me.id,
+      // El desarrollador no participa en ventas: el suyo queda sin asignar.
+      assignedTo: me.isDeveloper ? null : me.id,
     }),
     db.insert(leadEvents).values({
       leadId: id,
@@ -200,7 +201,7 @@ export async function assignLead(id: string, userId: string | null) {
     const u = await db
       .select({ name: users.name })
       .from(users)
-      .where(and(eq(users.id, parsed.data.userId), eq(users.active, true)));
+      .where(and(eq(users.id, parsed.data.userId), eq(users.active, true), eq(users.isDeveloper, false)));
     if (!u[0]) return; // ignora usuario desconocido o inactivo
     assignee = parsed.data.userId;
     label = `Asignado a ${u[0].name}`;

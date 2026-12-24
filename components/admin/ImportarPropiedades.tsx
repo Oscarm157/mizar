@@ -1,15 +1,15 @@
 "use client";
 
+import { PageHeader } from "@/components/crm/PageShell";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Download, FileSpreadsheet, FolderOpen, ImagePlus, Loader2, X } from "lucide-react";
+import { Check, Download, FileSpreadsheet, FolderOpen, ImagePlus, Loader2, X } from "lucide-react";
 import { categoriaInfo, formatBanos, formatM2, priceLabel, tipoLabel, type Property } from "@/components/propiedades/data";
 import { finishImportAction, importPropertyAction } from "@/app/admin/propiedades/actions";
 import { norm, repartirFotos, type FilaImportada, type ResultadoLectura } from "@/lib/importar-propiedades";
 import { stateName } from "@/lib/mexicoStates";
 import { reducirFoto } from "@/lib/reducir-foto";
 import { buildProperty } from "./propertyDraft";
-import PropTabs from "./PropTabs";
 
 type Archivo = { ruta: string; file: File };
 /** `mini` es la miniatura; crearla también confirma que el navegador puede abrir la foto. */
@@ -291,13 +291,8 @@ export default function ImportarPropiedades() {
   const celda = (activa: boolean) => `flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 ${activa ? "bg-accent-light" : ""}`;
 
   return (
-    <div className="container-v py-8">
-      <PropTabs active="propiedades" />
-      <Link href="/admin/propiedades" className="mb-3 inline-flex min-h-9 items-center gap-1.5 text-[0.88rem] font-semibold text-navy hover:underline">
-        <ArrowLeft className="h-4 w-4" /> Propiedades
-      </Link>
-      <h1 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">Subir propiedades desde Excel</h1>
-      <p className="mt-1 text-[0.95rem] text-ink">Da de alta varias a la vez. Antes de guardar revisas cómo quedó cada una.</p>
+    <div className="container-v py-6">
+      <PageHeader title="Subir propiedades desde Excel" description="Da de alta varias a la vez. Antes de guardar revisas cómo quedó cada una." />
 
       {res ? (
         <div className="mt-5 grid divide-y-2 divide-line rounded-2xl border-2 border-line bg-white lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.3fr)] lg:divide-x-2 lg:divide-y-0">
@@ -479,7 +474,7 @@ export default function ImportarPropiedades() {
                     <div className="flex min-w-0 gap-3">
                       {suyas[0] && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={suyas[0].mini} alt="" className="h-14 w-14 shrink-0 rounded-lg border border-line object-cover" />
+                        <img src={suyas[0].mini} alt="" className="h-14 w-14 shrink-0 rounded-lg border-2 border-line object-cover" />
                       )}
                       <div className="min-w-0">
                         <p className="text-[0.98rem] font-semibold leading-snug text-navy">{f.draft.title || "Sin título"}</p>
@@ -524,7 +519,7 @@ export default function ImportarPropiedades() {
                   {abierta === f.fila && !hecha && suyas.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-2.5 rounded-xl bg-surface p-3 lg:ml-10">
                       {suyas.map((x, i) => (
-                        <div key={x.id} className="relative h-24 w-24 overflow-hidden rounded-lg border border-line">
+                        <div key={x.id} className="relative h-24 w-24 overflow-hidden rounded-lg border-2 border-line">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={x.mini} alt={x.file.name} className="h-full w-full object-cover" />
                           {i === 0 && <span className="absolute inset-x-0 bottom-0 bg-navy py-0.5 text-center text-[0.78rem] font-semibold text-white">Portada</span>}
