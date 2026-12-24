@@ -6,7 +6,7 @@ export const CONTACT = {
   // WhatsApp de ventas en 10 dígitos.
   whatsapp: "6651420421",
   whatsappFallback: "https://wa.link/rwuixw",
-  email: "ventas@mizar.mx",
+  email: "ventasmizarmx@gmail.com",
   address: "Torela Corporativo, Blvd. Agua Caliente 9955, Piso 5, 22044 Tijuana, B.C.",
   hours: "Lunes a viernes de 9:00 a 18:00 h",
   offices: [
