@@ -1,6 +1,7 @@
 "use client";
 
 import { PageHeader } from "@/components/crm/PageShell";
+import { Interruptor } from "@/components/crm/Interruptor";
 import { useMemo, useState } from "react";
 import { Check, Copy, Printer } from "lucide-react";
 import { LOTES_LOS_VENADOS } from "@/lib/los-venados";
@@ -23,6 +24,28 @@ const VENTAJAS = [
   ["Mensualidades fijas sin intereses", "Pagas lo mismo cada mes, hasta en 120 meses."],
   ["Apartas con 10% de enganche", "El resto se reparte en el plazo que elijas."],
 ];
+
+/** Campo numérico que se puede vaciar mientras se escribe: el cálculo conserva el último valor válido. */
+function CampoNumero({ value, onChange, min, max, step, className }: { value: number; onChange: (n: number) => void; min: number; max?: number; step?: number; className: string }) {
+  const [borrador, setBorrador] = useState<string | null>(null);
+  return (
+    <input
+      className={className}
+      type="number"
+      inputMode="decimal"
+      min={min}
+      max={max}
+      step={step}
+      value={borrador ?? value}
+      onChange={(e) => {
+        setBorrador(e.target.value);
+        const n = Number(e.target.value);
+        if (e.target.value !== "" && Number.isFinite(n)) onChange(Math.min(max ?? Infinity, Math.max(min, n)));
+      }}
+      onBlur={() => setBorrador(null)}
+    />
+  );
+}
 
 export default function Cotizador({ asesor: asesorSesion }: { asesor?: string }) {
   const manzanas = useMemo(() => [...new Set(LOTES_LOS_VENADOS.map((l) => l.manzana))].sort((a, b) => a - b), []);
@@ -87,22 +110,23 @@ export default function Cotizador({ asesor: asesorSesion }: { asesor?: string })
       />
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="space-y-4 rounded-2xl border-2 border-line bg-white p-5 print:hidden">
+        <div className="flex flex-col">
+        <div className="flex flex-1 flex-col justify-between gap-4 rounded-2xl border-2 border-line bg-white p-5">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
               <span className={campo}>Cliente (opcional)</span>
-              <input className="vt-input" value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Nombre del cliente" />
+              <input className="vt-input h-11" value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Nombre del cliente" />
             </label>
             <label className="block">
               <span className={campo}>Asesor que cotiza</span>
-              <input className="vt-input" value={asesor} onChange={(e) => setAsesor(e.target.value)} placeholder="Nombre del asesor" />
+              <input className="vt-input h-11" value={asesor} onChange={(e) => setAsesor(e.target.value)} placeholder="Nombre del asesor" />
             </label>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
               <span className={campo}>Manzana</span>
               <select
-                className="vt-input"
+                className="vt-input h-11"
                 value={manzana}
                 onChange={(e) => {
                   const m = Number(e.target.value);
@@ -121,7 +145,7 @@ export default function Cotizador({ asesor: asesorSesion }: { asesor?: string })
             </label>
             <label className="block">
               <span className={campo}>Lote</span>
-              <select className="vt-input" value={lote.lote} onChange={(e) => setLoteNum(Number(e.target.value))}>
+              <select className="vt-input h-11" value={lote.lote} onChange={(e) => setLoteNum(Number(e.target.value))}>
                 {lotes.map((l) => (
                   <option key={l.lote} value={l.lote}>
                     Lote {l.lote} · {l.m2} m²
@@ -133,67 +157,57 @@ export default function Cotizador({ asesor: asesorSesion }: { asesor?: string })
           <div className="grid grid-cols-3 items-end gap-3">
             <label className="block">
               <span className={campo}>Precio por m² (USD)</span>
-              <input
-                className="vt-input"
-                type="number"
-                min={1}
-                value={precio}
-                onChange={(e) => setPrecioM2(Math.max(1, Number(e.target.value) || 0))}
-              />
+              <CampoNumero className="vt-input h-11" min={1} step={0.01} value={precio} onChange={setPrecioM2} />
             </label>
             <label className="block">
               <span className={campo}>Enganche (%)</span>
-              <input
-                className="vt-input"
-                type="number"
-                min={10}
-                max={100}
-                value={enganchePct}
-                onChange={(e) => setEnganchePct(Math.min(100, Math.max(0, Number(e.target.value) || 0)))}
-              />
+              <CampoNumero className="vt-input h-11" min={0} max={100} value={enganchePct} onChange={setEnganchePct} />
             </label>
             <label className="block">
-              <span className={campo}>Plazo</span>
-              <select className="vt-input" value={plazo} onChange={(e) => setPlazo(Number(e.target.value))}>
+              <span className={campo}>Plazo (meses)</span>
+              <select className="vt-input h-11" value={plazo} onChange={(e) => setPlazo(Number(e.target.value))}>
                 {PLAZOS.map((p) => (
                   <option key={p} value={p}>
-                    {p} meses
+                    {p}
                   </option>
                 ))}
               </select>
             </label>
           </div>
-          <div className="flex flex-wrap items-end gap-3 border-t-2 border-line pt-4">
-            <label className="flex cursor-pointer items-center gap-2 text-[13.5px] font-semibold text-navy">
-              <input type="checkbox" className="h-4 w-4 accent-[#011F5B]" checked={conPlusvalia} onChange={(e) => setConPlusvalia(e.target.checked)} />
-              Incluir plusvalía proyectada
-            </label>
-            {conPlusvalia && (
-              <label className="block w-36">
-                <span className={campo}>% al año</span>
-                <input
-                  className="vt-input"
-                  type="number"
-                  min={0}
-                  max={15}
-                  step={0.5}
-                  value={plusvalia}
-                  onChange={(e) => setPlusvalia(Math.min(15, Math.max(0, Number(e.target.value) || 0)))}
-                />
-              </label>
-            )}
-          </div>
-          {conPlusvalia && (
-            <p className="text-[12.5px] leading-snug text-ink">
-              4% al año es la estimación conservadora que usa el sitio. Siempre sale con la leyenda de que no es una garantía.
-            </p>
-          )}
           {enganchePct < 10 && <p className="text-[13px] font-medium text-red-600">El enganche mínimo acordado es 10%.</p>}
           {precioM2 !== null && (
             <button type="button" onClick={() => setPrecioM2(null)} className="cursor-pointer text-[13px] font-semibold text-accent-dark underline">
               Volver al precio de lista
             </button>
           )}
+          <div className="overflow-hidden rounded-xl border-2 border-line">
+            <div className="flex items-center justify-between gap-3 bg-[#dde4f0] px-4 py-2.5">
+              <p className="text-[14.5px] font-semibold text-navy">Plusvalía proyectada</p>
+              <Interruptor on={conPlusvalia} onChange={setConPlusvalia} label="Incluir plusvalía proyectada" compacto textoAntes />
+            </div>
+            {conPlusvalia ? (
+              <div className="border-t-2 border-line px-4 py-3">
+                <label className="flex items-center justify-between gap-4">
+                  <span className="text-[14px] font-semibold text-navy">Aumento de valor al año</span>
+                  <span className="relative w-28 shrink-0">
+                    <CampoNumero className="vt-input h-11 pr-9 font-semibold" min={0} max={15} step={0.5} value={plusvalia} onChange={setPlusvalia} />
+                    <span aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[14px] font-semibold text-ink">%</span>
+                  </span>
+                </label>
+                <p className="mt-2.5 text-[13px] leading-snug text-ink">
+                  El sitio usa 4%, una estimación conservadora. La cotización siempre aclara que no es una garantía.
+                </p>
+              </div>
+            ) : (
+              <p className="border-t-2 border-line px-4 py-3 text-[13px] leading-snug text-ink">La cotización sale sin el valor estimado a futuro.</p>
+            )}
+          </div>
+        </div>
+          {/* Celular: la mensualidad queda a la vista mientras se mueven los campos. */}
+          <p className="sticky bottom-0 z-10 -mx-1 mt-3 flex min-h-14 items-center justify-between gap-3 rounded-t-xl bg-navy px-4 py-2 text-[13.5px] text-white lg:hidden">
+            {plazo} mensualidades de
+            <span className="whitespace-nowrap text-[1.15rem] font-bold tabular-nums">{usd(mensualidad)}</span>
+          </p>
         </div>
 
         <div className="rounded-2xl border-2 border-navy bg-white p-5">
@@ -213,7 +227,7 @@ export default function Cotizador({ asesor: asesorSesion }: { asesor?: string })
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 py-2.5">
                 <dt className="text-ink">{k}</dt>
-                <dd className="font-semibold tabular-nums text-navy">{v}</dd>
+                <dd className="whitespace-nowrap font-semibold tabular-nums text-navy">{v}</dd>
               </div>
             ))}
           </dl>
@@ -224,12 +238,12 @@ export default function Cotizador({ asesor: asesorSesion }: { asesor?: string })
               Valor estimado en 10 años: <span className="font-bold text-navy">{usd0(valorEn(10))}</span> ({plusvalia}% al año, no es garantía)
             </p>
           )}
-          <div className="mt-5 flex flex-wrap gap-2">
-            <button type="button" onClick={copiar} className="btn-primary btn-sm">
+          <div className="mt-5 grid gap-2 sm:grid-cols-2">
+            <button type="button" onClick={copiar} className="btn-primary whitespace-nowrap px-3">
               {copiado ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               {copiado ? "Copiada" : "Copiar para WhatsApp"}
             </button>
-            <button type="button" onClick={() => window.print()} className="btn-secondary btn-sm">
+            <button type="button" onClick={() => window.print()} className="btn-secondary whitespace-nowrap px-3">
               <Printer className="h-4 w-4" /> Imprimir o guardar PDF
             </button>
           </div>

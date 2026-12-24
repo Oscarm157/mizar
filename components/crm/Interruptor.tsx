@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 /** Interruptor de encendido y apagado con su estado escrito. */
-export function Interruptor({ on, onChange, label, textos = ["Activa", "Apagada"], compacto, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; textos?: [string, string]; /** Sin texto en celular. */ compacto?: boolean; disabled?: boolean }) {
+export function Interruptor({ on, onChange, label, textos = ["Activa", "Apagada"], compacto, textoAntes, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; textos?: [string, string]; /** Sin texto en celular. */ compacto?: boolean; /** Texto a la izquierda, para alinear el interruptor al borde derecho. */ textoAntes?: boolean; disabled?: boolean }) {
   return (
     <button
       type="button"
@@ -12,12 +12,12 @@ export function Interruptor({ on, onChange, label, textos = ["Activa", "Apagada"
       aria-checked={on}
       aria-label={label}
       onClick={() => onChange(!on)}
-      className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2.5 disabled:opacity-60"
+      className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 disabled:opacity-60 ${textoAntes ? "flex-row-reverse" : ""}`}
     >
       <span className={`relative h-6 w-11 rounded-full transition-colors ${on ? "bg-[#15803d]" : "bg-[#7c889e]"}`}>
         <span className={`absolute left-0.5 top-0.5 size-5 rounded-full bg-white transition-transform ${on ? "translate-x-5" : ""}`} />
       </span>
-      <span className={`w-[4.2rem] text-left ${compacto ? "max-sm:hidden" : ""} text-[14px] font-semibold ${on ? "text-[#15803d]" : "text-ink"}`}>{on ? textos[0] : textos[1]}</span>
+      <span className={`w-[4.2rem] ${textoAntes ? "text-right" : "text-left"} ${compacto ? "max-sm:hidden" : ""} text-[14px] font-semibold ${on ? "text-[#15803d]" : "text-ink"}`}>{on ? textos[0] : textos[1]}</span>
     </button>
   );
 }
