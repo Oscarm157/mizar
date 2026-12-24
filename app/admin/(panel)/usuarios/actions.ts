@@ -9,7 +9,8 @@ import { users, leads, type UserRole } from "@/lib/schema";
 import { hashPassword } from "@/lib/crm-auth";
 import { requireAdmin, type CurrentUser } from "@/lib/crm-session";
 import { newInvite, INVITE_DAYS } from "@/lib/crm-invite";
-import { sendEmail, escHtml } from "@/lib/email";
+import { sendEmail } from "@/lib/email";
+import { correoInvitacion } from "@/lib/emails";
 
 async function inviteUrl(token: string): Promise<string> {
   const h = await headers();
@@ -89,14 +90,7 @@ export async function createUser(
   // Se envía por correo cuando el servicio de correo esté configurado; si no, queda el enlace para compartirlo.
   const mail = await sendEmail({
     to: email,
-    subject: "Invitación al panel de Mizar Credit",
-    html: `
-      <div style="font-family:sans-serif;font-size:15px;color:#011f5b;line-height:1.5">
-        <p>Hola ${escHtml(name)}:</p>
-        <p>${escHtml(me.name)} te invitó al panel de Mizar Credit. Abre este enlace para definir tu contraseña y entrar:</p>
-        <p><a href="${inviteLink}" style="display:inline-block;background:#011f5b;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">Aceptar invitación</a></p>
-        <p style="font-size:13px;color:#5b6678">El enlace es de un solo uso y vence en ${INVITE_DAYS} días.</p>
-      </div>`.trim(),
+    ...correoInvitacion({ nombre: name, invita: me.name, link: inviteLink, dias: INVITE_DAYS }),
   });
 
   revalidatePath(PATH);

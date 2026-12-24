@@ -22,15 +22,18 @@ export async function sendEmail(opts: {
   to: string | string[];
   subject: string;
   html: string;
-}): Promise<{ ok: true } | { ok: false; error: string }> {
+  text?: string;
+  /** A dónde va la respuesta, si no es al remitente. */
+  replyTo?: string;
+}): Promise<{ ok: true } | { ok: false; error: string; detail?: string }> {
   const resend = getResendClient();
   if (!resend) return { ok: false, error: "no_api_key" };
   try {
     // El SDK no lanza excepción cuando Resend rechaza el correo: lo devuelve en `error`.
-    const { error } = await resend.emails.send({ from: MAIL_FROM, to: opts.to, subject: opts.subject, html: opts.html });
+    const { error } = await resend.emails.send({ from: MAIL_FROM, to: opts.to, subject: opts.subject, html: opts.html, text: opts.text, replyTo: opts.replyTo });
     if (error) {
       console.error("email: rejected", error.name, error.message);
-      return { ok: false, error: "send_failed" };
+      return { ok: false, error: "send_failed", detail: error.message };
     }
     return { ok: true };
   } catch (err) {

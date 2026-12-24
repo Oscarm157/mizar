@@ -6,7 +6,8 @@ import { leads, leadEvents, leadComments, leadActivities, properties, type LeadQ
 import { asignarLeadNuevo } from "@/lib/lead-assign";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { linkChatSession } from "@/lib/chat/sessions";
-import { sendEmail, escHtml as esc } from "@/lib/email";
+import { sendEmail } from "@/lib/email";
+import { correoLead } from "@/lib/emails";
 
 export const runtime = "nodejs";
 
@@ -200,39 +201,28 @@ export async function POST(req: Request) {
   // Buzón de ventas que indicó el cliente; LEAD_RECIPIENT lo sustituye si se define.
   const destinatarios = [process.env.LEAD_RECIPIENT || "ventasmizarmx@gmail.com", asig.email].filter((x): x is string => Boolean(x));
   if (asig.avisar && destinatarios.length) {
-    const rows = (
-      [
-        ["Perfil", qual.perfil],
-        ["Interés", qual.interes],
-        ["Ubicación", qual.ubicacion],
-        ["Presupuesto", qual.presupuesto],
-        ["Forma de pago", qual.formaPago],
-        ["Propiedad", qual.propiedad],
-        ["Teléfono", phone ?? undefined],
-        ["Canal", data.source === "chat" ? "Asistente IA" : "Formulario"],
-        ["Fuente", data.utmSource],
-        ["Origen", data.sourceUrl],
-        ["Campaña", data.utmCampaign],
-      ] as const
-    )
-      .filter(([, v]) => v)
-      .map(([label, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#5b6678">${label}</td><td>${esc(v)}</td></tr>`)
-      .join("");
-
     // El lead ya quedó guardado; el correo es best-effort, no bloquea la respuesta.
     await sendEmail({
       to: [...new Set(destinatarios)],
-      subject: `Nuevo lead: ${name}`,
-      html: `
-        <h2 style="margin:0 0 16px;font-family:sans-serif;color:#011f5b">Nuevo lead</h2>
-        <table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">
-          <tr><td style="padding:4px 12px 4px 0;color:#5b6678">Nombre</td><td><strong>${esc(name)}</strong></td></tr>
-          <tr><td style="padding:4px 12px 4px 0;color:#5b6678">Email</td><td>${esc(email ?? "")}</td></tr>
-          ${asig.nombre ? `<tr><td style="padding:4px 12px 4px 0;color:#5b6678">Asignado a</td><td>${esc(asig.nombre)}</td></tr>` : ""}
-          ${rows}
-        </table>
-        ${qual.mensaje ? `<p style="margin:16px 0 0;font-family:sans-serif;font-size:14px;color:#011f5b"><strong>Mensaje:</strong><br/>${esc(qual.mensaje)}</p>` : ""}
-      `.trim(),
+      replyTo: email ?? undefined,
+      ...correoLead({
+        id: leadId,
+        nombre: name,
+        telefono: phone,
+        email,
+        asesor: asig.nombre,
+        canal: [data.source === "chat" ? "Chat del sitio" : "Formulario del sitio", data.utmSource, data.utmCampaign].filter(Boolean).join(" · "),
+        busca: qual.propiedad || qual.interes,
+        mensaje: qual.mensaje,
+        datos: [
+          ["Perfil", qual.perfil],
+          ["Interés", qual.interes],
+          ["Propiedad", qual.propiedad],
+          ["Ubicación", qual.ubicacion],
+          ["Presupuesto", qual.presupuesto],
+          ["Forma de pago", qual.formaPago],
+        ],
+      }),
     });
   }
 

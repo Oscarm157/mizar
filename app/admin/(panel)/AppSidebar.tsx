@@ -81,6 +81,7 @@ export function AppSidebar({
         { href: "/admin/configuracion", label: "Reglas automáticas" },
         { href: "/admin/configuracion/menu", label: "Orden del menú" },
         { href: "/admin/usuarios", label: "Usuarios" },
+        ...(user.role === "developer" ? [{ href: "/admin/configuracion/correos", label: "Correos" }] : []),
       ],
     });
 

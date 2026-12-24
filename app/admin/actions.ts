@@ -15,7 +15,8 @@ import {
 import { requireUser, requireAdmin } from "@/lib/crm-session";
 import { hashInviteToken } from "@/lib/crm-invite";
 import { findReset, resetToken, RESET_MINUTES } from "@/lib/crm-reset";
-import { sendEmail, escHtml } from "@/lib/email";
+import { sendEmail } from "@/lib/email";
+import { correoRecuperar } from "@/lib/emails";
 import { SITE } from "@/lib/site";
 
 const SECURE_COOKIE = process.env.PREVIEW_INSECURE_COOKIE !== "1";
@@ -218,14 +219,7 @@ export async function requestPasswordReset(formData: FormData) {
       const link = `${SITE.url}/admin/login/restablecer/${resetToken(u)}`;
       const res = await sendEmail({
         to: u.email,
-        subject: "Crea una contraseña nueva para el panel de Mizar Credit",
-        html: `
-          <div style="font-family:sans-serif;font-size:15px;color:#011f5b;line-height:1.5">
-            <p>Hola ${escHtml(u.name)}:</p>
-            <p>Recibimos una solicitud para cambiar la contraseña de tu cuenta en el panel de Mizar Credit. Abre este enlace para crear una nueva:</p>
-            <p><a href="${link}" style="display:inline-block;background:#011f5b;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">Crear contraseña nueva</a></p>
-            <p style="font-size:13px;color:#5b6678">El enlace vence en ${RESET_MINUTES} minutos y se usa una sola vez. Si no lo solicitaste, ignora este correo: tu contraseña sigue igual.</p>
-          </div>`.trim(),
+        ...correoRecuperar({ nombre: u.name, link, minutos: RESET_MINUTES }),
       });
       if (!res.ok) console.error("reset: email not sent", res.error);
     });

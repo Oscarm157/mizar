@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { leadActivities, leads, users } from "@/lib/schema";
 import { ACTIVITY_TYPE_LABELS } from "@/lib/crm-status";
 import { getCrmConfig } from "@/lib/crm-config";
-import { sendEmail, escHtml as esc } from "@/lib/email";
+import { sendEmail } from "@/lib/email";
+import { correoVencidas } from "@/lib/emails";
 
 export const runtime = "nodejs";
 
@@ -38,6 +39,7 @@ export async function GET(req: Request) {
       dueAt: leadActivities.dueAt,
       leadId: leads.id,
       leadName: leads.name,
+      leadPhone: leads.phone,
       userId: users.id,
       userEmail: users.email,
       userName: users.name,
@@ -66,31 +68,20 @@ export async function GET(req: Request) {
 
   let usersNotified = 0;
   let usersFailed = 0;
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://mizar.mx";
 
   for (const [, g] of byUser) {
-    const rowsHtml = g.rows
-      .map(
-        (r) => `
-        <tr>
-          <td style="padding:6px 12px 6px 0;color:#5b6678">${esc(ACTIVITY_TYPE_LABELS[r.type])}</td>
-          <td style="padding:6px 12px 6px 0"><strong>${esc(r.leadName ?? "Sin nombre")}</strong></td>
-          <td style="padding:6px 0;color:#5b6678">${esc(dtFmt.format(new Date(r.dueAt!)))}</td>
-        </tr>`
-      )
-      .join("");
-
     const result = await sendEmail({
       to: g.email,
-      subject: `${g.rows.length} actividad${g.rows.length === 1 ? "" : "es"} pendiente${g.rows.length === 1 ? "" : "s"} en Mizar`,
-      html: `
-        <h2 style="margin:0 0 16px;font-family:sans-serif;color:#16203a">Actividades pendientes</h2>
-        <p style="margin:0 0 16px;font-family:sans-serif;font-size:14px;color:#16203a">Hola ${esc(g.name)}, tienes actividades vencidas o de hoy sin completar:</p>
-        <table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">
-          ${rowsHtml}
-        </table>
-        <p style="margin:16px 0 0;font-family:sans-serif;font-size:13px"><a href="${appUrl}/admin/leads" style="color:#2456e6">Ver leads en el panel</a></p>
-      `.trim(),
+      ...correoVencidas({
+        nombre: g.name,
+        tareas: g.rows.map((r) => ({
+          leadId: r.leadId,
+          lead: r.leadName ?? "Lead sin nombre",
+          telefono: r.leadPhone,
+          tipo: ACTIVITY_TYPE_LABELS[r.type],
+          vencio: dtFmt.format(new Date(r.dueAt!)),
+        })),
+      }),
     });
 
     if (result.ok) {
