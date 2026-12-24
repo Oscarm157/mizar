@@ -47,16 +47,20 @@ export default async function ContactoPage() {
                       className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-surface"
                     >
                       <k.icon className="h-5 w-5 shrink-0 text-accent" />
-                      <span className="w-20 shrink-0 text-[0.88rem] text-ink">{k.label}</span>
-                      <span className="min-w-0 font-semibold leading-snug text-navy">{k.value}</span>
+                      <span className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-3">
+                        <span className="shrink-0 sm:w-20 text-[0.88rem] text-ink">{k.label}</span>
+                        <span className="min-w-0 font-semibold leading-snug text-navy">{k.value}</span>
+                      </span>
                     </a>
                   </li>
                 ))}
                 <li>
                   <ChatButton className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface">
                     <MessageCircle className="h-5 w-5 shrink-0 text-accent" />
-                    <span className="w-20 shrink-0 text-[0.88rem] text-ink">Chat 24/7</span>
-                    <span className="min-w-0 font-semibold leading-snug text-navy">Mariana, asistente virtual</span>
+                    <span className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-3">
+                      <span className="shrink-0 sm:w-20 text-[0.88rem] text-ink">Chat 24/7</span>
+                      <span className="min-w-0 font-semibold leading-snug text-navy">Mariana, asistente virtual</span>
+                    </span>
                   </ChatButton>
                 </li>
               </ul>
