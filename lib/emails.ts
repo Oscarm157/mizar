@@ -20,6 +20,21 @@ function boton(href: string, texto: string, color = NAVY, secundario = false): s
 const parrafo = (html: string) =>
   `<p style="margin:0 0 16px;${FUENTE};font-size:15px;line-height:23px;color:${INK}">${html}</p>`;
 
+const INICIO_CUERPO = `<tr><td style="padding:24px 24px 12px">`;
+
+/** Marca un correo de muestra para que nadie lo confunda con un lead real. */
+export function marcarPrueba(c: Correo): Correo {
+  const aviso = "Correo de prueba con datos inventados. No hay nada que atender.";
+  return {
+    subject: `[Prueba] ${c.subject}`,
+    html: c.html.replace(
+      INICIO_CUERPO,
+      () => `<tr><td style="background:#fdf0e6;border-bottom:2px solid #dc7437;padding:11px 24px;${FUENTE};font-size:14px;line-height:20px;font-weight:bold;color:${NAVY}">${aviso}</td></tr>\n${INICIO_CUERPO}`,
+    ),
+    text: `${aviso}\n\n${c.text}`,
+  };
+}
+
 function plantilla(o: { titulo: string; resumen: string; cuerpo: string; pie: string }): string {
   return `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(o.titulo)}</title><style>@media (max-width:480px){.b{display:block!important;margin-right:0!important;text-align:center}}</style></head>
@@ -28,7 +43,7 @@ function plantilla(o: { titulo: string; resumen: string; cuerpo: string; pie: st
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eceff7"><tr><td align="center" style="padding:20px 10px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:2px solid #bcc5da;border-radius:14px;border-collapse:separate;overflow:hidden">
 <tr><td style="background:${NAVY};padding:18px 24px"><img src="${SITE.url}/img/correo-logo.png" width="122" height="38" alt="Mizar Credit" style="display:block;border:0;color:#ffffff;${FUENTE};font-size:16px;line-height:38px;font-weight:bold"></td></tr>
-<tr><td style="padding:24px 24px 12px"><h1 style="margin:0 0 12px;${FUENTE};font-size:21px;line-height:28px;color:${NAVY}">${esc(o.titulo)}</h1>${o.cuerpo}</td></tr>
+${INICIO_CUERPO}<h1 style="margin:0 0 12px;${FUENTE};font-size:21px;line-height:28px;color:${NAVY}">${esc(o.titulo)}</h1>${o.cuerpo}</td></tr>
 <tr><td style="border-top:2px solid #dde4f0;padding:14px 24px 18px;${FUENTE};font-size:13px;line-height:19px;color:${INK}">${o.pie}</td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -79,7 +94,7 @@ export function correoLead(d: {
       cuerpo: `<div style="margin:0 0 12px">${wa ? boton(`https://wa.me/${wa}?text=${saludo}`, "WhatsApp", VERDE) + boton(`tel:+${wa}`, "Llamar") : ""}${boton(url, "Abrir en el CRM", NAVY, true)}</div>
 ${mensaje ? `<p style="margin:0 0 16px;padding:12px 14px;background:#eceff7;border-radius:8px;${FUENTE};font-size:15px;line-height:22px;color:${NAVY}">${esc(mensaje).replace(/\n/g, "<br>")}</p>` : ""}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;border-bottom:1px solid #dde4f0">${tabla}</table>`,
-      pie: `Este aviso se apaga en Configuración, Reglas automáticas.${d.email ? " Si respondes a este correo, le escribes directo al cliente." : ""}`,
+      pie: `Este aviso se apaga en Configuración, Correos.${d.email ? " Si respondes a este correo, le escribes directo al cliente." : ""}`,
     }),
     text: [`Nuevo lead: ${d.nombre}`, "", ...filas.map(([k, v]) => `${k}: ${v}`), d.mensaje ? `\nMensaje: ${d.mensaje}` : "", "", `Abrir en el CRM: ${url}`].join("\n"),
   };
@@ -132,7 +147,7 @@ export function correoVencidas(d: { nombre: string; tareas: { leadId: string; le
       titulo,
       resumen: d.tareas.map((t) => t.lead).join(", "),
       cuerpo: `${parrafo(`Hola ${esc(d.nombre)}, estos leads siguen esperando seguimiento:`)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;border-bottom:1px solid #dde4f0">${filas}</table><div style="margin:0 0 12px">${boton(url, "Ver mis tareas")}</div>`,
-      pie: "Cada tarea se avisa una sola vez. Este aviso se apaga en Configuración, Reglas automáticas.",
+      pie: "Cada tarea se avisa una sola vez. Este aviso se apaga en Configuración, Correos.",
     }),
     text: `Hola ${d.nombre}, estos leads siguen esperando seguimiento:\n\n${d.tareas.map((t) => `- ${t.lead}: ${t.tipo} (${t.vencio})`).join("\n")}\n\nVer mis tareas: ${url}`,
   };

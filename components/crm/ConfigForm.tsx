@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
+import Link from "next/link";
 import { Check, ChevronDown, Plus, Trash2 } from "lucide-react";
 import { guardarConfig } from "@/app/admin/(panel)/configuracion/actions";
 import { MODOS, type CrmConfig } from "@/lib/crm-config-shared";
@@ -64,10 +65,24 @@ function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
   );
 }
 
-type Datos = Omit<CrmConfig, "menu">;
+/** Aviso por correo: aquí solo se ve su estado; se cambia en Correos, su única pantalla. */
+function AvisoCorreo({ id, cuando, hace, on }: { id: string; cuando: string; hace: string; on: boolean }) {
+  return (
+    <li className="grid gap-x-5 gap-y-2 px-5 py-4 lg:grid-cols-[12rem_minmax(0,1fr)_23.5rem] lg:items-center">
+      <p className="text-[14px] text-ink">{cuando}</p>
+      <p className={`text-[15.5px] font-semibold leading-snug ${on ? "text-navy" : "text-ink"}`}>{hace}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <span className={`w-[4.2rem] text-[14px] font-semibold ${on ? "text-[#15803d]" : "text-ink"}`}>{on ? "Activo" : "Apagado"}</span>
+        <Link href={`/admin/configuracion/correos?ver=${id}`} className={btn}>Cambiar en Correos</Link>
+      </div>
+    </li>
+  );
+}
+
+type Datos = Omit<CrmConfig, "menu" | "avisoLead" | "avisoVencidas">;
 
 export function ConfigForm({ inicial, equipo }: { inicial: CrmConfig; equipo: Persona[] }) {
-  const de = (c: CrmConfig): Datos => ({ asignacion: c.asignacion, zonas: c.zonas, tareaAuto: c.tareaAuto, avisoLead: c.avisoLead, avisoVencidas: c.avisoVencidas });
+  const de = (c: CrmConfig): Datos => ({ asignacion: c.asignacion, zonas: c.zonas, tareaAuto: c.tareaAuto});
   const [guardado, setGuardado] = useState<Datos>(() => de(inicial));
   const [d, setD] = useState<Datos>(guardado);
   const [abierta, setAbierta] = useState<string | null>(null);
@@ -261,20 +276,8 @@ export function ConfigForm({ inicial, equipo }: { inicial: CrmConfig; equipo: Pe
             </label>
             <p className="mt-2.5 text-[13.5px] text-ink">Si se cumple el plazo sin marcarla como hecha, aparece en rojo en “Mis tareas”. Apagar la regla no borra las tareas que ya existen.</p>
           </Regla>
-          <Regla
-            id="correo de lead nuevo"
-            cuando="Cuando llega un lead"
-            hace="Se envía un correo a ventas y al asesor asignado"
-            on={d.avisoLead}
-            onChange={(v) => poner({ avisoLead: v })}
-          />
-          <Regla
-            id="correo de tareas vencidas"
-            cuando="Cada mañana"
-            hace="Se envía un correo a cada persona con sus tareas vencidas"
-            on={d.avisoVencidas}
-            onChange={(v) => poner({ avisoVencidas: v })}
-          />
+          <AvisoCorreo id="lead" cuando="Cuando llega un lead" hace="Se envía un correo a ventas y al asesor asignado" on={inicial.avisoLead} />
+          <AvisoCorreo id="vencidas" cuando="Cada mañana" hace="Se envía un correo a cada persona con sus tareas vencidas" on={inicial.avisoVencidas} />
         </Grupo>
       </div>
 

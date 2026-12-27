@@ -4,10 +4,10 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/crm-session";
 import { getCrmConfig, normalizarConfig, saveCrmConfig, type CrmConfig } from "@/lib/crm-config";
 
-export async function guardarConfig(cfg: Omit<CrmConfig, "asignacion" | "menu"> & { asignacion: Omit<CrmConfig["asignacion"], "ultimoTurno"> }): Promise<{ error?: string }> {
+export async function guardarConfig(cfg: Omit<CrmConfig, "asignacion" | "menu" | "avisoLead" | "avisoVencidas"> & { asignacion: Omit<CrmConfig["asignacion"], "ultimoTurno"> }): Promise<{ error?: string }> {
   const me = await requireAdmin();
   const actual = await getCrmConfig();
-  const nuevo = normalizarConfig({ ...cfg, menu: actual.menu, asignacion: { ...cfg.asignacion, ultimoTurno: actual.asignacion.ultimoTurno } });
+  const nuevo = normalizarConfig({ ...cfg, menu: actual.menu, avisoLead: actual.avisoLead, avisoVencidas: actual.avisoVencidas, asignacion: { ...cfg.asignacion, ultimoTurno: actual.asignacion.ultimoTurno } });
 
   const { modo, personaId, participantes } = nuevo.asignacion;
   if (modo === "persona" && !personaId) return { error: "Elige a la persona que recibirá todos los leads." };
