@@ -144,7 +144,7 @@ export const GUIA: GuiaTema[] = [
       { titulo: "Elige manzana y lote", texto: "La medida y el precio por m² se llenan solos." },
       { titulo: "Ajusta enganche y plazo", texto: "La mensualidad se recalcula al momento." },
       { titulo: "Revisa el resultado", texto: "Precio total, enganche, saldo y mensualidad sin intereses." },
-      { titulo: "Envíala", texto: "Copiar para WhatsApp la deja lista para pegar en el chat. También puedes guardarla en PDF." },
+      { titulo: "Envíala", texto: "Copiar para WhatsApp la deja lista para pegar en el chat. También puedes guardarla en PDF. Más abajo, en Personaliza el PDF, cambias la foto y eliges qué secciones lleva." },
     ],
   },
   {

@@ -48,9 +48,9 @@ const TEMAS = [
     p.locator('button:has-text("Guardar ")').last()]],
   ["cotizador", "/admin/cotizador", null, PANEL, (p) => [
     p.locator('input[placeholder="Nombre del cliente"]'), [p.locator("select").nth(0), p.locator("select").nth(1)],
-    [p.locator(':text("Enganche (%)")').first(), p.locator("select").nth(2)],
+    [p.locator(':text("Enganche (%)")').first(), p.locator('[aria-label="Plazo en meses"]')],
     [p.locator(':text("Precio total")').first(), p.locator(':text("mensualidades sin intereses") + *').first(), p.locator(':text("Saldo a mensualidades") + *').first()],
-    [p.locator('button:has-text("Copiar para WhatsApp")'), p.locator('button:has-text("Imprimir")')]]],
+    [p.locator('button:has-text("Copiar para WhatsApp")'), p.locator('button:has-text("Imprimir")').first()]]],
   ["dashboard", "/admin", null, { ...PANEL, height: 1010 }, (p) => [
     [p.locator('button:has-text("Este mes")'), p.locator("main select").last()],
     [p.locator(':text("Leads del periodo")').first(), p.locator(':text("De creación a cierre")').first()],

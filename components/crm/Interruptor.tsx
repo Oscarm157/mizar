@@ -22,16 +22,15 @@ export function Interruptor({ on, onChange, label, textos = ["Activa", "Apagada"
   );
 }
 
-/** Barra que aparece abajo solo cuando hay cambios sin guardar o un resultado que avisar. */
-export function BarraGuardar({ cambios, pending, msg, falta = null, guardar, descartar }: { cambios: boolean; pending: boolean; msg: { ok: boolean; text: string } | null; /** Dato que falta para poder guardar. */ falta?: string | null; guardar: () => void; descartar: () => void }) {
-  // Avisa antes de salir con cambios pendientes, sea por un enlace del panel o al cerrar la página.
+/** Avisa antes de salir con cambios pendientes, sea por un enlace del panel o al cerrar la página. */
+export function useAvisoSalir(cambios: boolean, texto = "Tienes cambios sin guardar. ¿Salir sin guardarlos?") {
   useEffect(() => {
     if (!cambios) return;
     const cerrar = (e: BeforeUnloadEvent) => e.preventDefault();
     const enlace = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.("a[href]");
       if (!a || a.getAttribute("target") === "_blank" || e.metaKey || e.ctrlKey) return;
-      if (!window.confirm("Tienes cambios sin guardar. ¿Salir sin guardarlos?")) {
+      if (!window.confirm(texto)) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -42,7 +41,12 @@ export function BarraGuardar({ cambios, pending, msg, falta = null, guardar, des
       window.removeEventListener("beforeunload", cerrar);
       document.removeEventListener("click", enlace, true);
     };
-  }, [cambios]);
+  }, [cambios, texto]);
+}
+
+/** Barra que aparece abajo solo cuando hay cambios sin guardar o un resultado que avisar. */
+export function BarraGuardar({ cambios, pending, msg, falta = null, guardar, descartar }: { cambios: boolean; pending: boolean; msg: { ok: boolean; text: string } | null; /** Dato que falta para poder guardar. */ falta?: string | null; guardar: () => void; descartar: () => void }) {
+  useAvisoSalir(cambios);
 
   if (!cambios && !msg) return null;
   return (
