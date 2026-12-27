@@ -3,6 +3,7 @@ import type { Tool } from "@anthropic-ai/sdk/resources";
 import { z } from "zod";
 import { PERSONA } from "@/lib/chat/persona";
 import { buildKnowledge } from "@/lib/chat/knowledge";
+import { SALUDO, sinSaludo } from "@/lib/chat/saludo";
 import { saveChatSession } from "@/lib/chat/sessions";
 import type { ChatSessionCard, ChatSessionMessage } from "@/lib/schema";
 import { getProperties } from "@/lib/properties";
@@ -194,6 +195,10 @@ export async function POST(req: Request) {
 
       // Para el registro de la conversación en el CRM.
       let reply = "";
+      // Primera respuesta de la conversación: abre con el saludo y luego contesta.
+      const saluda = !nudge && !messages.some((m) => m.role === "assistant");
+      let inicio = saluda;
+      if (saluda) emit({ type: "text", text: `${SALUDO}\n\n` });
       // Lo que se mostró junto al texto, para que el historial del CRM no pierda información.
       let shownCards: ChatSessionCard[] | undefined;
       let shownGraphic: string | undefined;
@@ -209,12 +214,28 @@ export async function POST(req: Request) {
         const run = async (msgs: Anthropic.MessageParam[]) => {
           const stream = anthropic.messages.stream({ model: MODEL, max_tokens: 4096, output_config: { effort: "low" }, system, messages: msgs, tools: TOOLS });
           let text = "";
+          // El arranque se retiene unas palabras, lo justo para detectar un saludo repetido.
+          let retenido = "";
+          const soltar = () => {
+            inicio = false;
+            const limpio = sinSaludo(retenido);
+            retenido = "";
+            if (!limpio) return;
+            text += limpio;
+            emit({ type: "text", text: limpio });
+          };
           for await (const ev of stream) {
             if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
+              if (inicio) {
+                retenido += ev.delta.text;
+                if (retenido.length > 90) soltar();
+                continue;
+              }
               text += ev.delta.text;
               emit({ type: "text", text: ev.delta.text });
             }
           }
+          if (retenido) soltar();
           const final = await stream.finalMessage();
           add(final.usage);
           const tools = final.content.filter((b) => b.type === "tool_use");
@@ -270,7 +291,7 @@ export async function POST(req: Request) {
           const full: ChatSessionMessage[] = [
             ...messages,
             ...(reply.trim() || shownCards || shownGraphic
-              ? [{ role: "assistant" as const, content: reply.slice(0, 6000), properties: shownCards, graphic: shownGraphic }]
+              ? [{ role: "assistant" as const, content: `${saluda ? `${SALUDO}\n\n` : ""}${reply}`.slice(0, 6000), properties: shownCards, graphic: shownGraphic }]
               : []),
           ];
           await saveChatSession({ id: sessionId, messages: full, contact, qualification: qual, sourceUrl }).catch((e) =>

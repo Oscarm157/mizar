@@ -8,6 +8,7 @@ import Link from "next/link";
 import ReactMarkdown, { type Components } from "react-markdown";
 import ChatGraphic from "./ChatGraphic";
 import { waLink, telHref } from "@/lib/contact";
+import { SALUDO } from "@/lib/chat/saludo";
 import { openLead } from "@/lib/ui-events";
 import { useChatStore, type ChatCard, type Qualification } from "./useChatStore";
 
@@ -313,10 +314,12 @@ export default function ChatWidget() {
                   </div>
                 ) : (
                   <div key={m.id} id={`chat-msg-${m.id}`} className="max-w-[90%] scroll-mt-3 rounded-2xl rounded-tl-md bg-surface px-3.5 py-2.5 text-[0.9rem] leading-relaxed text-navy">
+                    {/* El saludo va antes del gráfico; la respuesta, después. */}
+                    {m.content.startsWith(SALUDO) && <p className="mb-2">{SALUDO}</p>}
                     {m.graphic && m.content && <ChatGraphic id={m.graphic} />}
-                    {m.content ? (
+                    {m.content && m.content.trim() !== SALUDO ? (
                       (() => {
-                        const { body, question } = splitQuestion(m.content, i === s.messages.length - 1 && s.isStreaming);
+                        const { body, question } = splitQuestion(m.content.startsWith(SALUDO) ? m.content.slice(SALUDO.length).trimStart() : m.content, i === s.messages.length - 1 && s.isStreaming);
                         return (
                           <>
                             {body && <ReactMarkdown components={MD}>{body}</ReactMarkdown>}
@@ -330,7 +333,7 @@ export default function ChatWidget() {
                         );
                       })()
                     ) : (
-                      i === s.messages.length - 1 && <Typing />
+                      i === s.messages.length - 1 && s.isStreaming && <Typing />
                     )}
                     {m.fallback && (
                       <div className="mt-3 grid gap-2">
