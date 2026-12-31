@@ -17,6 +17,7 @@ import {
   type PropertyRow,
   users,
 } from "@/lib/schema";
+import { getTiposPropios } from "./tipos-propios";
 import type { Categoria, Property, PropertyPhoto, TipoInmueble } from "@/components/propiedades/data";
 import { STATES } from "@/lib/mexicoStates";
 import demo from "@/data/catalogo-demo.json";
@@ -133,9 +134,12 @@ async function assemble(rows: PropertyRow[]): Promise<Property[]> {
   }
   const advisorById = new Map(advisorRows.map((a) => [a.id, a]));
 
-  return rows.map((r) =>
-    rowToProperty(r, photosByProp.get(r.id) ?? [], r.advisorId ? advisorById.get(r.advisorId) : undefined)
-  );
+  const propios = rows.some((r) => r.tipo.includes(".")) ? new Map((await getTiposPropios()).map((t) => [t.value, t.label])) : null;
+  return rows.map((r) => {
+    const p = rowToProperty(r, photosByProp.get(r.id) ?? [], r.advisorId ? advisorById.get(r.advisorId) : undefined);
+    const nombre = propios?.get(r.tipo);
+    return nombre ? { ...p, tipoNombre: nombre } : p;
+  });
 }
 
 const n = <T,>(v: T | undefined) => (v === undefined || v === "" ? null : v);

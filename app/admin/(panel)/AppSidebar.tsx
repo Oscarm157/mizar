@@ -79,6 +79,7 @@ export function AppSidebar({
   if (showUsers) todos.push({ key: "configuracion", href: "/admin/configuracion", label: "Configuración", icon: Settings, also: ["/admin/usuarios"],
       subs: [
         { href: "/admin/configuracion", label: "Reglas automáticas" },
+        { href: "/admin/configuracion/tipos", label: "Tipos de propiedad" },
         { href: "/admin/configuracion/correos", label: "Correos" },
         { href: "/admin/configuracion/menu", label: "Orden del menú" },
         { href: "/admin/usuarios", label: "Usuarios" },

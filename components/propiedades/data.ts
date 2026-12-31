@@ -10,7 +10,13 @@ export type Categoria =
   | "compra-venta"
   | "cesion";
 
+/** Qué datos pide el formulario de un tipo creado por el equipo. */
+export type ClaseTipo = "vivienda" | "hospedaje" | "comercial" | "suelo";
+
+/** Los tipos del equipo llevan su clase en el valor ("vivienda.villa"): basta el valor para saber qué datos aplican. */
 export type TipoInmueble =
+  | `${ClaseTipo}.${string}`
+  | "residencia"
   | "casa"
   | "departamento"
   | "lote"
@@ -18,6 +24,7 @@ export type TipoInmueble =
   | "terreno"
   | "local"
   | "edificio"
+  | "hotel"
   | "otro";
 
 export type Moneda = "MXN" | "USD";
@@ -73,6 +80,7 @@ export const categoriaInfo = Object.fromEntries(
 ) as Record<Categoria, CategoriaInfo>;
 
 export const TIPOS: { value: TipoInmueble; label: string }[] = [
+  { value: "residencia", label: "Residencia" },
   { value: "casa", label: "Casa" },
   { value: "departamento", label: "Departamento" },
   { value: "lote", label: "Lote" },
@@ -80,13 +88,40 @@ export const TIPOS: { value: TipoInmueble; label: string }[] = [
   { value: "terreno", label: "Terreno" },
   { value: "local", label: "Local comercial" },
   { value: "edificio", label: "Edificio" },
+  { value: "hotel", label: "Hotel" },
   { value: "otro", label: "Otro" },
 ];
 
-export const tipoLabel = Object.fromEntries(TIPOS.map((t) => [t.value, t.label])) as Record<
-  TipoInmueble,
-  string
->;
+/** Tipo creado por el equipo en Configuración, Tipos de propiedad. */
+export type TipoPropio = { value: TipoInmueble; label: string };
+
+export const CLASES_TIPO: { value: ClaseTipo; label: string; datos: string; ejemplo: string }[] = [
+  { value: "vivienda", label: "Vivienda", datos: "Recámaras, baños, construcción y estacionamientos.", ejemplo: "Villa, penthouse" },
+  { value: "hospedaje", label: "Hospedaje", datos: "Habitaciones, baños, construcción y estacionamientos.", ejemplo: "Hostal, cabañas" },
+  { value: "comercial", label: "Comercial", datos: "Construcción y estacionamientos.", ejemplo: "Bodega, oficina" },
+  { value: "suelo", label: "Terreno", datos: "Desarrollo, manzana y lote.", ejemplo: "Rancho, parcela" },
+];
+
+const CLASE_BASE: Record<string, ClaseTipo> = {
+  residencia: "vivienda", casa: "vivienda", departamento: "vivienda", hotel: "hospedaje",
+  local: "comercial", edificio: "comercial", otro: "comercial", lote: "suelo", macrolote: "suelo", terreno: "suelo",
+};
+export const claseTipo = (tipo: string): ClaseTipo =>
+  CLASE_BASE[tipo] ?? CLASES_TIPO.find((c) => tipo.startsWith(`${c.value}.`))?.value ?? "comercial";
+
+const tipoLabel = Object.fromEntries(TIPOS.map((t) => [t.value, t.label])) as Record<string, string>;
+
+/** Nombre del tipo de una propiedad; los del equipo ya vienen resueltos desde el servidor. */
+export const nombreTipo = (p: { tipo: string; tipoNombre?: string }) => tipoLabel[p.tipo] ?? p.tipoNombre ?? "Propiedad";
+
+/** Los de siempre y los del equipo, con "Otro" al final. */
+export const todosLosTipos = (propios: TipoPropio[]) => [...TIPOS.filter((t) => t.value !== "otro"), ...propios, ...TIPOS.filter((t) => t.value === "otro")];
+
+/** El mismo dato se llama distinto en un hotel. */
+export const cuartosLabel = (tipo: string) =>
+  claseTipo(tipo) === "hospedaje"
+    ? { largo: "Habitaciones", uno: "habitación", varios: "habitaciones", corto: "hab." }
+    : { largo: "Recámaras", uno: "recámara", varios: "recámaras", corto: "rec." };
 
 // Etapas del juicio para cesiones de derechos (texto que ya usaba el sitio).
 export const ETAPAS_LEGALES = [
@@ -116,6 +151,8 @@ export type Property = {
   status: PropertyStatus;
   categoria: Categoria;
   tipo: TipoInmueble;
+  /** Nombre visible cuando el tipo lo creó el equipo. */
+  tipoNombre?: string;
   title: string;
   estado: string; // slug del estado
   city: string;

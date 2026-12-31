@@ -165,7 +165,7 @@ export const GUIA: GuiaTema[] = [
     id: "reparto",
     grupo: "Administración",
     titulo: "Reglas automáticas",
-    intro: "Lo que el CRM hace solo con cada lead nuevo: a quién se asigna, qué tarea crea y qué correos envía. En Correos, debajo de Configuración, ves cada correo, lo apagas o te mandas una prueba. En Orden del menú puedes acomodar u ocultar secciones.",
+    intro: "Lo que el CRM hace solo con cada lead nuevo: a quién se asigna, qué tarea crea y qué correos envía. En Correos, debajo de Configuración, ves cada correo, lo apagas o te mandas una prueba. En Tipos de propiedad agregas los que te falten, como villa o bodega. En Orden del menú puedes acomodar u ocultar secciones.",
     href: "/admin/configuracion",
     roles: ["admin"],
     pasos: [

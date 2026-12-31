@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/crm/PageShell";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, Download, FileSpreadsheet, FolderOpen, ImagePlus, Loader2, X } from "lucide-react";
-import { categoriaInfo, formatBanos, formatM2, priceLabel, tipoLabel, type Property } from "@/components/propiedades/data";
+import { categoriaInfo, cuartosLabel, formatBanos, formatM2, nombreTipo, priceLabel, type Property, type TipoPropio } from "@/components/propiedades/data";
 import { finishImportAction, importPropertyAction } from "@/app/admin/propiedades/actions";
 import { norm, repartirFotos, type FilaImportada, type ResultadoLectura } from "@/lib/importar-propiedades";
 import { stateName } from "@/lib/mexicoStates";
@@ -67,7 +67,7 @@ function resumen(p: Property): string {
   return [
     p.terrenoM2 && `${formatM2(p.terrenoM2)} de terreno`,
     p.construccionM2 && `${formatM2(p.construccionM2)} de construcción`,
-    p.recamaras && cuenta(p.recamaras, "recámara", "recámaras"),
+    p.recamaras && cuenta(p.recamaras, cuartosLabel(p.tipo).uno, cuartosLabel(p.tipo).varios),
     banos && `${banos} ${banos === "1" ? "baño" : "baños"}`,
     p.estacionamientos && cuenta(p.estacionamientos, "estacionamiento", "estacionamientos"),
     p.manzana && `manzana ${p.manzana}`,
@@ -134,7 +134,7 @@ function Pill({ f, a }: { f: FilaImportada; a?: Avance }) {
 }
 
 /** Alta masiva: plantilla, archivo lleno, fotos y revisión antes de guardar. */
-export default function ImportarPropiedades() {
+export default function ImportarPropiedades({ tipos }: { tipos: TipoPropio[] }) {
   const [archivo, setArchivo] = useState("");
   const [leyendo, setLeyendo] = useState(false);
   const [error, setError] = useState("");
@@ -481,7 +481,7 @@ export default function ImportarPropiedades() {
                         <p className="text-[0.9rem] text-ink">
                           {[
                             `Fila ${f.fila}`,
-                            f.draft.tipo && tipoLabel[f.draft.tipo],
+                            f.draft.tipo && nombreTipo({ tipo: f.draft.tipo, tipoNombre: tipos.find((t) => t.value === f.draft.tipo)?.label }),
                             f.draft.categoria && categoriaInfo[f.draft.categoria].label,
                             [f.draft.city, f.draft.estado && stateName(f.draft.estado)].filter(Boolean).join(", "),
                           ].filter(Boolean).join(" · ")}

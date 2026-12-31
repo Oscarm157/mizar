@@ -1,4 +1,4 @@
-import { CATEGORIAS, ETAPAS_LEGALES, TIPOS } from "@/components/propiedades/data";
+import { CATEGORIAS, ETAPAS_LEGALES, todosLosTipos, type TipoPropio } from "@/components/propiedades/data";
 import { buildProperty, emptyDraft, missingFields, type Draft } from "@/components/admin/propertyDraft";
 import { STATES } from "@/lib/mexicoStates";
 
@@ -31,7 +31,7 @@ export const COLUMNAS: Columna[] = [
   { campo: "precioM2", titulo: "Precio por m²", tipo: "numero", ancho: 14, ayuda: "Solo el número." },
   { campo: "terrenoM2", titulo: "Terreno (m²)", tipo: "numero", ancho: 13, ayuda: "Superficie del terreno, sin decimales." },
   { campo: "construccionM2", titulo: "Construcción (m²)", tipo: "numero", ancho: 17, ayuda: "Metros construidos. No aplica para lotes y terrenos." },
-  { campo: "recamaras", titulo: "Recámaras", tipo: "numero", ancho: 12, ayuda: "Solo para casas y departamentos." },
+  { campo: "recamaras", titulo: "Recámaras", tipo: "numero", ancho: 12, ayuda: "Casas, residencias y departamentos. En hoteles, las habitaciones." },
   { campo: "banos", titulo: "Baños", tipo: "decimal", ancho: 9, ayuda: "Puede llevar medio baño: 2.5." },
   { campo: "estacionamientos", titulo: "Estacionamientos", tipo: "numero", ancho: 17, ayuda: "Número de lugares." },
   { campo: "desarrollo", titulo: "Desarrollo", tipo: "texto", ancho: 18, ayuda: "Solo para lotes, terrenos y desarrollos." },
@@ -55,10 +55,10 @@ export const COLUMNAS: Columna[] = [
 export type Asesor = { id: string; name: string };
 
 /** Opciones que se ofrecen en cada lista desplegable (etiqueta y valor guardado). */
-export function opciones(asesores: Asesor[]): Record<NonNullable<Columna["lista"]>, { label: string; value: string }[]> {
+export function opciones(asesores: Asesor[], propios: TipoPropio[] = []): Record<NonNullable<Columna["lista"]>, { label: string; value: string }[]> {
   return {
     seccion: CATEGORIAS.map((c) => ({ label: c.label, value: c.value })),
-    tipo: TIPOS.map((t) => ({ label: t.label, value: t.value })),
+    tipo: todosLosTipos(propios).map((t) => ({ label: t.label, value: t.value })),
     estado: STATES.map((s) => ({ label: s.name, value: s.slug })),
     moneda: [{ label: "MXN", value: "MXN" }, { label: "USD", value: "USD" }],
     etapa: ETAPAS_LEGALES.map((e) => ({ label: e, value: e })),
@@ -83,6 +83,9 @@ const SINONIMOS: Record<string, string> = {
   cesion: "cesion",
   cesiones: "cesion",
   remate: "cesion",
+  residencias: "residencia",
+  "casa residencial": "residencia",
+  hoteles: "hotel",
   depa: "departamento",
   depto: "departamento",
   local: "local",
@@ -131,7 +134,8 @@ const PARECE_DIRECCION = /#\s*\d|\bn[uú]m(ero)?\b|\b(calle|av\.?|avenida|blvd\.
 export function interpretarTabla(
   tabla: { fila: number; celdas: Celda[] }[],
   asesores: Asesor[],
-  existentes: { title: string; city: string }[]
+  existentes: { title: string; city: string }[],
+  propios: TipoPropio[] = []
 ): ResultadoLectura | { error: string } {
   const porTitulo = new Map(COLUMNAS.map((c) => [norm(c.titulo), c]));
   porTitulo.set("pestana", COLUMNAS.find((c) => c.campo === "categoria")!);
@@ -152,7 +156,7 @@ export function interpretarTabla(
   if (faltan.length) return { error: `Al archivo le falta la columna ${faltan.join(", ")}. Vuelve a descargar la plantilla y copia ahí tus datos.` };
 
   const ignoradas = tabla[inicio].celdas.filter((c, i) => c.texto.trim() && !mapa[i]).map((c) => c.texto.trim());
-  const ops = opciones(asesores);
+  const ops = opciones(asesores, propios);
   const ya = new Set(existentes.map((e) => `${norm(e.title)}|${norm(e.city)}`));
   const vistas = new Map<string, number>();
   const claves = new Map<string, number>();
@@ -179,7 +183,7 @@ export function interpretarTabla(
         const op = ops[col.lista].find((o) => norm(o.label) === n || norm(o.value) === n) ?? ops[col.lista].find((o) => o.value === SINONIMOS[n]);
         if (!op) {
           const sugerencia =
-            ops[col.lista].length && ops[col.lista].length <= 8
+            ops[col.lista].length && ops[col.lista].length <= 10
               ? `Usa ${ops[col.lista].map((o) => o.label).join(", ").replace(/, ([^,]*)$/, " o $1")}.`
               : "Elige una opción con la flecha de la celda.";
           errores.push(col.lista === "asesor" ? `Asesor: "${texto}" no está en el equipo.` : `${col.titulo}: "${texto}" no existe. ${sugerencia}`);

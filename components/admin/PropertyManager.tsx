@@ -9,7 +9,8 @@ import {
   categoriaInfo,
   formatM2,
   priceLabel,
-  tipoLabel,
+  nombreTipo,
+  type TipoPropio,
   type Property,
 } from "@/components/propiedades/data";
 import { useLocalStorage } from "@/lib/use-client-store";
@@ -41,11 +42,13 @@ const ORDER = CATEGORIAS.map((c) => c.value);
 export default function PropertyManager({
   initialProperties,
   advisors,
+  tipos,
   startInForm = false,
   verBorradores = false,
 }: {
   initialProperties: Property[];
   advisors: AdvisorOption[];
+  tipos: TipoPropio[];
   startInForm?: boolean;
   verBorradores?: boolean;
 }) {
@@ -132,6 +135,7 @@ export default function PropertyManager({
         <PropertyForm
           initial={view.draft}
           advisors={advisors}
+          tipos={tipos}
           saving={isPending}
           onSave={handleSave}
           onCancel={() => setView({ mode: "list" })}
@@ -293,7 +297,7 @@ export default function PropertyManager({
                         />
                       ) : null}
                       <span className="absolute left-2.5 top-2.5 rounded-md bg-white/90 px-2 py-0.5 text-[0.72rem] font-semibold text-navy backdrop-blur-sm">
-                        {tipoLabel[p.tipo]}
+                        {nombreTipo({ ...p, tipoNombre: tipos.find((t) => t.value === p.tipo)?.label })}
                       </span>
                       {p.destacado && (
                         <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-md bg-brand px-2 py-0.5 text-[0.72rem] font-bold text-white">

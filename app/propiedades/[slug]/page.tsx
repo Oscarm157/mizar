@@ -32,7 +32,8 @@ import {
   formatMoney,
   monthlyPayment,
   priceLabel,
-  tipoLabel,
+  nombreTipo,
+  cuartosLabel,
   totalPrice,
 } from "@/components/propiedades/data";
 import { getProperties, getPropertyBySlug, getPropertySlugs } from "@/lib/properties";
@@ -55,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const place = `${p.city}, ${stateName(p.estado)}`;
   const desc =
     p.description?.slice(0, 155) ??
-    `${tipoLabel[p.tipo]} en ${place}. ${priceLabel(p)}. ${categoriaInfo[p.categoria].tagline}`;
+    `${nombreTipo(p)} en ${place}. ${priceLabel(p)}. ${categoriaInfo[p.categoria].tagline}`;
   return {
     title: `${p.title} · ${place}`,
     description: desc,
@@ -97,7 +98,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const specs = [
     p.terrenoM2 && { icon: Ruler, label: "Terreno", value: formatM2(p.terrenoM2)! },
     p.construccionM2 && { icon: HomeIcon, label: "Construcción", value: formatM2(p.construccionM2)! },
-    p.recamaras && { icon: BedDouble, label: "Recámaras", value: String(p.recamaras) },
+    p.recamaras && { icon: BedDouble, label: cuartosLabel(p.tipo).largo, value: String(p.recamaras) },
     formatBanos(p.banos) && { icon: Bath, label: "Baños", value: formatBanos(p.banos)! },
     p.estacionamientos && { icon: Car, label: "Cochera", value: String(p.estacionamientos) },
     p.financiamiento && p.precioM2 && { icon: Ruler, label: "Precio por m²", value: `Desde ${formatMoney(p.precioM2, p.moneda)}` },
@@ -154,7 +155,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                     {cat.short}
                   </span>
                   <span className="rounded-full bg-surface px-3 py-1 text-[0.75rem] font-medium text-ink">
-                    {tipoLabel[p.tipo]}
+                    {nombreTipo(p)}
                   </span>
                   {p.financiamiento && (
                     <span className="rounded-full bg-accent-light px-3 py-1 text-[0.75rem] font-semibold text-accent-dark">

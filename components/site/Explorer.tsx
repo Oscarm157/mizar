@@ -6,7 +6,7 @@ import { MessageCircle, X } from "lucide-react";
 import PropertyCard from "./PropertyCard";
 import {
   monthlyPayment,
-  tipoLabel,
+  nombreTipo,
   totalPrice,
   type Property,
   type TipoInmueble,
@@ -120,7 +120,7 @@ function ExplorerInner({ items, label }: { items: Property[]; label: string }) {
               <option value="">Todos los tipos</option>
               {tiposDisponibles.map((t) => (
                 <option key={t} value={t}>
-                  {tipoLabel[t]}
+                  {nombreTipo(items.find((p) => p.tipo === t)!)}
                 </option>
               ))}
             </select>

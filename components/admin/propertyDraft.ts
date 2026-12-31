@@ -3,6 +3,7 @@ import {
   type Moneda,
   type Property,
   type PropertyStatus,
+  claseTipo,
   type TipoInmueble,
   formatMoney,
 } from "@/components/propiedades/data";
@@ -117,16 +118,14 @@ export function categoriaDefaults(c: Categoria): Partial<Draft> {
   }
 }
 
-const HABITABLE: TipoInmueble[] = ["casa", "departamento", "edificio", "local", "otro"];
-const SUELO: TipoInmueble[] = ["lote", "macrolote", "terreno"];
 
 /** Qué grupos de campos tienen sentido según categoría y tipo. */
 export function visibleGroups(d: Draft) {
-  const tipo = d.tipo || "casa";
+  const clase = claseTipo(d.tipo || "casa");
   return {
-    construccion: HABITABLE.includes(tipo),
-    recamaras: tipo === "casa" || tipo === "departamento",
-    lotificacion: SUELO.includes(tipo) || d.categoria === "desarrollo",
+    construccion: clase !== "suelo",
+    recamaras: clase === "vivienda" || clase === "hospedaje",
+    lotificacion: clase === "suelo" || d.categoria === "desarrollo",
     cesion: d.categoria === "cesion",
     descuento: d.categoria === "cesion" || d.categoria === "entrega-inmediata" || d.categoria === "compra-venta",
   };

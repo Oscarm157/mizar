@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/crm-session";
 import { leerArchivo, plantillaPropiedades } from "@/lib/excel-propiedades";
 import { interpretarTabla } from "@/lib/importar-propiedades";
+import { getTiposPropios } from "@/lib/tipos-propios";
 import { getAdvisorOptions, getAllProperties } from "@/lib/properties";
 
 export const runtime = "nodejs";
@@ -15,7 +16,7 @@ async function esAdmin() {
 /** Descarga la plantilla de Excel con las listas al día (incluye al equipo actual). */
 export async function GET() {
   if (!(await esAdmin())) return Response.json({ error: "Sin permiso." }, { status: 401 });
-  const buf = await plantillaPropiedades(await getAdvisorOptions());
+  const buf = await plantillaPropiedades(...(await Promise.all([getAdvisorOptions(), getTiposPropios()])));
   return new Response(buf, {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
   }
   const tabla = await leerArchivo(file.name, await file.arrayBuffer());
   if (!tabla) return Response.json({ error: "No se pudo abrir el archivo. Ábrelo en Excel, guárdalo otra vez como .xlsx y súbelo de nuevo." }, { status: 400 });
-  const [asesores, props] = await Promise.all([getAdvisorOptions(), getAllProperties()]);
-  const r = interpretarTabla(tabla, asesores, props);
+  const [asesores, props, tipos] = await Promise.all([getAdvisorOptions(), getAllProperties(), getTiposPropios()]);
+  const r = interpretarTabla(tabla, asesores, props, tipos);
   return Response.json(r, { status: "error" in r ? 400 : 200 });
 }

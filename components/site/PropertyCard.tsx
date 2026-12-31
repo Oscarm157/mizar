@@ -7,7 +7,9 @@ import { totalPrice,
   formatMoney,
   monthlyPayment,
   priceLabel,
-  tipoLabel,
+  nombreTipo,
+  claseTipo,
+  cuartosLabel,
   type Property,
 } from "@/components/propiedades/data";
 import { stateName } from "@/lib/mexicoStates";
@@ -36,7 +38,7 @@ export default function PropertyCard({
   const specs = [
     p.terrenoM2 ? { label: formatM2(p.terrenoM2)!, short: "terreno", title: "Terreno" } : null,
     p.construccionM2 ? { label: formatM2(p.construccionM2)!, short: "constr.", title: "Construido" } : null,
-    p.recamaras && p.recamaras <= 8 ? { label: String(p.recamaras), short: "rec.", title: "Recámaras" } : null,
+    p.recamaras && (p.recamaras <= 8 || claseTipo(p.tipo) === "hospedaje") ? { label: String(p.recamaras), short: cuartosLabel(p.tipo).corto, title: cuartosLabel(p.tipo).largo } : null,
     formatBanos(p.banos) && Number(p.banos) <= 8 ? { label: formatBanos(p.banos)!, short: "baños", title: "Baños" } : null,
   ].filter(Boolean) as { label: string; short: string; title: string }[];
 
@@ -50,7 +52,7 @@ export default function PropertyCard({
       : `Cesión, ${etapa}`;
   // "Casa en Aguascalientes" y no "Casa en Aguascalientes, Aguascalientes".
   const estado = stateName(p.estado);
-  const lugar = `${tipoLabel[p.tipo]} en ${p.city}${p.city.trim().toLowerCase() === estado.toLowerCase() ? "" : `, ${estado}`}`;
+  const lugar = `${nombreTipo(p)} en ${p.city}${p.city.trim().toLowerCase() === estado.toLowerCase() ? "" : `, ${estado}`}`;
 
   // Las fotos actuales ya traen descuento, ciudad y precio impresos: sobre la
   // foto no va nada; las etiquetas viven en el cuerpo de la tarjeta.
@@ -94,7 +96,7 @@ export default function PropertyCard({
         ) : null}
 
         {specs.length > 0 && (
-          <dl className="mt-3.5 flex gap-5 border-t border-line pt-3.5">
+          <dl className="mt-3.5 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-3.5">
             {specs.slice(0, 3).map((s) => (
               <div key={s.title} className="min-w-0">
                 <dd className="whitespace-nowrap text-[0.98rem] font-semibold text-navy">{s.label}</dd>

@@ -1,4 +1,5 @@
 import PropertyManager from "@/components/admin/PropertyManager";
+import { getTiposPropios } from "@/lib/tipos-propios";
 import { getAdvisorOptions, getAllProperties } from "@/lib/properties";
 
 export const metadata = {
@@ -8,6 +9,6 @@ export const metadata = {
 
 export default async function AdminPropiedades({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
   const { ver } = await searchParams;
-  const [properties, advisors] = await Promise.all([getAllProperties(), getAdvisorOptions()]);
-  return <PropertyManager initialProperties={properties} advisors={advisors} verBorradores={ver === "borradores"} />;
+  const [properties, advisors, tipos] = await Promise.all([getAllProperties(), getAdvisorOptions(), getTiposPropios()]);
+  return <PropertyManager initialProperties={properties} advisors={advisors} tipos={tipos} verBorradores={ver === "borradores"} />;
 }

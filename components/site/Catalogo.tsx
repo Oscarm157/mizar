@@ -13,13 +13,13 @@ import { ChevronDown, MapPinned, Search, SlidersHorizontal, X } from "lucide-rea
 import PropertyCard from "./PropertyCard";
 import { OrdenToggle, sortEstados, type OrdenEstados } from "./EstadosOrden";
 import {
-  TIPOS,
   categoriaInfo,
-  tipoLabel,
+  nombreTipo,
+  claseTipo,
+  todosLosTipos,
   totalPrice,
   type Categoria,
   type Property,
-  type TipoInmueble,
 } from "@/components/propiedades/data";
 import { stateName } from "@/lib/mexicoStates";
 import { openLead } from "@/lib/ui-events";
@@ -57,7 +57,7 @@ const BUSCAS: { id: string; label: string; tip?: string; test: (p: Property) => 
     id: "terrenos",
     label: "Terrenos",
     test: (p) =>
-      p.categoria === "terreno" || p.categoria === "desarrollo" || ["lote", "terreno", "macrolote"].includes(p.tipo),
+      p.categoria === "terreno" || p.categoria === "desarrollo" || claseTipo(p.tipo) === "suelo",
   },
   { id: "cesion", label: "Cesiones de derechos", test: (p) => p.categoria === "cesion" },
 ];
@@ -73,11 +73,10 @@ const ORDENES = [
 ];
 
 /** Tipos de inmueble en los que tiene sentido filtrar por recámaras. */
-const CON_RECAMARAS = ["casa", "departamento"];
+const conRecamaras = (t: string) => claseTipo(t) === "vivienda";
 
 // Para quien busca, lote, terreno y macrolote son lo mismo: una sola casilla.
 const tipoGrupo = (t: string) => (["lote", "macrolote"].includes(t) ? "terreno" : t);
-const tipoGrupoLabel = (t: string) => (t === "terreno" ? "Terrenos y lotes" : tipoLabel[t as TipoInmueble] ?? t);
 
 const PAGE = 12;
 
@@ -93,7 +92,7 @@ function normalize(s: string): string {
 
 function haystack(p: Property): string {
   return normalize(
-    [p.title, p.city, p.zona, p.desarrollo, stateName(p.estado), tipoLabel[p.tipo], categoriaInfo[p.categoria]?.label]
+    [p.title, p.city, p.zona, p.desarrollo, stateName(p.estado), nombreTipo(p), categoriaInfo[p.categoria]?.label]
       .filter(Boolean)
       .join(" ")
   );
@@ -188,7 +187,9 @@ function CatalogoInner({
       ),
     [counts, ordenEstados]
   );
-  const tiposDisponibles = TIPOS.filter((t) => counts.tipo[t.value]);
+  const propios = [...new Map(items.filter((p) => p.tipoNombre).map((p) => [p.tipo, { value: p.tipo, label: p.tipoNombre! }])).values()];
+  const tiposDisponibles = todosLosTipos(propios).filter((t) => counts.tipo[t.value]);
+  const tipoGrupoLabel = (t: string) => (t === "terreno" ? "Terrenos y lotes" : nombreTipo({ tipo: t, tipoNombre: propios.find((x) => x.value === t)?.label }));
   const buscasDisponibles = BUSCAS.map((b) => ({ ...b, n: items.filter(b.test).length })).filter((b) => b.n);
   const hayRecamaras = items.some((p) => p.recamaras);
 
@@ -274,12 +275,12 @@ function CatalogoInner({
               checked={tipos.includes(t.value)}
               onChange={() => {
                 const next = toggle(tipos, t.value);
-                // Recámaras solo aplica a casa o departamento: si ya no hay ninguno, se quita.
-                update({ tipo: next, ...(next.some((x) => CON_RECAMARAS.includes(x)) ? {} : { rec: null }) });
+                // Recámaras solo aplica a residencia, casa o departamento: si ya no hay ninguno, se quita.
+                update({ tipo: next, ...(next.some(conRecamaras) ? {} : { rec: null }) });
               }}
             />
           ))}
-          {hayRecamaras && tipos.some((x) => CON_RECAMARAS.includes(x)) && (
+          {hayRecamaras && tipos.some(conRecamaras) && (
             <div className="mx-2 mt-2 rounded-lg border border-line bg-surface p-2.5">
               <p className="mb-2 text-[0.82rem] font-semibold text-navy">Recámaras (mínimo)</p>
               <div className="flex gap-2">

@@ -6,7 +6,9 @@ import { Check, ChevronDown, FileText, Plus, Send, Star, Undo2, X } from "lucide
 import {
   CATEGORIAS,
   ETAPAS_LEGALES,
-  TIPOS,
+  todosLosTipos,
+  type TipoPropio,
+  cuartosLabel,
   type Categoria,
   type Property,
   type PropertyStatus,
@@ -136,12 +138,14 @@ function Toggle({
 export default function PropertyForm({
   initial,
   advisors,
+  tipos,
   onSave,
   onCancel,
   saving = false,
 }: {
   initial?: Draft;
   advisors: AdvisorOption[];
+  tipos: TipoPropio[];
   onSave: (p: Property) => void;
   onCancel: () => void;
   saving?: boolean;
@@ -320,12 +324,13 @@ export default function PropertyForm({
                   <option value="" disabled>
                     Selecciona un tipo
                   </option>
-                  {TIPOS.map((t) => (
+                  {todosLosTipos(tipos).map((t) => (
                     <option key={t.value} value={t.value}>
                       {t.label}
                     </option>
                   ))}
                 </Select>
+                <p className="mt-1.5 text-[14px] text-ink">¿Falta uno? Guarda primero esta propiedad y agrégalo en Configuración, Tipos de propiedad.</p>
               </div>
             </div>
           </AccordionSection>
@@ -419,7 +424,7 @@ export default function PropertyForm({
               )}
               {g.recamaras && (
                 <>
-                  <Field label="Recámaras" type="number" value={draft.recamaras} onChange={(v) => set({ recamaras: v })} />
+                  <Field label={cuartosLabel(draft.tipo).largo} type="number" value={draft.recamaras} onChange={(v) => set({ recamaras: v })} />
                   <Field label="Baños" value={draft.banos} onChange={(v) => set({ banos: v })} placeholder="2.5" />
                 </>
               )}

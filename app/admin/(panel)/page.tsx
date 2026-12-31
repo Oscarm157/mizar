@@ -79,15 +79,19 @@ export default async function AdminDashboard({
   const conteo = (items: { label: string; count: number }[]) =>
     items.filter((g) => g.count > 0).sort((a, b) => b.count - a.count);
   const TIPO_LABEL: Record<string, string> = {
+    residencia: "Residencias",
     casa: "Casas",
     departamento: "Departamentos",
     terreno: "Terrenos y lotes",
     lote: "Terrenos y lotes",
+    macrolote: "Terrenos y lotes",
+    local: "Locales comerciales",
     edificio: "Edificios",
+    hotel: "Hoteles",
   };
   const porTipo = new Map<string, number>();
   for (const p of properties) {
-    const l = TIPO_LABEL[p.tipo ?? ""] ?? "Otros";
+    const l = TIPO_LABEL[p.tipo] ?? p.tipoNombre ?? "Otros";
     porTipo.set(l, (porTipo.get(l) ?? 0) + 1);
   }
   const catalogSections = [

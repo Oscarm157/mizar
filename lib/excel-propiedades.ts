@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import type { TipoPropio } from "@/components/propiedades/data";
 import { COLUMNAS, MAX_FILAS, leerCsv, norm, opciones, type Asesor, type Celda } from "@/lib/importar-propiedades";
 
 const NAVY = "FF011F5B";
@@ -41,7 +42,7 @@ function encabezados(ws: ExcelJS.Worksheet) {
   ws.views = [{ state: "frozen", xSplit: 1, ySplit: 1 }];
 }
 
-export async function plantillaPropiedades(asesores: Asesor[]): Promise<ArrayBuffer> {
+export async function plantillaPropiedades(asesores: Asesor[], propios: TipoPropio[] = []): Promise<ArrayBuffer> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "Mizar Credit";
   const ws = wb.addWorksheet("Propiedades");
@@ -50,7 +51,7 @@ export async function plantillaPropiedades(asesores: Asesor[]): Promise<ArrayBuf
   const listas = wb.addWorksheet("Listas", { state: "hidden" });
 
   encabezados(ws);
-  const ops = opciones(asesores);
+  const ops = opciones(asesores, propios);
   const refs: Record<string, string> = {};
   Object.entries(ops).forEach(([k, vals], i) => {
     const col = letra(i + 1);
