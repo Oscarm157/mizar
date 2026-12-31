@@ -182,7 +182,7 @@ export async function updateLeadStatus(id: string, status: LeadStatus) {
   await logEvent(id, me.id, "status", `Estado cambiado a ${STATUS_LABELS[status]}`);
   revalidatePath(`/admin/leads/${id}`);
   revalidatePath("/admin/leads");
-  revalidatePath("/admin/leads/board");
+  revalidatePath("/admin/leads/kanban");
   revalidatePath("/admin");
 }
 
@@ -212,6 +212,7 @@ export async function assignLead(id: string, userId: string | null) {
     .where(eq(leads.id, id));
   await logEvent(id, me.id, "assign", label);
   revalidatePath(`/admin/leads/${id}`);
+  revalidatePath("/admin/leads/kanban");
   revalidatePath("/admin/leads");
 }
 
@@ -338,7 +339,7 @@ export async function deleteLead(id: string) {
   }
   await db.delete(leads).where(eq(leads.id, id));
   revalidatePath("/admin/leads");
-  revalidatePath("/admin/leads/board");
+  revalidatePath("/admin/leads/kanban");
   revalidatePath("/admin");
   redirect("/admin/leads");
 }

@@ -252,6 +252,7 @@ export function Guia({ temas, imagenes, inicial }: { temas: GuiaTema[]; imagenes
               <div className="min-w-0 max-w-2xl">
                 <h2 className="hidden font-display text-[1.35rem] font-bold leading-tight text-navy lg:block">{tema.titulo}</h2>
                 <p className="text-[0.95rem] leading-relaxed text-ink lg:mt-1.5">{tema.intro}</p>
+                {tema.nota && <p className="mt-1 text-[0.95rem] font-medium leading-relaxed text-navy">{tema.nota}</p>}
               </div>
               {abrir("hidden lg:inline-flex")}
             </div>

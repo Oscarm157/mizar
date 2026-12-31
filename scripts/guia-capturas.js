@@ -7,7 +7,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const B = process.env.GUIA_URL || "http://localhost:3200";
 const OUT = path.join(__dirname, "../public/img/guia");
-const PANEL = { x: 256, y: 0, width: 1024, height: 680 };
+const PANEL = { x: 208, y: 0, width: 1024, height: 680 };
 
 const TEMAS = [
   ["tareas", "/admin/tareas", null, PANEL, (p) => [
@@ -62,7 +62,7 @@ const TEMAS = [
     p.locator('button[aria-label="Regla: reparto de leads"]'),
     [p.locator('label:has-text("Todo a una persona")').first(), p.locator('label:has-text("Luis Torres")')], p.locator('button:has-text("Agregar regla por zona")'),
     p.locator('li:has(button[aria-label="Regla: tarea de primer contacto"])'), p.locator('button:has-text("Guardar cambios")')]],
-  ["usuarios", "/admin/usuarios", async (p) => { await p.click('button:has-text("Agregar usuario")'); await p.waitForTimeout(500); }, { x: 256, y: 0, width: 1024, height: 800 }, (p) => [
+  ["usuarios", "/admin/usuarios", async (p) => { await p.click('button:has-text("Agregar usuario")'); await p.waitForTimeout(500); }, { x: 208, y: 0, width: 1024, height: 800 }, (p) => [
     [p.locator('input[placeholder="Nombre completo"]'), p.locator('input[placeholder^="nombre@"]')], p.locator('input[placeholder^="664"]'),
     [p.locator('label:has-text("Asesor de ventas"), button:has-text("Asesor de ventas")').first(), p.locator('label:has-text("Solo"), label:has-text("Lector"), button:has-text("Lector")').last()],
     p.locator('button:has-text("Crear usuario e invitar")')]],
@@ -101,7 +101,7 @@ async function fondo(p, clip) {
 
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 1010 }, deviceScaleFactor: 2, timezoneId: "America/Tijuana" });
+  const ctx = await b.newContext({ viewport: { width: 1232, height: 1010 }, deviceScaleFactor: 2, timezoneId: "America/Tijuana" });
   await ctx.addInitScript(() => localStorage.setItem("mizar_consent", "all"));
   ctx.setDefaultTimeout(8000);
   const p = await ctx.newPage();

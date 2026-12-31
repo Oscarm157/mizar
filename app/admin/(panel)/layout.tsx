@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/crm-session";
 import { canViewDashboard, canManageBlog, canManageUsers } from "@/lib/crm-permissions";
@@ -12,9 +13,10 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   if (!me) redirect("/admin/login");
   if (me.mustChangePassword) redirect("/admin/cambiar-password");
 
-  const [overdueCount, cfg] = await Promise.all([
+  const [overdueCount, cfg, galletas] = await Promise.all([
     getOverdueActivityCount({ id: me.id, role: me.role }),
     getCrmConfig(),
+    cookies(),
   ]);
 
   return (
@@ -26,9 +28,10 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         showUsers={canManageUsers(me.role)}
         menu={cfg.menu}
         overdueCount={overdueCount}
+        menuOculto={galletas.get("crm_menu")?.value === "oculto"}
         logoutAction={logout}
       />
-      <div className="crm-main lg:pl-64">{children}</div>
+      <div className="crm-main lg:pl-52">{children}</div>
     </div>
   );
 }

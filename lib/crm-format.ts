@@ -114,3 +114,35 @@ const clockFmt = new Intl.DateTimeFormat("es-MX", {
 export function mxClock(d: Date = new Date()): string {
   return clockFmt.format(d);
 }
+
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+/** "26 dic", con el año solo si no es el actual. */
+export function fmtDiaMes(d: Date | string | null | undefined): string {
+  if (!d) return "—";
+  const p = mxParts(new Date(d));
+  const anio = p.year === mxParts(new Date()).year ? "" : ` ${p.year}`;
+  return `${p.day} ${MESES[p.month - 1]}${anio}`;
+}
+
+/** Cuándo toca una tarea, con palabras: "Hoy a las 6:00 p.m.", "Venció hace 2 días". */
+export function fmtVence(d: Date | string): string {
+  const f = new Date(d);
+  const ahora = new Date();
+  const p = mxParts(f);
+  const h = mxParts(ahora);
+  const dia = Date.UTC(p.year, p.month - 1, p.day);
+  const faltan = Math.round((dia - Date.UTC(h.year, h.month - 1, h.day)) / 86_400_000);
+  const h12 = p.hour % 12 || 12;
+  // Espacio duro para que la hora no se parta en dos renglones.
+  const reloj = `${h12}:${String(p.minute).padStart(2, "0")}\u00a0${p.hour < 12 ? "a.m." : "p.m."}`;
+  const hora = `${h12 === 1 ? "a la" : "a las"} ${reloj}`;
+  if (f.getTime() < ahora.getTime()) {
+    if (faltan === 0) return `Venció hoy, ${reloj}`;
+    return faltan === -1 ? "Venció ayer" : `Venció hace ${-faltan} días`;
+  }
+  if (faltan === 0) return `Hoy ${hora}`;
+  if (faltan === 1) return `Mañana ${hora}`;
+  return `${faltan < 7 ? DIAS[new Date(dia).getUTCDay()] : fmtDiaMes(f)} ${hora}`;
+}

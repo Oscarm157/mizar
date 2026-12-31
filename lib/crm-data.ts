@@ -164,6 +164,23 @@ export async function getUpcomingActivities(
     .limit(limit);
 }
 
+/** Tareas con fecha sin completar, de la más atrasada a la más lejana (tablero de leads). */
+export async function getPendingTasks(viewer: { id: string; role: UserRole }) {
+  const filters: SQL[] = [isNotNull(leadActivities.dueAt), isNull(leadActivities.completedAt)];
+  if (!canViewAllLeads(viewer.role)) filters.push(eq(leads.assignedTo, viewer.id));
+  return db
+    .select({
+      leadId: leadActivities.leadId,
+      type: leadActivities.type,
+      note: leadActivities.note,
+      dueAt: leadActivities.dueAt,
+    })
+    .from(leadActivities)
+    .innerJoin(leads, eq(leadActivities.leadId, leads.id))
+    .where(and(...filters))
+    .orderBy(asc(leadActivities.dueAt));
+}
+
 /** Conteo de actividades vencidas (dueAt <= ahora, sin completar), para el badge del sidebar. */
 export async function getOverdueActivityCount(viewer: { id: string; role: UserRole }): Promise<number> {
   const filters: SQL[] = [

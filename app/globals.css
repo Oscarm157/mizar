@@ -109,6 +109,13 @@ h3 {
   padding-inline: max(1.5rem, calc((100% - 1320px) / 4 + 0.75rem));
 }
 
+/* Menú lateral oculto: el contenido usa ese ancho. */
+@media (min-width: 1024px) {
+  [data-menu-oculto] ~ .crm-main {
+    padding-left: 2.75rem;
+  }
+}
+
 /* Botones del panel: misma forma en todas las pantallas (los redondos son del sitio). */
 .crm-main .btn-primary,
 .crm-main .btn-secondary,

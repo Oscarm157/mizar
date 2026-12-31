@@ -22,6 +22,8 @@ export type GuiaTema = {
   roles?: GuiaRol[];
   /** Intro para quien solo ve lo que tiene asignado. */
   introAsesor?: string;
+  /** Aviso corto debajo de la intro. */
+  nota?: string;
   /** Botón para llegar cuando la pantalla no tiene dirección propia. */
   ir?: { href: string; label: string };
   pasos: GuiaPaso[];
@@ -51,6 +53,7 @@ export const GUIA: GuiaTema[] = [
     intro: "Un lead es una persona que dejó sus datos en el sitio o en el chat de Mariana. Aquí están todos.",
     introAsesor: "Un lead es una persona que dejó sus datos en el sitio o en el chat de Mariana. Aquí están los que tienes asignados.",
     href: "/admin/leads",
+    nota: "¿Prefieres verlos por etapa? En el menú, Leads → Kanban muestra estos mismos leads en columnas. Arrastra una tarjeta para cambiarla de etapa.",
     pasos: [
       { titulo: "Busca a una persona", texto: "Por nombre, correo o teléfono. En Filtros puedes acotar la lista por origen y cambiar el orden." },
       { titulo: "Filtra por etapa", texto: "Nuevo, Contactado, En seguimiento, Propuesta, Ganado o Perdido. El número indica cuántos hay en cada una." },
@@ -221,7 +224,7 @@ export const GUIA_IMAGENES = marcas as Record<string, GuiaImagen>;
 
 /** Tema que corresponde a la pantalla donde está la persona. */
 export function temaDePantalla(pathname: string): string | null {
-  if (/^\/admin\/leads\/(?!board|configuracion)[^/]+/.test(pathname)) return "ficha";
+  if (/^\/admin\/leads\/(?!board|kanban|configuracion)[^/]+/.test(pathname)) return "ficha";
   if (pathname.startsWith("/admin/usuarios")) return "usuarios";
   const t = GUIA.filter((g) => g.href && g.href !== "/admin" && pathname.startsWith(g.href)).sort(
     (a, b) => b.href!.length - a.href!.length
