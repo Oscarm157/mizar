@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
-import { agregarTipo, eliminarTipo, renombrarTipo, type ResultadoTipo } from "@/app/admin/(panel)/configuracion/tipos/actions";
+import { agregarTipo, eliminarTipo, renombrarTipo, type ResultadoTipo } from "@/app/admin/(panel)/propiedades/tipos/actions";
 import { CLASES_TIPO, claseTipo, TIPOS, type ClaseTipo, type TipoPropio } from "@/components/propiedades/data";
 
 const tarjeta = "overflow-hidden rounded-2xl border-2 border-line bg-white";

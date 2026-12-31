@@ -107,7 +107,7 @@ export const GUIA: GuiaTema[] = [
     id: "nueva",
     grupo: "Propiedades y cotizaciones",
     titulo: "Agregar una propiedad",
-    intro: "El formulario está dividido en secciones. Con título, pestaña, tipo, estado y ciudad ya puedes guardar un borrador y terminarla después.",
+    intro: "El formulario está dividido en secciones. Con título, pestaña, tipo, estado y ciudad ya puedes guardar un borrador y terminarla después. Si te falta un tipo, como villa o bodega, agrégalo en Tipos de propiedad, debajo de Propiedades.",
     href: "/admin/propiedades/nueva",
     roles: ["admin"],
     pasos: [
@@ -164,9 +164,9 @@ export const GUIA: GuiaTema[] = [
   {
     id: "reparto",
     grupo: "Administración",
-    titulo: "Reglas automáticas",
-    intro: "Lo que el CRM hace solo con cada lead nuevo: a quién se asigna, qué tarea crea y qué correos envía. En Correos, debajo de Configuración, ves cada correo, lo apagas o te mandas una prueba. En Tipos de propiedad agregas los que te falten, como villa o bodega. En Orden del menú puedes acomodar u ocultar secciones.",
-    href: "/admin/configuracion",
+    titulo: "Configuración de leads",
+    intro: "Está debajo de Leads. Aquí decides a quién se asigna cada lead nuevo y qué tarea se crea. Los correos se apagan o se prueban en Configuración, Correos.",
+    href: "/admin/leads/configuracion",
     roles: ["admin"],
     pasos: [
       { titulo: "Enciende o apaga cada regla", texto: "En verde está activa. Si la apagas, deja de aplicarse y la puedes encender después.", lado: "arriba" },
@@ -221,7 +221,7 @@ export const GUIA_IMAGENES = marcas as Record<string, GuiaImagen>;
 
 /** Tema que corresponde a la pantalla donde está la persona. */
 export function temaDePantalla(pathname: string): string | null {
-  if (/^\/admin\/leads\/(?!board)[^/]+/.test(pathname)) return "ficha";
+  if (/^\/admin\/leads\/(?!board|configuracion)[^/]+/.test(pathname)) return "ficha";
   if (pathname.startsWith("/admin/usuarios")) return "usuarios";
   const t = GUIA.filter((g) => g.href && g.href !== "/admin" && pathname.startsWith(g.href)).sort(
     (a, b) => b.href!.length - a.href!.length

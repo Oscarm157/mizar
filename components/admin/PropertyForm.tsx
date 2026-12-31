@@ -330,7 +330,7 @@ export default function PropertyForm({
                     </option>
                   ))}
                 </Select>
-                <p className="mt-1.5 text-[14px] text-ink">¿Falta uno? Guarda primero esta propiedad y agrégalo en Configuración, Tipos de propiedad.</p>
+                <p className="mt-1.5 text-[14px] text-ink">¿Falta uno? Guarda primero esta propiedad y agrégalo en Propiedades, Tipos de propiedad.</p>
               </div>
             </div>
           </AccordionSection>

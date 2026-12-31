@@ -128,7 +128,7 @@ export async function POST(req: Request) {
   // neon-http no soporta transacciones; se usa db.batch con un id pre-generado para
   // encadenar el lead y su evento en un solo envío.
   const leadId = randomUUID();
-  // Reglas de /admin/configuracion: a quién se asigna y la tarea de primer contacto.
+  // Reglas de /admin/leads/configuracion: a quién se asigna y la tarea de primer contacto.
   const asig = await asignarLeadNuevo({ ubicacion: qual.ubicacion, propertyId });
   try {
     await db.batch([

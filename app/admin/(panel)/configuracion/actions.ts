@@ -15,7 +15,7 @@ export async function guardarConfig(cfg: Omit<CrmConfig, "asignacion" | "menu" |
     return { error: "Marca al menos a una persona para el reparto." };
 
   await saveCrmConfig(nuevo, me.id);
-  revalidatePath("/admin/configuracion");
+  revalidatePath("/admin/leads/configuracion");
   return {};
 }
 

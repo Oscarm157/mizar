@@ -1,4 +1,4 @@
-// Reglas del CRM que el propio equipo ajusta desde /admin/configuracion.
+// Reglas del CRM que el propio equipo ajusta desde /admin/leads/configuracion y /admin/configuracion.
 // Se guardan como JSON en site_content (clave "crm.config"); lib/content.ts
 // excluye las claves "crm.*" del contenido público.
 import { eq } from "drizzle-orm";

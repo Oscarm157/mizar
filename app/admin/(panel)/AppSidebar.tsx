@@ -59,7 +59,18 @@ export function AppSidebar({
   const todos: Item[] = [];
   if (showDashboard) todos.push({ key: "dashboard", href: "/admin", label: "Dashboard", icon: LayoutDashboard });
   todos.push({ key: "tareas", href: "/admin/tareas", label: "Mis tareas", icon: ListChecks });
-  todos.push({ key: "leads", href: "/admin/leads", label: "Leads", icon: Users2 });
+  todos.push({
+    key: "leads",
+    href: "/admin/leads",
+    label: "Leads",
+    icon: Users2,
+    subs: showUsers
+      ? [
+          { href: "/admin/leads", label: "Lista" },
+          { href: "/admin/leads/configuracion", label: "Configuración" },
+        ]
+      : undefined,
+  });
   if (showUsers) todos.push({ key: "conversaciones", href: "/admin/conversaciones", label: "Chats del bot (IA)", icon: MessagesSquare });
   todos.push({
     key: "propiedades",
@@ -71,15 +82,14 @@ export function AppSidebar({
           { href: "/admin/propiedades", label: "Todas las propiedades" },
           { href: "/admin/propiedades/estados", label: "Estados" },
           { href: "/admin/propiedades/importar", label: "Subir desde Excel" },
+          { href: "/admin/propiedades/tipos", label: "Tipos de propiedad" },
         ]
       : undefined,
   });
   todos.push({ key: "cotizador", href: "/admin/cotizador", label: "Cotizador", icon: Calculator });
   if (showBlog) todos.push({ key: "blog", href: "/admin/blog", label: "Blog", icon: Newspaper });
-  if (showUsers) todos.push({ key: "configuracion", href: "/admin/configuracion", label: "Configuración", icon: Settings, also: ["/admin/usuarios"],
+  if (showUsers) todos.push({ key: "configuracion", href: "/admin/configuracion/correos", label: "Configuración", icon: Settings, also: ["/admin/configuracion", "/admin/usuarios"],
       subs: [
-        { href: "/admin/configuracion", label: "Reglas automáticas" },
-        { href: "/admin/configuracion/tipos", label: "Tipos de propiedad" },
         { href: "/admin/configuracion/correos", label: "Correos" },
         { href: "/admin/configuracion/menu", label: "Orden del menú" },
         { href: "/admin/usuarios", label: "Usuarios" },

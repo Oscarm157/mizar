@@ -92,7 +92,7 @@ export const TIPOS: { value: TipoInmueble; label: string }[] = [
   { value: "otro", label: "Otro" },
 ];
 
-/** Tipo creado por el equipo en Configuración, Tipos de propiedad. */
+/** Tipo creado por el equipo en Propiedades, Tipos de propiedad. */
 export type TipoPropio = { value: TipoInmueble; label: string };
 
 export const CLASES_TIPO: { value: ClaseTipo; label: string; datos: string; ejemplo: string }[] = [

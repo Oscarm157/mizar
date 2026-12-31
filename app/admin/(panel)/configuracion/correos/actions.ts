@@ -36,7 +36,7 @@ export async function enviarPrueba(id: string, destino: string): Promise<Resulta
   };
 }
 
-/** Enciende o apaga un aviso. Reglas automáticas muestra su estado y trae aquí para cambiarlo. */
+/** Enciende o apaga un aviso. Leads, Configuración muestra su estado y trae aquí para cambiarlo. */
 export async function guardarAviso(regla: ReglaCorreo, activo: boolean): Promise<void> {
   const me = await requireAdmin();
   if (!MUESTRAS.some((m) => m.regla === regla)) throw new Error("regla desconocida");

@@ -29,7 +29,7 @@ export async function GET(req: Request) {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  // Regla "Aviso de tareas vencidas" de /admin/configuracion.
+  // Regla "Aviso de tareas vencidas" de Configuración, Correos.
   if (!(await getCrmConfig()).avisoVencidas) return Response.json({ ok: true, desactivado: true });
 
   const due = await db

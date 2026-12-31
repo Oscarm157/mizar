@@ -55,7 +55,7 @@ const TEMAS = [
     [p.locator('button:has-text("Este mes")'), p.locator("main select").last()],
     [p.locator(':text("Leads del periodo")').first(), p.locator(':text("De creación a cierre")').first()],
     [p.locator('h2:has-text("Tendencia")'), p.locator(':text("nuevos leads")').first().locator('xpath=../following::*[name()="svg"][1]')], [p.locator('h2:has-text("Embudo")'), p.locator(':text("Perdidos en el periodo")').first(), p.locator('h2:has-text("Embudo")').locator("xpath=..")]]],
-  ["reparto", "/admin/configuracion", async (p) => {
+  ["reparto", "/admin/leads/configuracion", async (p) => {
     await p.click('button[aria-label="Regla: reparto de leads"]');
     await p.click('label:has-text("Ana López")'); await p.waitForTimeout(500);
   }, { ...PANEL, height: 1210 }, (p) => [
