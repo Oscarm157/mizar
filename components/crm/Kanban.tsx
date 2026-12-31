@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Clock, Phone, Search, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Clock, Phone, Search, X } from "lucide-react";
 import type { LeadStatus } from "@/lib/schema";
 import { STATUS_LABELS, STATUS_META, STATUS_ORDER } from "@/lib/crm-status";
 import { assignLead, updateLeadStatus } from "@/app/admin/(panel)/leads/actions";
@@ -48,20 +48,22 @@ function Tarea({ lead, completa = false }: { lead: KanbanLead; completa?: boolea
       </>
     );
   }
+  // Tarea y fecha límite en un mismo fondo suave: azul si falta, naranja si es hoy, rojo si venció.
+  const fondo = t.estado === "vencida" ? "bg-[#fde3e8]" : t.estado === "hoy" ? "bg-[#fdebdc]" : "bg-[#e6ecf7]";
   return (
-    <>
+    <span className={`-mx-1.5 block rounded-lg px-1.5 py-1 leading-[22px] ${fondo}`}>
       <span className={`block font-semibold text-navy ${completa ? "" : "truncate"}`}>Tarea: {t.accion}</span>
       {completa && t.nota && t.nota !== t.accion && <span className="block">{t.nota}</span>}
       <span
         className={
           t.estado === "vencida"
-            ? "inline-block max-w-full truncate rounded-full bg-[#be123c] px-2.5 font-semibold leading-6 text-white"
-            : `block truncate leading-6 ${t.estado === "hoy" ? "font-semibold text-[#a8470f]" : "text-navy"}`
+            ? "block truncate font-semibold text-[#b01037]"
+            : `block truncate ${t.estado === "hoy" ? "font-semibold text-[#9a3f0b]" : "font-medium text-navy"}`
         }
       >
         {t.cuando}
       </span>
-    </>
+    </span>
   );
 }
 
@@ -71,10 +73,10 @@ function Tarjeta({ lead }: { lead: KanbanLead }) {
     <>
       <span className="block truncate text-[15.5px] font-semibold leading-5 text-navy">{lead.name}</span>
       <span className="block h-5 truncate text-[14px] leading-5">{lead.busca ?? "Sin propiedad definida"}</span>
-      <span className="mt-2 block h-[46px] overflow-hidden text-[14px] leading-[22px]">
+      <span className="mt-1.5 block h-[52px] text-[14px] leading-[22px]">
         <Tarea lead={lead} />
       </span>
-      <span className="mt-2 flex justify-between gap-2 text-[14px] leading-5">
+      <span className="mt-1.5 flex justify-between gap-2 text-[14px] leading-5">
         <span className="shrink-0">Creado el {lead.creado}</span>
         <span className="truncate font-semibold text-navy" title={lead.ownerName ?? undefined}>
           {lead.ownerName?.split(" ")[0] ?? "Sin asignar"}
@@ -503,8 +505,11 @@ export function Kanban({
                       onClick={() => setAbierta(s)}
                       aria-label={`Abrir ${STATUS_LABELS[s]}: ${lista.length}`}
                       style={destino ? { background: color, borderColor: color, color: "#fff" } : undefined}
-                      className="hidden flex-1 flex-col items-center gap-3 rounded-xl border-2 border-line bg-white py-3.5 text-[15px] font-semibold text-navy transition-colors hover:border-navy lg:flex"
+                      className="hidden flex-1 flex-col items-center gap-3 rounded-xl border-2 border-line bg-white pb-3.5 pt-1 text-[15px] font-semibold text-navy transition-colors hover:border-navy lg:flex"
                     >
+                      <span className="grid h-7 w-8 place-items-center rounded-md bg-navy text-white">
+                        <ChevronsLeft className="size-5" strokeWidth={2.4} />
+                      </span>
                       <span className="rotate-180 [writing-mode:vertical-rl]">{STATUS_LABELS[s]}</span>
                       <span className="tabular-nums">{lista.length}</span>
                     </button>
@@ -513,8 +518,8 @@ export function Kanban({
                       {STATUS_LABELS[s]}
                       <span className="ml-auto tabular-nums text-ink">{lista.length}</span>
                       {cerrada(s) && (
-                        <button type="button" onClick={() => setAbierta(null)} aria-label={`Contraer ${STATUS_LABELS[s]}`} className="grid h-8 w-9 place-items-center rounded-lg hover:bg-white">
-                          <X className="size-[18px]" />
+                        <button type="button" onClick={() => setAbierta(null)} aria-label={`Contraer ${STATUS_LABELS[s]}`} title={`Contraer ${STATUS_LABELS[s]}`} className="grid h-7 w-8 place-items-center rounded-md bg-navy text-white transition-colors hover:bg-[#0a2f7a]">
+                          <ChevronsRight className="size-5" strokeWidth={2.4} />
                         </button>
                       )}
                     </h2>

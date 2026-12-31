@@ -144,5 +144,7 @@ export function fmtVence(d: Date | string): string {
   }
   if (faltan === 0) return `Hoy ${hora}`;
   if (faltan === 1) return `Mañana ${hora}`;
-  return `${faltan < 7 ? DIAS[new Date(dia).getUTCDay()] : fmtDiaMes(f)} ${hora}`;
+  if (faltan < 7) return `${DIAS[new Date(dia).getUTCDay()]} ${hora}`;
+  // El año solo hace falta si la fecha está lejos.
+  return `El ${faltan < 300 ? fmtDiaMes(f).replace(/ \d{4}$/, "") : fmtDiaMes(f)} ${hora}`;
 }

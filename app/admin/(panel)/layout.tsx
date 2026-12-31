@@ -31,7 +31,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         menuOculto={galletas.get("crm_menu")?.value === "oculto"}
         logoutAction={logout}
       />
-      <div className="crm-main lg:pl-52">{children}</div>
+      <div className="crm-main lg:pl-58">{children}</div>
     </div>
   );
 }

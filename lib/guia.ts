@@ -200,7 +200,7 @@ export const GUIA: GuiaTema[] = [
     intro: "Permite cambiar los títulos, los textos y las fotos principales del inicio, el teléfono y el correo sin pedir ayuda.",
     roles: ["admin"],
     pasos: [
-      { titulo: "Entra con Editar sitio", texto: "Está al final del menú del CRM. Abre el sitio en modo de edición." },
+      { titulo: "Entra con Editar sitio", texto: "Está al final del menú del CRM, en Más opciones. Abre el sitio en modo de edición." },
       { titulo: "Haz clic en un texto", texto: "Los textos con línea punteada se pueden cambiar. Escribe el nuevo y elige Guardar: se publica en ese momento.", lado: "arriba" },
       { titulo: "Cambia una foto", texto: "Pulsa Cambiar foto y elige una imagen horizontal de tu computadora o celular. Las fotos de cada propiedad se cambian en Propiedades." },
       { titulo: "Termina con Listo", texto: "Sale del modo de edición. Los visitantes nunca ven estos botones.", lado: "derecha" },

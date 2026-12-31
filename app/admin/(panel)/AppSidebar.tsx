@@ -13,6 +13,8 @@ import {
   ExternalLink,
   Menu,
   PanelLeftClose,
+  Ellipsis,
+  ChevronUp,
   X,
   MessagesSquare, Calculator, ListChecks, Settings, BookOpen } from "lucide-react";
 import { Pencil } from "lucide-react";
@@ -58,6 +60,8 @@ export function AppSidebar({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // Lo que se usa poco va plegado para que el menú no se sature.
+  const [mas, setMas] = useState(pathname === "/admin/guia");
   const [oculto, setOculto] = useState(menuOculto);
   const alternar = (v: boolean) => {
     setOculto(v);
@@ -110,7 +114,7 @@ export function AppSidebar({
 
   const panel = (
     <div className="flex h-full flex-col bg-navy text-white">
-      <div className="flex items-center justify-between px-4 pt-4 pb-2.5">
+      <div className="flex items-center justify-between px-5 pt-5 pb-3">
         <Link href="/admin" aria-label="Mizar" onClick={() => setOpen(false)}>
           <Logo dark />
         </Link>
@@ -124,7 +128,7 @@ export function AppSidebar({
         </button>
       </div>
 
-      <nav aria-label="Secciones del CRM" className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 py-1.5">
+      <nav aria-label="Secciones del CRM" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2.5 py-2">
         {items.map(({ href, label, icon: Icon, also, subs }) => {
           const active = isActive(pathname, href) || (also ?? []).some((h) => isActive(pathname, h));
           const abierta = active && subs;
@@ -139,7 +143,7 @@ export function AppSidebar({
               // Con subsecciones, en el celular el menú sigue abierto para elegir una.
               onClick={() => !subs && setOpen(false)}
               aria-current={active && !subs ? "page" : undefined}
-              className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.9rem] lg:py-1.5 font-medium transition-colors ${
+              className={`flex items-center gap-3 rounded-lg px-2.5 py-2 text-[0.9rem] font-medium transition-colors ${
                 abierta
                   ? "text-white"
                   : active
@@ -156,14 +160,14 @@ export function AppSidebar({
               )}
             </Link>
             {abierta && (
-              <ul className="mb-1 ml-[1.1rem] mt-0.5 space-y-0.5 border-l-2 border-white/30 pl-2">
+              <ul className="mb-1.5 ml-[1.15rem] mt-0.5 space-y-0.5 border-l-2 border-white/30 pl-2.5">
                 {subs.map((x) => (
                   <li key={x.href}>
                     <Link
                       href={x.href}
                       onClick={() => setOpen(false)}
                       aria-current={x.href === actual ? "page" : undefined}
-                      className={`flex min-h-11 items-center rounded-lg px-2.5 py-1 lg:min-h-8 text-[0.86rem] transition-colors ${
+                      className={`flex min-h-11 items-center rounded-lg px-2.5 py-1 lg:min-h-[34px] text-[0.86rem] transition-colors ${
                         x.href === actual ? "bg-white font-semibold text-navy" : "font-medium text-white/80 hover:bg-white/10 hover:text-white"
                       }`}
                     >
@@ -178,48 +182,62 @@ export function AppSidebar({
         })}
       </nav>
 
-      <div className="border-t border-white/10 px-2 py-2">
+      <div className="border-t border-white/10 px-2.5 py-2.5">
         <button
           type="button"
-          onClick={() => alternar(true)}
-          className="hidden w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.85rem] lg:py-1.5 font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white lg:flex"
+          onClick={() => setMas((v) => !v)}
+          aria-expanded={mas}
+          className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-[0.88rem] font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white lg:py-2"
         >
-          <PanelLeftClose className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
-          Ocultar menú
+          <Ellipsis className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
+          Más opciones
+          <ChevronUp className={`ml-auto h-4 w-4 transition-transform ${mas ? "rotate-180" : ""}`} strokeWidth={2} />
         </button>
-        {/* Abre la guía en el tema de la pantalla actual. */}
-        <Link
-          href={`/admin/guia${tema ? `?tema=${tema}` : ""}`}
-          onClick={() => setOpen(false)}
-          className={`mb-0.5 flex lg:mb-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.85rem] lg:py-1.5 font-medium transition-colors ${
-            pathname === "/admin/guia" ? "bg-white font-semibold text-navy" : "text-white/80 hover:bg-white/8 hover:text-white"
-          }`}
-        >
-          <BookOpen className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
-          Guía de uso
-        </Link>
-        <Link
-          href="/"
-          className="mb-0.5 flex lg:mb-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.85rem] lg:py-1.5 font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
-        >
-          <ExternalLink className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
-          Ver sitio
-        </Link>
-
-        {/* Editar el sitio pide ser administrador. */}
-        {showUsers && (
-          <form action={enterEditMode}>
+        {mas && (
+          <div className="mb-1 ml-[1.1rem] mt-0.5 border-l-2 border-white/30 pl-2">
             <button
-              type="submit"
-              className="mb-0.5 flex lg:mb-0 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.85rem] lg:py-1.5 font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+              type="button"
+              onClick={() => alternar(true)}
+              className="hidden w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.85rem] lg:py-1.5 font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white lg:flex"
             >
-              <Pencil className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
-              Editar sitio
+              <PanelLeftClose className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
+              Ocultar menú
             </button>
-          </form>
+            {/* Abre la guía en el tema de la pantalla actual. */}
+            <Link
+              href={`/admin/guia${tema ? `?tema=${tema}` : ""}`}
+              onClick={() => setOpen(false)}
+              className={`flex min-h-11 lg:min-h-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.85rem] lg:py-1.5 font-medium transition-colors ${
+                pathname === "/admin/guia" ? "bg-white font-semibold text-navy" : "text-white/80 hover:bg-white/8 hover:text-white"
+              }`}
+            >
+              <BookOpen className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
+              Guía de uso
+            </Link>
+            <Link
+              href="/"
+              className="flex min-h-11 lg:min-h-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.85rem] lg:py-1.5 font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <ExternalLink className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
+              Ver sitio
+            </Link>
+
+            {/* Editar el sitio pide ser administrador. */}
+            {showUsers && (
+              <form action={enterEditMode}>
+                <button
+                  type="submit"
+                  className="flex min-h-11 lg:min-h-0 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.85rem] lg:py-1.5 font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  <Pencil className="h-[18px] w-[18px] shrink-0" strokeWidth={1.9} />
+                  Editar sitio
+                </button>
+              </form>
+            )}
+          </div>
         )}
 
-        <div className="mt-1 flex items-center gap-2 rounded-lg bg-white/5 px-2 py-2">
+        <div className="mt-1.5 flex items-center gap-2.5 rounded-lg bg-white/5 px-2.5 py-2">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-[0.8rem] font-semibold text-white">
             {user.name.slice(0, 1).toUpperCase()}
           </span>
@@ -274,7 +292,7 @@ export function AppSidebar({
           <span className="rotate-180 text-[0.9rem] font-semibold [writing-mode:vertical-rl]">Mostrar menú</span>
         </button>
       ) : (
-        <aside className="fixed inset-y-0 left-0 z-30 hidden w-52 lg:block">{panel}</aside>
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-58 lg:block">{panel}</aside>
       )}
 
       {/* Drawer móvil */}
