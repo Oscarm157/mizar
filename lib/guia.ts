@@ -117,7 +117,7 @@ export const GUIA: GuiaTema[] = [
       { titulo: "Avanza por secciones", texto: "Toca una para ir directo a ella. El punto cambia de color cuando la sección está completa." },
       { titulo: "Pon el título", texto: "Es el nombre que verá el cliente. En cesiones de derechos no incluyas la dirección exacta." },
       { titulo: "Elige en qué pestaña aparece", texto: "Entregas inmediatas, Desarrollos, Terrenos, Compra-venta o Cesiones de derechos." },
-      { titulo: "Sube las fotos", texto: "Arrástralas o haz clic. La primera será la portada. Para cambiarla, haz clic en una foto: se abre en grande y ahí pulsas Elegir como portada." },
+      { titulo: "Sube las fotos", texto: "Arrástralas o haz clic. El logo de Mizar se agrega solo: elige el logotipo o solo el icono y en qué parte va, o desactívalo si tus fotos ya lo traen. La primera será la portada. Haz clic en una foto para verla en grande, elegirla como portada o cambiar su logo." },
       { titulo: "Guarda o publica", texto: "Un borrador solo lo ve el equipo. Al publicar aparece en el sitio. Los botones se activan cuando están los datos obligatorios; arriba se indica cuáles faltan." },
     ],
   },
@@ -131,7 +131,7 @@ export const GUIA: GuiaTema[] = [
     pasos: [
       { titulo: "Descarga la plantilla", texto: "Llena un renglón por propiedad. Las columnas naranjas son obligatorias; las azules pueden quedar vacías. Trae una hoja de ejemplo." },
       { titulo: "Sube el archivo", texto: "Acepta Excel (.xlsx) y CSV. Todavía no se guarda nada." },
-      { titulo: "Agrega las fotos", texto: "Guarda las fotos de cada propiedad en una carpeta con el mismo nombre que escribiste en Clave de fotos, y elige la carpeta que las contiene a todas. Desde el celular agrégalas con el botón Fotos de cada propiedad." },
+      { titulo: "Agrega las fotos", texto: "Guarda las fotos de cada propiedad en una carpeta con el mismo nombre que escribiste en Clave de fotos, y elige la carpeta que las contiene a todas. El logo de Mizar se agrega solo; puedes cambiarlo de lugar o desactivarlo. Desde el celular agrégalas con el botón Fotos de cada propiedad." },
       { titulo: "Revisa la lista", texto: "Primero salen las que tienen algo por corregir: cámbialo en el Excel y vuelve a subirlo. Toca las fotos para ver cuáles se acomodaron o quitar alguna.", lado: "arriba" },
       { titulo: "Guarda", texto: "Como borrador solo las ve el equipo. Si eliges Publicar, aparecen en el sitio de inmediato.", lado: "arriba" },
     ],

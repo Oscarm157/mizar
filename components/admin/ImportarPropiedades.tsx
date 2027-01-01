@@ -8,7 +8,8 @@ import { categoriaInfo, cuartosLabel, formatBanos, formatM2, nombreTipo, priceLa
 import { finishImportAction, importPropertyAction } from "@/app/admin/propiedades/actions";
 import { norm, repartirFotos, type FilaImportada, type ResultadoLectura } from "@/lib/importar-propiedades";
 import { stateName } from "@/lib/mexicoStates";
-import { reducirFoto } from "@/lib/reducir-foto";
+import { subirFotoPropiedad } from "@/lib/marca-foto";
+import LogoFotos, { useLogoFotos } from "./LogoFotos";
 import { buildProperty } from "./propertyDraft";
 
 type Archivo = { ruta: string; file: File };
@@ -78,14 +79,6 @@ function resumen(p: Property): string {
   ].filter(Boolean).join(" · ");
 }
 
-async function subirFoto(file: File): Promise<string> {
-  const fd = new FormData();
-  fd.append("file", await reducirFoto(file));
-  const res = await fetch("/api/admin/property-photo", { method: "POST", body: fd });
-  if (!res.ok) throw new Error("upload");
-  return ((await res.json()) as { url: string }).url;
-}
-
 type Grupo = "corregir" | "revisar" | "existe" | "lista";
 const GRUPOS: { key: Grupo; label: string; cls: string; pill: string }[] = [
   { key: "corregir", label: "Por corregir", cls: "bg-red-700", pill: "Por corregir" },
@@ -135,6 +128,7 @@ function Pill({ f, a }: { f: FilaImportada; a?: Avance }) {
 
 /** Alta masiva: plantilla, archivo lleno, fotos y revisión antes de guardar. */
 export default function ImportarPropiedades({ tipos }: { tipos: TipoPropio[] }) {
+  const logo = useLogoFotos();
   const [archivo, setArchivo] = useState("");
   const [leyendo, setLeyendo] = useState(false);
   const [error, setError] = useState("");
@@ -258,7 +252,7 @@ export default function ImportarPropiedades({ tipos }: { tipos: TipoPropio[] }) 
       try {
         const urls: (string | null)[] = [];
         for (let i = 0; i < archivos.length; i += 3) {
-          urls.push(...(await Promise.all(archivos.slice(i, i + 3).map((x) => subirFoto(x.file).catch(() => null)))));
+          urls.push(...(await Promise.all(archivos.slice(i, i + 3).map((x) => subirFotoPropiedad(x.file, logo.sello).catch(() => null)))));
         }
         const bien = urls.filter((u): u is string => Boolean(u));
         const photos = bien.map((src, i) => ({ id: `${i}`, src, caption: "", isCover: i === 0 }));
@@ -366,6 +360,9 @@ export default function ImportarPropiedades({ tipos }: { tipos: TipoPropio[] }) 
           </Paso>
         </div>
       )}
+      <div className="mt-4">
+        <LogoFotos marco ayuda="Se agrega automáticamente al guardar, en blanco o azul según el fondo." logo={logo} disabled={guardando} />
+      </div>
       <input ref={excelRef} type="file" aria-label="Archivo de Excel" accept=".xlsx,.csv" hidden onChange={(e) => void abrirExcel(e.target.files?.[0])} />
       <input ref={carpetaRef} type="file" aria-label="Carpeta de fotos" multiple hidden onChange={(e) => { void agregarFotos(deInput(e.target.files)); e.target.value = ""; }} />
       <input ref={fotosRef} type="file" aria-label="Fotos" accept="image/*" multiple hidden onChange={(e) => { void agregarFotos(deInput(e.target.files)); e.target.value = ""; }} />
