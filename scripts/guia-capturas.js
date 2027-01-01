@@ -20,7 +20,7 @@ const TEMAS = [
   ["ficha", `/admin/leads/${process.env.GUIA_LEAD}`, null, { ...PANEL, height: 790 }, (p) => [
     [p.locator('main a:has-text("WhatsApp")').first(), p.locator('main a:has-text("Llamar")').first()],
     p.locator('main button:has-text("Ana López")').first(), p.locator('main button:has-text("Nuevo")').first(),
-    [p.locator('main :text("Qué hay que hacer")').first(), p.locator('main button:text-is("Programar")')],
+    [p.locator('main :text("Acción por realizar")').first(), p.locator('main button:text-is("Programar")')],
     p.locator('button:has-text("Registrar o anotar")')]],
   ["chats", "/admin/conversaciones", null, { ...PANEL, height: 780 }, (p) => [
     [p.locator('main a:has-text("Todas")').first(), p.locator('main a:has-text("Sin lead")').first()],
@@ -34,7 +34,7 @@ const TEMAS = [
   ["nueva", "/admin/propiedades/nueva", null, { ...PANEL, height: 940 }, (p) => [
     [p.locator('nav button:has-text("Básicos")'), p.locator('nav button:has-text("Visibilidad")')], p.locator('input[placeholder^="Ej.: Lote"]'),
     [p.locator('button:has-text("Entregas inmediatas")').first(), p.locator('button:has-text("Lotes urbanizados")').first(), p.locator('button:has-text("Cesiones de derechos")').first()],
-    p.locator(':text("Arrastra fotos aquí")').locator("xpath=.."),
+    p.locator(':text("Arrastra las fotos")').locator("xpath=.."),
     [p.locator('button:has-text("Guardar borrador")'), p.locator('button:has-text("Publicar")')]]],
   // GUIA_EXCEL: plantilla llena con tres propiedades de ejemplo, una de ellas con un dato por corregir.
   ["excel", "/admin/propiedades/importar", async (p) => {
@@ -60,7 +60,7 @@ const TEMAS = [
     await p.click('label:has-text("Ana López")'); await p.waitForTimeout(500);
   }, { ...PANEL, height: 1210 }, (p) => [
     p.locator('button[aria-label="Regla: reparto de leads"]'),
-    [p.locator('label:has-text("Todo a una persona")').first(), p.locator('label:has-text("Luis Torres")')], p.locator('button:has-text("Agregar regla por zona")'),
+    [p.locator('label:has-text("A una sola persona")').first(), p.locator('label:has-text("Luis Torres")')], p.locator('button:has-text("Agregar regla por zona")'),
     p.locator('li:has(button[aria-label="Regla: tarea de primer contacto"])'), p.locator('button:has-text("Guardar cambios")')]],
   ["usuarios", "/admin/usuarios", async (p) => { await p.click('button:has-text("Agregar usuario")'); await p.waitForTimeout(500); }, { x: 232, y: 0, width: 1024, height: 800 }, (p) => [
     [p.locator('input[placeholder="Ej.: Ana López"]'), p.locator('input[placeholder*="nombre@"]')], p.locator('input[placeholder*="664"]'),
@@ -75,7 +75,7 @@ const TEMAS = [
     await p.locator("#main h2 span.outline-dashed, h2 span.outline-dashed").nth(1).evaluate(() => window.scrollTo({ top: document.querySelector('#calculadora').getBoundingClientRect().top + scrollY - 40, behavior: "instant" }));
     await p.waitForTimeout(1500);
   }, { x: 0, y: 0, width: 1256, height: 800, menu: true }, (p) => [
-    "menu", p.locator('#calculadora h2 span.outline-dashed').nth(1), p.locator('#calculadora button:has-text("Cambiar foto")'), p.locator('button:has-text("Listo")')]],
+    "menu", p.locator('#calculadora h2 span.outline-dashed').nth(1), p.locator('#calculadora button:has-text("Cambiar foto")'), p.locator('button:has-text("Finalizar")')]],
 ];
 
 const MENU = path.join(OUT, "menu.png");

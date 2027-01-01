@@ -106,7 +106,7 @@ export default async function Corrida({ searchParams }: { searchParams: Promise<
 
           <h2 className="mt-9 text-[1.1rem] print:mt-6 font-bold">Pagos y plusvalía año por año</h2>
           <p className="mt-1 text-[0.85rem] text-ink">
-            La plusvalía es lo que sube de valor tu terreno con los años. Esta proyección usa {plusvalia}% anual, una
+            La plusvalía es el aumento de valor de tu terreno con los años. Esta proyección usa {plusvalia}% anual, una
             estimación conservadora; no es una garantía.
           </p>
           <div className="mt-4 overflow-x-auto">

@@ -23,11 +23,10 @@ export default function Error({
           <AlertTriangle className="h-6 w-6" />
         </span>
         <h1 className="mt-6 text-2xl font-bold tracking-tight text-navy sm:text-3xl">
-          Algo salió mal
+          No fue posible cargar la página
         </h1>
         <p className="mt-3 text-[1rem] leading-relaxed text-ink">
-          No pudimos cargar esta sección. Vuelve a intentarlo en un momento; si
-          el problema sigue, escríbenos y lo revisamos.
+          Intenta de nuevo en unos minutos. Si el problema continúa, contáctanos para revisarlo.
         </p>
         {error.digest ? (
           <p className="mt-3 text-[0.78rem] text-ink/60">

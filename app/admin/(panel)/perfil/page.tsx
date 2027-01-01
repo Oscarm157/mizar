@@ -20,7 +20,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
 
 const ROLE_NOTE: Record<UserRole, string> = {
   admin: "Acceso total, incluida la gestión de usuarios.",
-  agent: "Trabajas solo los leads que tienes asignados.",
+  agent: "Acceso únicamente a los leads asignados.",
   viewer: "Ves todos los leads en modo lectura, sin poder editar.",
 };
 

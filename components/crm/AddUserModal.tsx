@@ -11,9 +11,9 @@ const inputCls =
   "w-full rounded-lg border-2 border-line bg-surface px-3.5 py-2.5 text-[0.92rem] text-navy placeholder:text-ink/50 outline-none transition-colors focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15";
 
 const ROLE_OPTIONS: { value: UserRole; label: string; hint: string; icon: typeof ShieldCheck }[] = [
-  { value: "agent", label: "Asesor de ventas", hint: "Solo ve y trabaja los leads que tiene asignados", icon: UserCog },
-  { value: "admin", label: "Administrador", hint: "Ve todo, gestiona usuarios y reglas. También puede atender leads como asesor", icon: ShieldCheck },
-  { value: "viewer", label: "Lector", hint: "Ve todos los leads, sin poder editar", icon: Eye },
+  { value: "agent", label: "Asesor de ventas", hint: "Consulta y atiende únicamente los leads que tiene asignados", icon: UserCog },
+  { value: "admin", label: "Administrador", hint: "Acceso completo, con gestión de usuarios y reglas. También puede atender leads como asesor", icon: ShieldCheck },
+  { value: "viewer", label: "Lector", hint: "Consulta todos los leads, sin permiso para editar", icon: Eye },
 ];
 
 /** Overlay autocontenido para no chocar con el módulo de leads. */
@@ -158,7 +158,7 @@ export function AddUserModal() {
               ) : (
                 <>Comparte este enlace con <strong className="text-navy">{created.name}</strong> (por WhatsApp o correo). </>
               )}
-              Al abrirlo, la persona define su propia contraseña y entra. Es de un solo uso y vence en 7 días.
+              Al abrirlo, la persona define su contraseña e inicia sesión. El enlace es de un solo uso y vence en 7 días.
             </p>
             {created.link && (
               <div className="rounded-lg border-2 border-line bg-surface px-3.5 py-2.5">
@@ -176,7 +176,7 @@ export function AddUserModal() {
               </div>
             )}
             <button onClick={close} className="btn-secondary h-11 w-full">
-              Listo
+              Cerrar
             </button>
           </div>
         ) : (
@@ -205,7 +205,7 @@ export function AddUserModal() {
               <p className="mt-1 text-[0.78rem] text-ink">Se muestra en las propiedades donde sea el asesor.</p>
             </div>
             <p className="rounded-lg border-2 border-line bg-surface px-3 py-2 text-[0.8rem] text-ink">
-              No se define contraseña aquí: al crear la cuenta se genera una invitación y la persona elige su propia contraseña.
+              Al crear la cuenta se genera una invitación para que la persona defina su propia contraseña.
             </p>
 
             <RolePicker role={role} setRole={setRole} />

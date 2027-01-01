@@ -13,7 +13,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Contacto",
-  description: "Habla con un asesor de Mizar Credit en Tijuana. WhatsApp, teléfono, correo o chat.",
+  description: "Contacta a un asesor de Mizar Credit en Tijuana. WhatsApp, teléfono, correo o chat.",
   alternates: { canonical: "/contacto" },
 };
 

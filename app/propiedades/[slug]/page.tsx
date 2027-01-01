@@ -433,7 +433,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             <div className="container-x">
               <SectionHead
                 eyebrow="Calculadora"
-                title="Arma tu plan de pagos"
+                title="Calcula tu plan de pagos"
                 sub="Elige el tamaño, el enganche y el plazo. Te enviamos el plan de pagos exacto."
               />
               <Calculadora
@@ -536,7 +536,7 @@ function PriceBox({
             {formatMoney(Math.round(mensual), p.moneda)}
           </p>
           <a href="#calculadora" className="text-[0.82rem] font-semibold text-lavender underline-offset-4 hover:underline">
-            Calcular con otros números
+            Modificar el cálculo
           </a>
         </div>
       )}
@@ -548,7 +548,7 @@ function PriceBox({
           prompt={`Quiero más información de ${p.title}`}
           className="btn w-full text-white ring-1 ring-white/40 hover:bg-white hover:text-navy"
         >
-          <MessageCircle className="h-4 w-4" /> Preguntarle a Mariana
+          <MessageCircle className="h-4 w-4" /> Consultar a Mariana
         </ChatButton>
       </div>
     </div>
@@ -560,18 +560,18 @@ const ETAPAS = [
     key: "inicial",
     label: "Inicial",
     titulo: "Etapa inicial: el mayor descuento",
-    texto: "Entras al principio del proceso, por eso el precio es el más bajo. En promedio la adjudicación tarda de 24 a 30 meses, según la ciudad.",
+    texto: "La compra se realiza al inicio del proceso, por eso el precio es el más bajo. En promedio la adjudicación tarda de 24 a 30 meses, según la ciudad.",
   },
   {
     key: "intermedia",
     label: "Intermedia",
-    titulo: "Etapa intermedia: buen descuento, camino avanzado",
+    titulo: "Etapa intermedia: descuento medio y proceso avanzado",
     texto: "Parte del proceso ya está recorrida. Como referencia, uno que inicia tarda de 24 a 30 meses y uno avanzado de 10 a 12, según la ciudad.",
   },
   {
     key: "final",
     label: "Final",
-    titulo: "Etapa final: lo más cerca de la adjudicación",
+    titulo: "Etapa final: próxima a la adjudicación",
     texto: "La mayor parte del proceso ya está recorrida. En promedio faltan de 10 a 12 meses, según la ciudad.",
   },
 ];
@@ -592,7 +592,7 @@ function operacionDe(
       que: "Compras la propiedad y queda a tu nombre, pero todavía está ocupada. La recibes físicamente después, cuando se recupera la posesión.",
       datos: [
         { t: "Cómo se paga", d: "De contado." },
-        { t: "Cuándo la recibes", d: "Depende del caso. Un asesor te dice el tiempo estimado antes de que decidas." },
+        { t: "Cuándo la recibes", d: "Depende del caso. Un asesor te indica el tiempo estimado antes de que decidas." },
         { t: "Visita", d: "Solo por fuera: el interior no se puede ver." },
       ],
     };

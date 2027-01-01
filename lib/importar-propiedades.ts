@@ -19,20 +19,20 @@ export type Columna = {
 };
 
 export const COLUMNAS: Columna[] = [
-  { campo: "title", titulo: "Título", tipo: "texto", obligatoria: true, ancho: 34, ayuda: "Nombre que verá el cliente. En cesiones de derechos no pongas la dirección exacta." },
-  { campo: "categoria", titulo: "Sección del sitio", tipo: "lista", lista: "seccion", obligatoria: true, ancho: 22, ayuda: "Dónde aparece: Entregas inmediatas, Desarrollos, Terrenos, Compra-venta o Cesiones de derechos." },
+  { campo: "title", titulo: "Título", tipo: "texto", obligatoria: true, ancho: 34, ayuda: "Nombre que verá el cliente. En cesiones de derechos no incluyas la dirección exacta." },
+  { campo: "categoria", titulo: "Sección del sitio", tipo: "lista", lista: "seccion", obligatoria: true, ancho: 22, ayuda: "Sección en la que se publica: Entregas inmediatas, Desarrollos, Terrenos, Compra-venta o Cesiones de derechos." },
   { campo: "tipo", titulo: "Tipo de inmueble", tipo: "lista", lista: "tipo", obligatoria: true, ancho: 18, ayuda: "Elige de la lista." },
   { campo: "estado", titulo: "Estado", tipo: "lista", lista: "estado", obligatoria: true, ancho: 20, ayuda: "Elige de la lista." },
   { campo: "city", titulo: "Ciudad", tipo: "texto", obligatoria: true, ancho: 18, ayuda: "Ejemplo: Tijuana." },
-  { campo: "clave", titulo: "Clave de fotos", tipo: "texto", ancho: 16, ayuda: "Nombre corto que tú inventas, por ejemplo CASA01. Ponle el mismo nombre a la carpeta con sus fotos y se acomodan solas." },
+  { campo: "clave", titulo: "Clave de fotos", tipo: "texto", ancho: 16, ayuda: "Nombre corto que identifica a la propiedad, por ejemplo CASA01. La carpeta con sus fotos debe llevar el mismo nombre para asignarlas automáticamente." },
   { campo: "zona", titulo: "Colonia o zona", tipo: "texto", ancho: 20, ayuda: "Colonia, fraccionamiento o zona." },
   { campo: "moneda", titulo: "Moneda", tipo: "lista", lista: "moneda", ancho: 11, ayuda: "MXN para pesos o USD para dólares. Vacío se toma como MXN." },
-  { campo: "precio", titulo: "Precio total", tipo: "numero", ancho: 15, ayuda: "Solo el número. Si queda vacío y pones precio por m² y terreno, se calcula." },
+  { campo: "precio", titulo: "Precio total", tipo: "numero", ancho: 15, ayuda: "Solo el número. Si se deja vacío y se indican el precio por m² y el terreno, se calcula." },
   { campo: "precioM2", titulo: "Precio por m²", tipo: "numero", ancho: 14, ayuda: "Solo el número." },
   { campo: "terrenoM2", titulo: "Terreno (m²)", tipo: "numero", ancho: 13, ayuda: "Superficie del terreno, sin decimales." },
   { campo: "construccionM2", titulo: "Construcción (m²)", tipo: "numero", ancho: 17, ayuda: "Metros construidos. No aplica para lotes y terrenos." },
   { campo: "recamaras", titulo: "Recámaras", tipo: "numero", ancho: 12, ayuda: "Casas, residencias y departamentos. En hoteles, las habitaciones." },
-  { campo: "banos", titulo: "Baños", tipo: "decimal", ancho: 9, ayuda: "Puede llevar medio baño: 2.5." },
+  { campo: "banos", titulo: "Baños", tipo: "decimal", ancho: 9, ayuda: "Admite medios baños: 2.5." },
   { campo: "estacionamientos", titulo: "Estacionamientos", tipo: "numero", ancho: 17, ayuda: "Número de lugares." },
   { campo: "desarrollo", titulo: "Desarrollo", tipo: "texto", ancho: 18, ayuda: "Solo para lotes, terrenos y desarrollos." },
   { campo: "manzana", titulo: "Manzana", tipo: "texto", ancho: 10, ayuda: "Solo para lotes, terrenos y desarrollos." },
@@ -153,7 +153,7 @@ export function interpretarTabla(
 
   const presentes = new Set(mapa.filter(Boolean).map((c) => c!.campo));
   const faltan = COLUMNAS.filter((c) => c.obligatoria && !presentes.has(c.campo)).map((c) => c.titulo);
-  if (faltan.length) return { error: `Al archivo le falta la columna ${faltan.join(", ")}. Vuelve a descargar la plantilla y copia ahí tus datos.` };
+  if (faltan.length) return { error: `Al archivo le falta la columna ${faltan.join(", ")}. Descarga de nuevo la plantilla y copia en ella los datos.` };
 
   const ignoradas = tabla[inicio].celdas.filter((c, i) => c.texto.trim() && !mapa[i]).map((c) => c.texto.trim());
   const ops = opciones(asesores, propios);
@@ -238,7 +238,7 @@ export function interpretarTabla(
       if (fuera.length) avisos.push(`No aplica para este tipo de propiedad y no se guarda: ${fuera.join(", ")}.`);
     }
     const direccion = d.categoria === "cesion" && PARECE_DIRECCION.test(d.title);
-    if (direccion) avisos.push("El título parece llevar la dirección. En cesiones de derechos quítala antes de publicar.");
+    if (direccion) avisos.push("El título parece incluir la dirección. En cesiones de derechos debe eliminarse antes de publicar.");
 
     const id = `${norm(d.title)}|${norm(d.city)}`;
     const existe = Boolean(d.title) && ya.has(id);

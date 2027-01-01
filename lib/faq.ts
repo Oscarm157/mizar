@@ -60,7 +60,7 @@ export const FAQ: FaqGroup[] = [
         a: "El precio del lote es su tamaño en m² por el precio por m². Das 10% de enganche y el resto lo pagas en mensualidades fijas directas con el desarrollador, hasta 120 meses (10 años). Sin buró ni banco de por medio.",
       },
       {
-        q: "¿Con cuánto aparto un lote en Los Venados?",
+        q: "¿Con qué monto se aparta un lote en Los Venados?",
         a: "Con $1,000 pesos apartas el lote que elegiste. Después das el 10% de enganche, pagas el resto hasta en 120 mensualidades y, al liquidar, escrituras tu terreno.",
       },
       {
@@ -85,7 +85,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: "¿Puedo ir a ver el terreno?",
-        a: "Claro. Agenda una visita con un asesor por WhatsApp o desde el chat y te acompañamos al desarrollo.",
+        a: "Sí. Agenda una visita con un asesor por WhatsApp o desde el chat y te acompañamos al desarrollo.",
       },
       {
         q: "¿Puedo elegir mi lote?",
@@ -93,7 +93,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: "¿Qué es la plusvalía?",
-        a: "Es lo que sube de valor un terreno con los años. La calculadora te muestra una proyección para que te des una idea; es una estimación, no una garantía.",
+        a: "Es el aumento de valor de un terreno con los años. La calculadora te muestra una proyección como referencia; es una estimación, no una garantía.",
       },
     ],
   },
@@ -127,7 +127,7 @@ export const FAQ: FaqGroup[] = [
         a: "Quien esté apersonado en el juicio; si aún no existe, quien se acredite con una cesión del banco originador.",
       },
       {
-        q: "¿Por qué cuestan menos que una casa normal?",
+        q: "¿Por qué cuestan menos que una casa en venta tradicional?",
         a: "Porque compras los derechos de un inmueble que todavía está en un proceso legal: se paga de contado, no se puede visitar por dentro y hay que esperar a que el juicio termine. Esa espera es lo que se refleja en el precio.",
       },
     ],

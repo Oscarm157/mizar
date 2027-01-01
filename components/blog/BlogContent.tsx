@@ -383,7 +383,7 @@ export default function BlogContent({ articles }: { articles: ArticleRow[] }) {
                 <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-6">
                   <CheckCircle2 className="h-7 w-7 shrink-0 text-brand-light" />
                   <p className="text-[0.95rem] font-semibold text-white">
-                    Listo, quedaste suscrito.
+                    Gracias. Tu suscripción quedó registrada.
                   </p>
                 </div>
               ) : (

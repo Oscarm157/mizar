@@ -74,6 +74,7 @@ Cada punto trae la regla, la razón y la frase con la que Oscar lo marcó, para 
 - **Sin sonar a trampa.** Nada de urgencia falsa, promesas infladas ni informalidad. Tampoco avisos que despierten desconfianza: si algo no se publica, se dice en positivo ("ubicación aproximada, contáctanos para conocer más").
   > "tampoco quiero que suene a estafa" · "es muy agresivo y sospechoso para el lead"
 - **Orden lógico en listas.** Alfabético o por cantidad, nunca al azar.
+- **Claro y formal a la vez.** Que se entienda no justifica un texto coloquial. Botones con verbo en infinitivo ("Elegir portada"), estados con sustantivo ("Portada actual"). Evitar "hacer", "poner", "quitar", "sale", "trae", "llega", "se acomodan solas", "listo", "aquí" y preguntas de conversación como título.
 
 ## 7. Interacciones
 

@@ -279,7 +279,7 @@ export default function PropertyForm({
 
       {missing.length > 0 && (
         <p className="mt-4 rounded-lg bg-brand-light px-4 py-2.5 text-[0.82rem] text-brand">
-          Para guardar falta: {missing.join(", ")}.
+          Datos pendientes para guardar: {missing.join(", ")}.
         </p>
       )}
 
@@ -406,8 +406,8 @@ export default function PropertyForm({
                   />
                   {(draft.mapMode || defaultMapMode(draft.categoria)) === "zona" && (
                     <p className="mt-1.5 text-[0.8rem] leading-relaxed text-ink">
-                      Este punto nunca se publica. La ficha muestra un círculo del radio elegido, movido a propósito
-                      para que la propiedad quede dentro pero no en el centro. Sin punto, se muestra solo la ciudad.
+                      Este punto nunca se publica. La ficha muestra un círculo del radio elegido, desplazado intencionalmente
+                      para que la propiedad quede dentro del área y no en el centro. Si no se indica un punto, se muestra únicamente la ciudad.
                     </p>
                   )}
                 </div>
@@ -523,7 +523,7 @@ export default function PropertyForm({
                     value={draft.plusvaliaPct}
                     onChange={(v) => set({ plusvaliaPct: v })}
                     placeholder="Ej.: 8"
-                    hint="Solo para la proyección."
+                    hint="Se utiliza únicamente en la proyección."
                   />
                 </div>
               )}
@@ -604,7 +604,7 @@ export default function PropertyForm({
                         {f}
                         <button
                           type="button"
-                          aria-label={`Quitar ${f}`}
+                          aria-label={`Eliminar ${f}`}
                           onClick={() => set({ features: draft.features.filter((_, j) => j !== i) })}
                           className="text-ink/50 hover:text-red-600"
                         >
@@ -656,7 +656,7 @@ export default function PropertyForm({
                       {draft.brochureName}
                       <button
                         type="button"
-                        aria-label="Quitar PDF"
+                        aria-label="Eliminar PDF"
                         onClick={() => set({ brochureName: "", brochureUrl: "" })}
                         className="text-ink/50 hover:text-red-600"
                       >

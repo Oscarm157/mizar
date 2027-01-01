@@ -88,7 +88,7 @@ export default async function Conversaciones({
 
   return (
     <main className="container-v py-6 lg:flex lg:h-dvh lg:flex-col">
-      <PageHeader title="Chats del bot (IA)" description="Todo lo que los visitantes platican con Mariana en el sitio, dejen o no sus datos." />
+      <PageHeader title="Chats del bot (IA)" description="Conversaciones de los visitantes con Mariana, la asistente virtual del sitio, con o sin datos de contacto." />
 
       {rows.length === 0 ? (
         <div className="flex flex-col items-center rounded-2xl border-2 border-navy/25 bg-white px-6 py-16 text-center">
@@ -99,7 +99,7 @@ export default async function Conversaciones({
             {ver === "todas" ? "Aún no hay conversaciones" : "No hay conversaciones en esta vista"}
           </p>
           <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-ink">
-            Aquí aparecerá cada conversación desde el primer mensaje del visitante.
+            Cada conversación se muestra en esta pantalla desde el primer mensaje del visitante.
           </p>
         </div>
       ) : (

@@ -18,7 +18,7 @@ type Option<T> = { value: T; label: string; hint: string };
 const PERFILES: Option<Perfil>[] = [
   { value: "invertir", label: "Quiero invertir", hint: "Plusvalía, descuento o renta" },
   { value: "vivir", label: "Busco dónde vivir", hint: "Casa lista o lote para construir" },
-  { value: "broker", label: "Soy broker", hint: "Comparto comisión contigo" },
+  { value: "broker", label: "Soy broker", hint: "Comisión compartida" },
 ];
 
 const QUE: Option<Categoria>[] = [
@@ -74,7 +74,7 @@ export default function Finder({
     <div className="w-full rounded-2xl border border-line bg-white p-5 sm:p-8">
       <div className="flex items-center justify-between gap-4">
         <p className="text-[0.85rem] font-medium text-ink">
-          {done ? "Listo" : `Pregunta ${step + 1} de 3`}
+          {done ? "Resultado" : `Pregunta ${step + 1} de 3`}
         </p>
         {step > 0 && !done && (
           <button type="button" onClick={() => setStep(step - 1)} className="flex items-center gap-1 text-[0.85rem] font-medium text-ink hover:text-navy">
@@ -101,7 +101,7 @@ export default function Finder({
         >
           {step === 0 && (
             <>
-              <h3 className="text-[1.35rem] font-bold text-navy">¿Qué te trae a Mizar?</h3>
+              <h3 className="text-[1.35rem] font-bold text-navy">¿Cuál es tu objetivo?</h3>
               <div className="mt-5 grid gap-3 sm:grid-cols-3">
                 {PERFILES.map((o) => (
                   <button key={o.value} type="button" className={card(perfil === o.value)} onClick={() => { setPerfil(o.value); next(); }}>
@@ -156,7 +156,7 @@ export default function Finder({
               </div>
               {estadosConInventario.length === 0 && (
                 <p className="mt-4 text-[0.88rem] text-ink">
-                  Estamos cargando inventario de esta categoría. Un asesor te puede compartir opciones que aún no están publicadas.
+                  Un asesor puede compartirte opciones de esta categoría que aún no están publicadas.
                 </p>
               )}
             </>
@@ -170,7 +170,7 @@ export default function Finder({
               <h3 className="mt-4 text-[1.5rem] font-bold text-navy">
                 {resultados > 0
                   ? `Tenemos ${resultados} ${resultados === 1 ? "opción" : "opciones"} para ti`
-                  : "Te armamos opciones a la medida"}
+                  : "Preparamos opciones para ti"}
               </h3>
               <p className="mx-auto mt-2 max-w-md text-[0.95rem] text-ink">
                 {cat.label}
@@ -192,7 +192,7 @@ export default function Finder({
                   className="btn-accent !py-3.5"
                   onClick={() =>
                     openLead({
-                      title: "Te mandamos opciones por WhatsApp",
+                      title: "Te enviamos opciones por WhatsApp",
                       interes: cat.label,
                       mensaje: `Perfil: ${PERFILES.find((p) => p.value === perfil)?.label}. Busco: ${cat.label}${
                         estado ? ` en ${estados.find((e) => e.slug === estado)?.name}` : ""
@@ -200,7 +200,7 @@ export default function Finder({
                     })
                   }
                 >
-                  Que un asesor me mande opciones
+                  Recibir opciones de un asesor
                 </button>
               </div>
               <button type="button" onClick={() => { setStep(0); setPerfil(null); setQue(null); setEstado(null); }} className="mt-5 text-[0.85rem] font-medium text-ink underline underline-offset-4 hover:text-navy">

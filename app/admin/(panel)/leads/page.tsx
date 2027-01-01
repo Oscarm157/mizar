@@ -155,8 +155,8 @@ export default async function LeadsList({
           </p>
           <p className="mt-1.5 max-w-xs text-[13px] leading-relaxed text-ink">
             {filtered
-              ? "Quita la búsqueda o los filtros para ampliar los resultados."
-              : "Los leads del formulario del sitio aparecen aquí, junto con los que agregues."}
+              ? "Elimina la búsqueda o los filtros para ampliar los resultados."
+              : "En esta pantalla se muestran los leads recibidos desde el sitio y los registrados manualmente."}
           </p>
         </div>
       ) : (

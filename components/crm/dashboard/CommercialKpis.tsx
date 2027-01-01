@@ -47,7 +47,7 @@ export function CommercialKpis({ totals }: { totals: DashboardMetrics["totals"] 
       context:
         totals.avgWonTicket === null
           ? "Sin cierres ganados"
-          : `${totals.won} ${totals.won === 1 ? "trato ganado" : "tratos ganados"} en el periodo`,
+          : `${totals.won} ${totals.won === 1 ? "venta cerrada" : "ventas cerradas"} en el periodo`,
     },
     {
       key: "stalled",

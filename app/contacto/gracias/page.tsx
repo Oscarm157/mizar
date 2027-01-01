@@ -20,10 +20,10 @@ export default function GraciasPage() {
         <section className="container-x py-16 text-center sm:py-24">
           <CheckCircle2 className="mx-auto h-14 w-14 text-accent" />
           <h1 className="mt-5 font-display text-[2rem] font-bold tracking-tight text-navy sm:text-[2.6rem]">
-            ¡Listo! Ya tenemos tus datos
+            Gracias. Recibimos tus datos
           </h1>
           <p className="mx-auto mt-3 max-w-md text-ink">
-            Un asesor de Mizar Credit te contactará muy pronto. Mientras tanto, sigue explorando:
+            Un asesor de Mizar Credit te contactará a la brevedad. Mientras tanto, puedes consultar:
           </p>
           <div className="mx-auto mt-8 grid max-w-3xl gap-3 sm:grid-cols-2">
             {CATEGORIAS.slice(0, 4).map((c) => (

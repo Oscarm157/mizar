@@ -338,7 +338,7 @@ export default function PropertyManager({
                           type="button"
                           disabled={isPending}
                           onClick={() => handleToggleDestacado(p)}
-                          title={p.destacado ? "Quitar de TOP" : "Marcar como TOP"}
+                          title={p.destacado ? "Retirar de TOP" : "Marcar como TOP"}
                           className={`grid h-9 flex-1 place-items-center rounded-lg sm:w-9 sm:flex-none border transition-colors disabled:opacity-50 ${
                             p.destacado
                               ? "border-brand bg-brand-light text-brand"

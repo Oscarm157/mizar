@@ -317,7 +317,7 @@ export function Activity({
                 <div className="flex flex-wrap items-end gap-2.5">
                   <div className="min-w-[180px]">
                     <label htmlFor="activity-type" className="mb-1 block text-[12.5px] font-medium text-ink">
-                      Qué hay que hacer
+                      Acción por realizar
                     </label>
                     <select
                       id="activity-type"
@@ -394,8 +394,8 @@ export function Activity({
                   required={type === NOTE_VALUE}
                   placeholder={
                     mode === "programar"
-                      ? "Con qué propósito, qué acordaron, qué preparar."
-                      : "Deja constancia de lo que ya pasó."
+                      ? "Propósito, acuerdos o información por preparar."
+                      : "Registra una actividad ya realizada."
                   }
                   className="w-full resize-y rounded-lg border-2 border-line bg-white px-3 py-2 text-[14px] leading-relaxed text-navy outline-none transition-colors focus:border-brand"
                 />

@@ -80,7 +80,7 @@ export default function Cotizador({ asesor: asesorSesion, pdf, esAdmin }: { ases
     <div className="container-v py-6 print:hidden">
       <PageHeader
         title="Cotizador de Los Venados"
-        description="Cotiza el lote exacto del plano, con su medida real. La disponibilidad no se lleva aquí: confírmala antes de apartar."
+        description="Cotiza el lote exacto del plano, con su medida real. Esta herramienta no indica disponibilidad: confírmala antes de apartar."
       />
 
       <div className="grid gap-5 lg:grid-cols-2">
@@ -205,10 +205,10 @@ export default function Cotizador({ asesor: asesorSesion, pdf, esAdmin }: { ases
               <Printer className="h-4 w-4 shrink-0" /> Imprimir o guardar PDF
             </button>
           </div>
-          {excede && <p role="alert" className="mt-3 text-[14px] font-semibold leading-snug text-[#be123c]">El PDF no cabe en una hoja y saldrá en dos. Acórtalo en Personaliza el PDF.</p>}
+          {excede && <p role="alert" className="mt-3 text-[14px] font-semibold leading-snug text-[#be123c]">El contenido excede una hoja y se imprimirá en dos. Redúcelo en Personalizar el PDF.</p>}
           {!igual(cfg, base) && (
             <p className="mt-3 flex flex-wrap items-center justify-between gap-x-3 rounded-xl border-2 border-accent-dark px-3 py-1.5 text-[14px] font-semibold text-navy">
-              El PDF lleva cambios propios
+              El PDF incluye cambios propios
               <button type="button" onClick={() => setCfg(base)} className="min-h-11 cursor-pointer text-accent-dark underline">
                 Volver al predeterminado
               </button>

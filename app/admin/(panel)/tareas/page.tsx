@@ -120,7 +120,7 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
           </span>
           <p className="mt-4 font-display text-[15px] font-semibold text-navy">No tienes tareas pendientes</p>
           <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-ink">
-            Las llamadas, reuniones, visitas y tareas se programan desde la ficha de cada lead y aparecen aquí.
+            Las llamadas, reuniones, visitas y tareas se programan desde la ficha de cada lead y se muestran en esta pantalla.
           </p>
           <Link href="/admin/leads" className="mt-4 text-[13px] font-semibold text-navy underline underline-offset-2">Ir a Leads</Link>
         </div>

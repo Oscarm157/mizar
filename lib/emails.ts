@@ -24,7 +24,7 @@ const INICIO_CUERPO = `<tr><td style="padding:24px 24px 12px">`;
 
 /** Marca un correo de muestra para que nadie lo confunda con un lead real. */
 export function marcarPrueba(c: Correo): Correo {
-  const aviso = "Correo de prueba con datos inventados. No hay nada que atender.";
+  const aviso = "Correo de prueba con datos ficticios. No requiere atención.";
   return {
     subject: `[Prueba] ${c.subject}`,
     html: c.html.replace(
@@ -76,7 +76,7 @@ export function correoLead(d: {
     ["Teléfono", d.telefono],
     ["Correo", d.email],
     ...d.datos,
-    ["Llegó por", d.canal],
+    ["Origen", d.canal],
     ["Asesor", d.asesor || "Sin asignar"],
   ] as [string, string | null | undefined][]).filter((f): f is [string, string] => Boolean(f[1]));
   const tabla = filas
@@ -94,7 +94,7 @@ export function correoLead(d: {
       cuerpo: `<div style="margin:0 0 12px">${wa ? boton(`https://wa.me/${wa}?text=${saludo}`, "WhatsApp", VERDE) + boton(`tel:+${wa}`, "Llamar") : ""}${boton(url, "Abrir en el CRM", NAVY, true)}</div>
 ${mensaje ? `<p style="margin:0 0 16px;padding:12px 14px;background:#eceff7;border-radius:8px;${FUENTE};font-size:15px;line-height:22px;color:${NAVY}">${esc(mensaje).replace(/\n/g, "<br>")}</p>` : ""}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;border-bottom:1px solid #dde4f0">${tabla}</table>`,
-      pie: `Este aviso se apaga en Configuración, Correos.${d.email ? " Si respondes a este correo, le escribes directo al cliente." : ""}`,
+      pie: `Este aviso puede desactivarse en Configuración, Correos.${d.email ? " La respuesta a este correo se envía directamente al cliente." : ""}`,
     }),
     text: [`Nuevo lead: ${d.nombre}`, "", ...filas.map(([k, v]) => `${k}: ${v}`), d.mensaje ? `\nMensaje: ${d.mensaje}` : "", "", `Abrir en el CRM: ${url}`].join("\n"),
   };
@@ -105,8 +105,8 @@ export function correoInvitacion(d: { nombre: string; invita: string; link: stri
     subject: "Invitación al panel de Mizar Credit",
     html: plantilla({
       titulo: "Tu acceso al panel de Mizar Credit",
-      resumen: "Crea tu contraseña para entrar.",
-      cuerpo: `${parrafo(`Hola ${esc(d.nombre)}:`)}${parrafo(`${esc(d.invita)} te dio acceso al panel donde se atienden los leads y las propiedades. Para entrar, crea tu contraseña:`)}<div style="margin:0 0 12px">${boton(d.link, "Crear mi contraseña")}</div>`,
+      resumen: "Crea tu contraseña para iniciar sesión.",
+      cuerpo: `${parrafo(`Hola ${esc(d.nombre)}:`)}${parrafo(`${esc(d.invita)} te dio acceso al panel donde se atienden los leads y las propiedades. Para iniciar sesión, crea tu contraseña:`)}<div style="margin:0 0 12px">${boton(d.link, "Crear mi contraseña")}</div>`,
       pie: `El enlace es personal, se usa una sola vez y vence en ${d.dias} días. Si no esperabas esta invitación, ignora este correo.`,
     }),
     text: `Hola ${d.nombre}:\n\n${d.invita} te dio acceso al panel de Mizar Credit. Crea tu contraseña aquí:\n${d.link}\n\nEl enlace se usa una sola vez y vence en ${d.dias} días.`,
@@ -120,7 +120,7 @@ export function correoRecuperar(d: { nombre: string; link: string; minutos: numb
       titulo: "Crea una contraseña nueva",
       resumen: `El enlace vence en ${d.minutos} minutos.`,
       cuerpo: `${parrafo(`Hola ${esc(d.nombre)}:`)}${parrafo("Recibimos una solicitud para cambiar la contraseña de tu cuenta en el panel de Mizar Credit.")}<div style="margin:0 0 12px">${boton(d.link, "Crear contraseña nueva")}</div>`,
-      pie: `El enlace vence en ${d.minutos} minutos y se usa una sola vez. Si no lo solicitaste, ignora este correo: tu contraseña sigue igual.`,
+      pie: `El enlace vence en ${d.minutos} minutos y se usa una sola vez. Si no lo solicitaste, ignora este correo: tu contraseña no ha cambiado.`,
     }),
     text: `Hola ${d.nombre}:\n\nRecibimos una solicitud para cambiar tu contraseña del panel de Mizar Credit. Crea una nueva aquí:\n${d.link}\n\nEl enlace vence en ${d.minutos} minutos y se usa una sola vez. Si no lo solicitaste, ignora este correo.`,
   };
@@ -146,9 +146,9 @@ export function correoVencidas(d: { nombre: string; tareas: { leadId: string; le
     html: plantilla({
       titulo,
       resumen: d.tareas.map((t) => t.lead).join(", "),
-      cuerpo: `${parrafo(`Hola ${esc(d.nombre)}, estos leads siguen esperando seguimiento:`)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;border-bottom:1px solid #dde4f0">${filas}</table><div style="margin:0 0 12px">${boton(url, "Ver mis tareas")}</div>`,
-      pie: "Cada tarea se avisa una sola vez. Este aviso se apaga en Configuración, Correos.",
+      cuerpo: `${parrafo(`Hola ${esc(d.nombre)}, los siguientes leads tienen seguimiento pendiente:`)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;border-bottom:1px solid #dde4f0">${filas}</table><div style="margin:0 0 12px">${boton(url, "Ver mis tareas")}</div>`,
+      pie: "Cada tarea se avisa una sola vez. Este aviso puede desactivarse en Configuración, Correos.",
     }),
-    text: `Hola ${d.nombre}, estos leads siguen esperando seguimiento:\n\n${d.tareas.map((t) => `- ${t.lead}: ${t.tipo} (${t.vencio})`).join("\n")}\n\nVer mis tareas: ${url}`,
+    text: `Hola ${d.nombre}, los siguientes leads tienen seguimiento pendiente:\n\n${d.tareas.map((t) => `- ${t.lead}: ${t.tipo} (${t.vencio})`).join("\n")}\n\nVer mis tareas: ${url}`,
   };
 }

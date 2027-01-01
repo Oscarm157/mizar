@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 const PILARES = [
   { title: "Escrituras en orden", text: "Propiedad privada, no ejido. Documentos listos para revisar." },
   { title: "Presencia nacional", text: "Más de 20 ciudades para elegir tu próxima inversión." },
-  { title: "Sin pagos por adelantado", text: "Ver opciones y revisar un expediente no te cuesta nada." },
+  { title: "Sin pagos por adelantado", text: "Consultar opciones y revisar un expediente no tiene costo." },
 ];
 
 export default async function Home() {
@@ -118,7 +118,7 @@ export default async function Home() {
                     Ver propiedades
                   </Link>
                   <ChatButton className="inline-flex cursor-pointer items-center justify-center gap-1.5 py-2 text-[0.95rem] font-semibold text-white underline-offset-4 hover:underline">
-                    Pregúntale a Mariana <ArrowRight className="h-4 w-4" />
+                    Consultar a Mariana <ArrowRight className="h-4 w-4" />
                   </ChatButton>
                 </div>
                 <p className="mt-5 border-l-4 border-accent pl-3 text-[0.95rem] font-semibold leading-snug sm:hidden">
@@ -395,7 +395,7 @@ export default async function Home() {
             <p className="mt-8 text-[0.95rem] text-ink">
               ¿No encuentras tu respuesta?{" "}
               <ChatButton className="font-semibold text-accent underline-offset-4 hover:underline">
-                Pregúntale a Mariana
+                Consultar a Mariana
               </ChatButton>
             </p>
           </div>

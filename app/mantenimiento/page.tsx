@@ -47,8 +47,7 @@ export default function MantenimientoPage() {
         </h1>
 
         <p className="mt-6 max-w-md text-[0.98rem] leading-relaxed text-white/65">
-          El sitio está en ajustes finales: puliendo el diseño y dejando todo
-          listo. Vuelve en unos días.
+          El sitio está en preparación y estará disponible en los próximos días.
         </p>
 
         {/* Barra indeterminada: señal de trabajo en curso */}

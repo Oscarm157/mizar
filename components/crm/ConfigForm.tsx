@@ -72,7 +72,7 @@ function AvisoCorreo({ id, cuando, hace, on }: { id: string; cuando: string; hac
       <p className="text-[14px] text-ink">{cuando}</p>
       <p className={`text-[15.5px] font-semibold leading-snug ${on ? "text-navy" : "text-ink"}`}>{hace}</p>
       <div className="flex flex-wrap items-center gap-3">
-        <span className={`w-[4.2rem] text-[14px] font-semibold ${on ? "text-[#15803d]" : "text-ink"}`}>{on ? "Activo" : "Apagado"}</span>
+        <span className={`w-[4.2rem] text-[14px] font-semibold ${on ? "text-[#15803d]" : "text-ink"}`}>{on ? "Activo" : "Inactivo"}</span>
         <Link href={`/admin/configuracion/correos?ver=${id}`} className={btn}>Cambiar en Correos</Link>
       </div>
     </li>
@@ -109,11 +109,11 @@ export function ConfigForm({ inicial, equipo }: { inicial: CrmConfig; equipo: Pe
       ? "Se reparte automáticamente entre los asesores"
       : modo === "persona"
         ? `Se asigna a ${nombre(personaId) ?? "…"}`
-        : `${modo === "turnos" ? "Se asigna por turnos" : modo === "equilibrado" ? "Se asigna a quien tenga menos leads abiertos" : "Se asigna al azar"}${nombres ? ` entre: ${nombres}` : ""}`;
+        : `${modo === "turnos" ? "Se asigna por turnos" : modo === "equilibrado" ? "Se asigna al asesor con menos leads abiertos" : "Se asigna al azar"}${nombres ? ` entre: ${nombres}` : ""}`;
 
   const vigentes = participantes.filter((id) => nombre(id));
   const falta =
-    modo === "persona" && !nombre(personaId) ? "Falta elegir a la persona" : reparto && !vigentes.length ? "Falta elegir quién participa" : null;
+    modo === "persona" && !nombre(personaId) ? "Persona pendiente de asignar" : reparto && !vigentes.length ? "Participantes pendientes de asignar" : null;
 
   const guardar = () =>
     start(async () => {
@@ -129,10 +129,10 @@ export function ConfigForm({ inicial, equipo }: { inicial: CrmConfig; equipo: Pe
   return (
     <>
       <div className="space-y-5">
-        <Grupo titulo="Quién atiende cada lead">
+        <Grupo titulo="Asignación de leads">
           <Regla
             id="reparto de leads"
-            cuando="Cuando llega un lead"
+            cuando="Al recibir un lead"
             hace={falta ? <span className="text-[#be123c]">{falta}</span> : textoReparto}
             on={modo !== "manual"}
             onChange={(v) => {
@@ -194,7 +194,7 @@ export function ConfigForm({ inicial, equipo }: { inicial: CrmConfig; equipo: Pe
                     );
                   })}
                 </div>
-                <p className="mt-2 text-[13.5px] text-ink">Quien no esté marcado no recibe leads automáticos.</p>
+                <p className="mt-2 text-[13.5px] text-ink">Las personas no seleccionadas no reciben leads automáticamente.</p>
               </div>
             )}
           </Regla>
@@ -204,7 +204,7 @@ export function ConfigForm({ inicial, equipo }: { inicial: CrmConfig; equipo: Pe
               key={i}
               id={`zona ${z.texto || i + 1}`}
               cuando={z.texto.trim() ? <>Cuando el lead busca en <strong className="font-semibold text-navy">{z.texto}</strong></> : "Cuando el lead busca en una zona"}
-              hace={nombre(z.userId) ? `Se asigna a ${nombre(z.userId)}` : <span className="text-[#be123c]">Falta elegir al asesor</span>}
+              hace={nombre(z.userId) ? `Se asigna a ${nombre(z.userId)}` : <span className="text-[#be123c]">Asesor pendiente de asignar</span>}
               on={z.activa}
               onChange={(v) => zona(i, { activa: v })}
               abierta={abierta === `zona${i}`}
@@ -252,14 +252,14 @@ export function ConfigForm({ inicial, equipo }: { inicial: CrmConfig; equipo: Pe
             >
               <Plus className="size-4" /> Agregar regla por zona
             </button>
-            <p className="min-w-0 flex-1 basis-60 text-[13.5px] text-ink">Para que los leads de una plaza lleguen siempre al mismo asesor. Tiene prioridad sobre el reparto general.</p>
+            <p className="min-w-0 flex-1 basis-60 text-[13.5px] text-ink">Asigna los leads de una plaza siempre al mismo asesor. Tiene prioridad sobre el reparto general.</p>
           </li>
         </Grupo>
 
         <Grupo titulo="Seguimiento y avisos">
           <Regla
             id="tarea de primer contacto"
-            cuando="Cuando llega un lead"
+            cuando="Al recibir un lead"
             hace={`Se crea la tarea “Primer contacto” con ${horas === 1 ? "1 hora" : `${horas} horas`} de plazo`}
             on={d.tareaAuto.activa}
             onChange={(v) => poner({ tareaAuto: { ...d.tareaAuto, activa: v } })}
@@ -274,9 +274,9 @@ export function ConfigForm({ inicial, equipo }: { inicial: CrmConfig; equipo: Pe
                 ))}
               </select>
             </label>
-            <p className="mt-2.5 text-[13.5px] text-ink">Si se cumple el plazo sin marcarla como hecha, aparece en rojo en “Mis tareas”. Apagar la regla no borra las tareas que ya existen.</p>
+            <p className="mt-2.5 text-[13.5px] text-ink">Si el plazo vence sin que la tarea se marque como hecha, se muestra en rojo en “Mis tareas”. Desactivar la regla no elimina las tareas existentes.</p>
           </Regla>
-          <AvisoCorreo id="lead" cuando="Cuando llega un lead" hace="Se envía un correo a ventas y al asesor asignado" on={inicial.avisoLead} />
+          <AvisoCorreo id="lead" cuando="Al recibir un lead" hace="Se envía un correo a ventas y al asesor asignado" on={inicial.avisoLead} />
           <AvisoCorreo id="vencidas" cuando="Cada mañana" hace="Se envía un correo a cada persona con sus tareas vencidas" on={inicial.avisoVencidas} />
         </Grupo>
       </div>

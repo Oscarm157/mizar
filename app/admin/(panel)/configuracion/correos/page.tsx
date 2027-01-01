@@ -19,7 +19,7 @@ export default async function Correos({ searchParams }: { searchParams: Promise<
     <main className="container-v py-6">
       <PageHeader
         title="Correos"
-        description="Apaga los avisos que no usen o envía una prueba con datos inventados."
+        description="Desactiva los avisos que no se utilicen o envía una prueba con datos ficticios."
       />
       <CorreosPrueba
         inicial={ver}

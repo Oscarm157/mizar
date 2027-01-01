@@ -80,7 +80,7 @@ export default async function CategoryPage({
         {/* Navegación a las otras pestañas: una línea de enlaces, sin tarjetas. */}
         <section className="border-t border-line py-10 sm:py-12">
           <div className="container-x">
-            <p className="font-display text-[1.3rem] font-bold text-navy sm:text-[1.5rem]">¿Buscas otra cosa?</p>
+            <p className="font-display text-[1.3rem] font-bold text-navy sm:text-[1.5rem]">Otras categorías</p>
             <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-3 text-[1rem]">
               {otras.filter((c) => counts[c.value]).map((c) => (
                 <li key={c.href}>
@@ -110,14 +110,14 @@ export default async function CategoryPage({
           <div className="container-x flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-display text-[1.6rem] font-bold leading-tight sm:text-[2rem]">
-                ¿No viste lo que buscas?
+                ¿No encontraste la propiedad que buscas?
               </h2>
               <p className="mt-2 max-w-xl text-white/75">
-                Cuéntanos qué necesitas y te mandamos opciones que aún no están publicadas.
+                Indícanos qué necesitas y te enviaremos opciones que aún no están publicadas.
               </p>
             </div>
             <LeadButton ctx={{ title: "Te ayudamos a encontrarla", interes: label }}>
-              Quiero que me busquen
+              Solicitar opciones
             </LeadButton>
           </div>
         </section>

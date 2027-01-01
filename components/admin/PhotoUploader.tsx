@@ -117,7 +117,7 @@ export default function PhotoUploader({ photos, onChange }: Props) {
 
   function agregarASinLogo() {
     const n = sinLogo.length;
-    if (!confirm(`Se agregará el logo a ${nFotos(n)}. Si alguna ya lo trae impreso, quedará con dos. Después puedes quitarlo. ¿Continuar?`)) return;
+    if (!confirm(`Se agregará el logo a ${nFotos(n)}. Las fotos que ya incluyan un logo impreso mostrarán dos. El logo agregado puede eliminarse después. ¿Deseas continuar?`)) return;
     void ponerLogo(sinLogo, logo.sello);
   }
 
@@ -153,10 +153,10 @@ export default function PhotoUploader({ photos, onChange }: Props) {
         <LogoFotos logo={logo} ayuda="Se agrega automáticamente al subirlas, en blanco o azul según el fondo.">
           {porCambiar.length + sinLogo.length > 0 && uploading.size === 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-surface p-3">
-              <p className="mr-auto text-[14px] font-semibold text-navy">Fotos ya subidas</p>
+              <p className="mr-auto text-[14px] font-semibold text-navy">Fotos cargadas anteriormente</p>
               {porCambiar.length > 0 && (
                 <button type="button" onClick={() => void ponerLogo(porCambiar, logo.sello)} className={ACCION}>
-                  {logo.activo ? "Usar este logo en" : "Quitar el logo de"} {nFotos(porCambiar.length)}
+                  {logo.activo ? "Usar este logo en" : "Eliminar el logo de"} {nFotos(porCambiar.length)}
                 </button>
               )}
               {sinLogo.length > 0 && (
@@ -186,9 +186,9 @@ export default function PhotoUploader({ photos, onChange }: Props) {
       >
         <UploadCloud className="h-6 w-6 text-brand" />
         <p className="text-[0.9rem] font-semibold text-navy">
-          Arrastra fotos aquí o haz clic para subir
+          Arrastra las fotos o haz clic para seleccionarlas
         </p>
-        <p className="text-[0.78rem] text-ink">JPG o PNG. La primera será la portada; después puedes elegir otra.</p>
+        <p className="text-[0.78rem] text-ink">JPG o PNG. La primera se asigna como portada y puede cambiarse después.</p>
         <input
           ref={inputRef}
           type="file"
@@ -247,13 +247,13 @@ export default function PhotoUploader({ photos, onChange }: Props) {
                 <div className="flex items-center justify-between border-t border-line px-1 text-navy">
                   <GripVertical className="h-4 w-4 cursor-grab text-ink/70 max-sm:hidden" />
                   {p.isCover ? (
-                    <span className="whitespace-nowrap text-[0.78rem] font-semibold text-ink">Es la portada</span>
+                    <span className="whitespace-nowrap text-[0.78rem] font-semibold text-ink">Portada actual</span>
                   ) : (
                     <button type="button" onClick={() => setCover(p.id)} className="min-h-9 cursor-pointer whitespace-nowrap rounded-md text-[0.78rem] font-semibold underline-offset-4 hover:underline">
-                      Hacer portada
+                      Elegir portada
                     </button>
                   )}
-                  <button type="button" onClick={() => remove(p.id)} title="Quitar foto" aria-label={`Quitar la foto ${i + 1}`} className={`${BOTON_FOTO} hover:text-red-700`}>
+                  <button type="button" onClick={() => remove(p.id)} title="Eliminar foto" aria-label={`Eliminar la foto ${i + 1}`} className={`${BOTON_FOTO} hover:text-red-700`}>
                     <X className="h-4 w-4" />
                   </button>
                 </div>

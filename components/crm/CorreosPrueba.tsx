@@ -42,7 +42,7 @@ export function CorreosPrueba({ correos, inicial, destino, reglas }: { correos: 
   };
 
   const cambiar = async (regla: ReglaCorreo, v: boolean) => {
-    if (regla === "avisoLead" && !v && !window.confirm("Nadie recibirá un correo cuando llegue un lead nuevo. ¿Apagar este aviso?")) return;
+    if (regla === "avisoLead" && !v && !window.confirm("Ninguna persona recibirá un correo al registrarse un lead nuevo. ¿Deseas desactivar este aviso?")) return;
     setActivos((a) => ({ ...a, [regla]: v }));
     setAviso(null);
     setGuardando(true);
@@ -75,7 +75,7 @@ export function CorreosPrueba({ correos, inicial, destino, reglas }: { correos: 
             }`}
           >
             {x.nombre}
-            <span className={`mt-0.5 block text-[13px] font-medium ${x.id === c.id ? "text-white/85" : "text-ink"}`}>{!x.regla ? "Siempre activo" : activos[x.regla] ? "Activo" : "Apagado"}</span>
+            <span className={`mt-0.5 block text-[13px] font-medium ${x.id === c.id ? "text-white/85" : "text-ink"}`}>{!x.regla ? "Siempre activo" : activos[x.regla] ? "Activo" : "Inactivo"}</span>
           </button>
         ))}
       </div>
@@ -85,7 +85,7 @@ export function CorreosPrueba({ correos, inicial, destino, reglas }: { correos: 
             {c.regla ? (
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[15px] font-semibold text-navy">Enviar este correo</p>
-                <Interruptor on={activos[c.regla]} onChange={(v) => cambiar(c.regla!, v)} label={`Enviar el correo ${c.nombre}`} textos={["Activo", "Apagado"]} textoAntes disabled={guardando} />
+                <Interruptor on={activos[c.regla]} onChange={(v) => cambiar(c.regla!, v)} label={`Enviar el correo ${c.nombre}`} textos={["Activo", "Inactivo"]} textoAntes disabled={guardando} />
               </div>
             ) : null}
             <p className="text-[14px] leading-snug text-ink">{(c.regla && !activos[c.regla] && c.notaApagado) || c.nota}</p>
@@ -96,8 +96,8 @@ export function CorreosPrueba({ correos, inicial, destino, reglas }: { correos: 
           <dl className="space-y-3 text-[14.5px] leading-snug text-navy">
             {[
               ["Asunto", c.subject],
-              ["Cuándo sale", c.cuando],
-              ["A quién le llega", c.aQuien],
+              ["Momento de envío", c.cuando],
+              ["Destinatario", c.aQuien],
             ].map(([k, v]) => (
               <div key={k}>
                 <dt className="text-[13px] font-medium text-ink">{k}</dt>

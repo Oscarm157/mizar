@@ -91,8 +91,8 @@ export default function LeadForm({
   if (state === "ok" && !redirectOnDone) {
     return (
       <div className="rounded-2xl bg-accent-light p-6 text-center">
-        <p className="text-[1.15rem] font-semibold text-navy">¡Listo! Recibimos tus datos.</p>
-        <p className="mt-1.5 text-[0.92rem] text-ink">Un asesor te escribe en horario hábil, normalmente el mismo día.</p>
+        <p className="text-[1.15rem] font-semibold text-navy">Gracias. Recibimos tus datos.</p>
+        <p className="mt-1.5 text-[0.92rem] text-ink">Un asesor te contactará en horario hábil, normalmente el mismo día.</p>
         {descarga && (
           <a href={descarga.href} target="_blank" rel="noopener" className="btn-primary mt-5 justify-center">
             {descarga.label}
@@ -153,7 +153,7 @@ export default function LeadForm({
       <TurnstileWidget onToken={setToken} />
       <button type="submit" disabled={state === "sending"} className={`${compact ? "btn-primary" : "btn-accent"} w-full !py-3.5`}>
         {state === "sending" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-        {state === "sending" ? "Enviando..." : "Quiero que me contacten"}
+        {state === "sending" ? "Enviando..." : "Solicitar información"}
       </button>
       {state === "error" && (
         <p className="text-center text-[0.85rem] text-red-600">No se pudo enviar. Intenta de nuevo o escríbenos por WhatsApp.</p>

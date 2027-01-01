@@ -28,13 +28,13 @@ export default async function Invitacion({
       title={inv ? `Hola, ${inv.name.split(" ")[0]}` : "Este enlace ya no es válido"}
       text={
         inv
-          ? `Define la contraseña de tu cuenta (${inv.email}) para entrar al panel de Mizar.`
-          : "La invitación venció o ya se usó. Si ya tenías cuenta, recupera tu contraseña; si no, pide un enlace nuevo a quien te invitó."
+          ? `Define la contraseña de tu cuenta (${inv.email}) para acceder al panel de Mizar.`
+          : "La invitación venció o ya fue utilizada. Si tienes una cuenta, recupera tu contraseña; de lo contrario, solicita un enlace nuevo a la persona que te invitó."
       }
     >
       {inv ? (
         <form action={acceptInvite.bind(null, token)} className="rounded-2xl border-2 border-line bg-white p-6 shadow-card-sm sm:p-7">
-          <PasswordRequirements submitLabel="Crear mi contraseña y entrar" temporal={false} email={inv.email} />
+          <PasswordRequirements submitLabel="Crear contraseña e iniciar sesión" temporal={false} email={inv.email} />
           {error && <p role="alert" className="mt-2.5 text-[0.88rem] text-red-700">La contraseña debe tener al menos 8 caracteres.</p>}
         </form>
       ) : (

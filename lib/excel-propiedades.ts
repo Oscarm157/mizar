@@ -92,22 +92,22 @@ export async function plantillaPropiedades(asesores: Asesor[], propios: TipoProp
   };
   titulo("Cómo llenar la plantilla");
   [
-    "Usa la hoja Propiedades: un renglón por propiedad. La hoja Ejemplo es solo para consultar, no se sube.",
-    "Las columnas naranjas con * son obligatorias. Las azules puedes dejarlas vacías.",
+    "Utiliza la hoja Propiedades, con un renglón por propiedad. La hoja Ejemplo es únicamente de consulta y no se registra.",
+    "Las columnas naranjas con * son obligatorias. Las azules son opcionales.",
     "En las columnas con lista, elige la opción con la flecha de la celda.",
     `Máximo ${MAX_FILAS} propiedades por archivo. No cambies los títulos de la primera fila.`,
   ].forEach((t, i) => guia.addRow([`${i + 1}. ${t}`]));
   guia.addRow([]);
   titulo("Cómo subir las fotos");
   [
-    "Ponle una clave a cada propiedad en la columna Clave de fotos, por ejemplo CASA01.",
-    "En tu computadora crea una carpeta con esa misma clave y guarda ahí sus fotos. Haz una carpeta por propiedad, todas dentro de una sola carpeta.",
-    "Al subir el Excel en el CRM, elige la carpeta principal: cada foto se acomoda en su propiedad. También puedes agregarlas una por una ahí mismo.",
-    "La primera foto por nombre es la portada. Para elegirla, nómbrala 1.",
+    "Asigna una clave a cada propiedad en la columna Clave de fotos, por ejemplo CASA01.",
+    "En tu computadora crea una carpeta con esa misma clave y guarda en ella sus fotos. Crea una carpeta por propiedad, todas dentro de una sola carpeta.",
+    "Al subir el Excel en el CRM, elige la carpeta principal: cada foto se asigna a su propiedad. También pueden agregarse una por una en la misma pantalla.",
+    "La primera foto por orden de nombre se asigna como portada. Para definirla, nombra el archivo con el número 1.",
   ].forEach((t, i) => guia.addRow([`${i + 1}. ${t}`]));
   guia.addRow([]);
-  titulo("Qué va en cada columna");
-  const h = guia.addRow(["Columna", "Obligatoria", "Qué escribir"]);
+  titulo("Contenido de cada columna");
+  const h = guia.addRow(["Columna", "Obligatoria", "Información requerida"]);
   h.eachCell((c) => {
     c.font = { name: "Calibri", bold: true, color: { argb: "FFFFFFFF" } };
     c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: NAVY } };

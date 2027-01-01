@@ -18,7 +18,7 @@ function genToken(len = 28): string {
 export async function createFeedbackLink(formData: FormData): Promise<{ error?: string }> {
   await requireAdmin();
   const label = String(formData.get("label") ?? "").trim().slice(0, 120);
-  if (!label) return { error: "Ponle un nombre al enlace (cliente o ronda)." };
+  if (!label) return { error: "Escribe un nombre para el enlace (cliente o ronda)." };
   await db.insert(feedbackLinks).values({ label, token: genToken() });
   revalidatePath("/admin/feedback");
   return {};

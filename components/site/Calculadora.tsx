@@ -102,7 +102,7 @@ export default function Calculadora({
 }: {
   defaults?: CalcDefaults;
   compact?: boolean;
-  /** "Así se calcula" plegado (en el inicio, para no alargar la página). */
+  /** "Método de cálculo" plegado (en el inicio, para no alargar la página). */
   detalleCerrado?: boolean;
 }) {
   const reduce = useReducedMotion();
@@ -285,7 +285,7 @@ export default function Calculadora({
         {/* La cuenta a la vista: regla de tres, sin letra chiquita */}
         <details open={!detalleCerrado} className="group bg-surface text-[0.9rem] leading-relaxed text-ink">
           <summary className="flex cursor-pointer list-none items-center justify-between text-[1rem] font-semibold text-navy [&::-webkit-details-marker]:hidden">
-            Así se calcula
+            Método de cálculo
             <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
           </summary>
           <div className="pt-3">
@@ -365,8 +365,7 @@ export default function Calculadora({
               <span>Año {HORIZONTE}</span>
             </div>
             <p className="mt-3 border-t border-white/15 pt-3 text-[0.82rem] leading-relaxed text-white/70">
-              <span className="font-semibold text-white">¿Qué es la plusvalía?</span> Es lo que sube de valor tu
-              terreno con los años. Aquí calculamos {plusvalia}% al año, una estimación conservadora; no es una
+              <span className="font-semibold text-white">¿Qué es la plusvalía?</span> Es el aumento de valor de tu terreno con los años. Aquí calculamos {plusvalia}% al año, una estimación conservadora; no es una
               garantía.
             </p>
           </div>
@@ -377,7 +376,7 @@ export default function Calculadora({
           onClick={() => {
             trackEvent("calculadora_lead", { titulo: defaults.titulo ?? "general" });
             openLead({
-              title: "Te mandamos este plan de pagos",
+              title: "Te enviamos este plan de pagos",
               interes: defaults.titulo ?? "Lote con financiamiento",
               mensaje: resumen,
               descarga: { href: corridaHref, label: "Descargar el desglose de mi plan de pagos (PDF)" },

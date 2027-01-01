@@ -80,7 +80,7 @@ export default function LogoFotos({ logo, disabled, marco, ayuda, children }: { 
             <span>
               <span className="block text-[15px] font-semibold text-navy">Agregar el logo de Mizar a las fotos</span>
               <span className="mt-0.5 block text-[14px] leading-snug text-ink">
-                {activo ? `${ayuda} Desactívalo si ya traen logo.` : "Desactivado: las fotos se suben tal como están."}
+                {activo ? `${ayuda} Desactiva esta opción si las fotos ya incluyen un logo.` : "Desactivado: las fotos se suben tal como están."}
               </span>
             </span>
             <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${activo ? "bg-emerald-700" : "bg-slate-400"}`}>
@@ -96,8 +96,8 @@ export default function LogoFotos({ logo, disabled, marco, ayuda, children }: { 
             </div>
           )}
           {activo && (
-            <div role="radiogroup" aria-label="Qué logo se agrega" className={`${ver} grid-cols-2 gap-2`}>
-              <p className="col-span-2 text-[14px] font-semibold text-navy">Qué logo</p>
+            <div role="radiogroup" aria-label="Versión del logo" className={`${ver} grid-cols-2 gap-2`}>
+              <p className="col-span-2 text-[14px] font-semibold text-navy">Versión del logo</p>
               {[false, true].map((i) => (
                 <button key={String(i)} type="button" role="radio" aria-checked={icono === i} disabled={disabled} onClick={() => elegir(posicion, i)} className={`flex min-h-12 flex-col items-center justify-center gap-1 px-2 py-2 text-[14px] @sm:flex-row @sm:gap-3 ${opcion(icono === i)}`}>
                   <Mini icono={i} className="text-[17px] text-navy" />
@@ -109,7 +109,7 @@ export default function LogoFotos({ logo, disabled, marco, ayuda, children }: { 
         </div>
         {activo && (
           <div role="radiogroup" aria-label="Posición del logo" className={`${ver} grid-cols-2 gap-2 @md:grid-cols-5`}>
-            <p className="col-span-full text-[14px] font-semibold text-navy">En qué parte de la foto</p>
+            <p className="col-span-full text-[14px] font-semibold text-navy">Posición en la foto</p>
             {POSICIONES.map((s) => (
               <button
                 key={s.value}

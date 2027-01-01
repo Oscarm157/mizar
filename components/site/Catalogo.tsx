@@ -434,7 +434,7 @@ function CatalogoInner({
             >
               {c.label}
               <X className="h-3.5 w-3.5 text-navy/60" />
-              <span className="sr-only">Quitar filtro</span>
+              <span className="sr-only">Eliminar filtro</span>
             </button>
           ))}
           {activeCount > 1 && (
@@ -449,18 +449,18 @@ function CatalogoInner({
             <MapPinned className="h-8 w-8 text-navy/50" />
             <p className="mt-3 text-[1.1rem] font-semibold text-navy">No hay propiedades con esos filtros.</p>
             <p className="mx-auto mt-1.5 max-w-sm text-ink">
-              Parte del inventario todavía no está publicado. Dinos qué buscas y te mandamos opciones.
+              Parte del inventario aún no está publicado. Indícanos qué buscas y te enviaremos opciones.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <button
                 type="button"
                 className="btn-accent"
-                onClick={() => openLead({ title: "Avísame cuando haya opciones", mensaje: describe(chips) })}
+                onClick={() => openLead({ title: "Aviso de nuevas opciones", mensaje: describe(chips) })}
               >
-                Avísame primero
+                Recibir aviso
               </button>
               <button type="button" className="btn-outline" onClick={clearAll}>
-                Quitar filtros
+                Eliminar filtros
               </button>
             </div>
           </div>

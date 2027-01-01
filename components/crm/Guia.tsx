@@ -174,7 +174,7 @@ export function Guia({ temas, imagenes, inicial }: { temas: GuiaTema[]; imagenes
         <div>
           <PageHeader
             title="Guía de uso"
-            description="Cómo se hace cada cosa en el CRM, paso a paso."
+            description="Instrucciones de uso del CRM, paso a paso."
             actions={
           <button
             type="button"

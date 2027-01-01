@@ -239,7 +239,7 @@ function Panel({
 
           {lead.resumen && (
             <>
-              <h3 className={titulo}>Qué busca</h3>
+              <h3 className={titulo}>Interés</h3>
               <p className="whitespace-pre-line break-words leading-relaxed">{lead.resumen}</p>
             </>
           )}
@@ -248,7 +248,7 @@ function Panel({
           <dl className="border-t border-line">
             {[
               ["Presupuesto", lead.presupuesto ?? "Sin definir"],
-              ["Llegó por", lead.canal],
+              ["Origen", lead.canal],
               ["Creado el", lead.creado],
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 border-b border-line py-2.5">
@@ -371,7 +371,7 @@ export function Kanban({
   function asignar(id: string, a: Asesor | null) {
     const lead = items.find((l) => l.id === id);
     if (!lead || lead.assignedTo === (a?.id ?? null)) return;
-    setAviso({ texto: a ? `${lead.name} ahora es de ${a.name}` : `${lead.name} quedó sin asignar` });
+    setAviso({ texto: a ? `${lead.name} se asignó a ${a.name}` : `${lead.name} quedó sin asignar` });
     inicia(async () => {
       cambia({ id, assignedTo: a?.id ?? null, ownerName: a?.name ?? null });
       try {
@@ -480,7 +480,7 @@ export function Kanban({
               }}
               className={`${boton} mt-4 border-line bg-white text-navy hover:border-navy`}
             >
-              Quitar filtros
+              Eliminar filtros
             </button>
           )}
         </div>

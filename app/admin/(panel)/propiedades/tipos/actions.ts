@@ -30,13 +30,13 @@ export async function agregarTipo(nombre: string, clase: ClaseTipo): Promise<Res
   const tipos = await leerTiposPropios();
   const label = String(nombre).replace(/\s+/g, " ").trim();
   const error = revisar(label, tipos) ?? (tipos.length >= MAX_TIPOS ? `Puedes tener hasta ${MAX_TIPOS} tipos propios.` : null);
-  if (error || !CLASES_TIPO.some((c) => c.value === clase)) return { ok: false, text: error ?? "Elige qué datos lleva.", tipos };
+  if (error || !CLASES_TIPO.some((c) => c.value === clase)) return { ok: false, text: error ?? "Selecciona una categoría.", tipos };
   const base = `${clase}.${norm(label).replace(/ /g, "-")}`;
   let value = base;
   for (let i = 2; tipos.some((t) => t.value === value); i++) value = `${base}-${i}`;
   const next = [...tipos, { value: value as TipoInmueble, label }];
   await guardar(next, me.id);
-  return { ok: true, text: `${label} ya se puede elegir al capturar una propiedad.`, tipos: next };
+  return { ok: true, text: `${label} está disponible al registrar una propiedad.`, tipos: next };
 }
 
 export async function renombrarTipo(value: string, nombre: string): Promise<ResultadoTipo> {

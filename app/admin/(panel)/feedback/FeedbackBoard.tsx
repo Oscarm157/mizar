@@ -120,7 +120,7 @@ export function FeedbackBoard({
 
         {links.length === 0 ? (
           <p className="rounded-lg border border-dashed border-[var(--color-line)] px-4 py-6 text-center text-[13px] text-[var(--color-ink)]">
-            Aún no hay enlaces. Crea uno y pásaselo al cliente para que comente sobre el sitio.
+            Aún no hay enlaces. Crea uno y compártelo con el cliente para recibir sus comentarios.
           </p>
         ) : (
           <ul className="divide-y divide-[var(--color-line)] rounded-xl border border-[var(--color-line)]">
@@ -163,7 +163,7 @@ export function FeedbackBoard({
 
         {notes.length === 0 ? (
           <p className="rounded-lg border border-dashed border-[var(--color-line)] px-4 py-10 text-center text-[13px] text-[var(--color-ink)]">
-            Todavía no hay comentarios. En cuanto el cliente deje notas en el sitio, aparecerán aquí ordenadas por página.
+            Aún no hay comentarios. Las notas que el cliente registre en el sitio se mostrarán en esta pantalla, ordenadas por página.
           </p>
         ) : (
           <div className="space-y-6">

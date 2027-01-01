@@ -17,7 +17,7 @@ const BLOQUES = [
     ],
     cta: "Quiero vender mi terreno",
     ctx: {
-      title: "Cuéntanos de tu terreno",
+      title: "Información de tu terreno",
       interes: "Vender mi propiedad",
       perfil: "Dueño de terreno",
       mensaje: "Tengo un terreno y quiero venderlo o aportarlo a un desarrollo.",

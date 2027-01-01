@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 /** Interruptor de encendido y apagado con su estado escrito. */
-export function Interruptor({ on, onChange, label, textos = ["Activa", "Apagada"], compacto, textoAntes, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; textos?: [string, string]; /** Sin texto en celular. */ compacto?: boolean; /** Texto a la izquierda, para alinear el interruptor al borde derecho. */ textoAntes?: boolean; disabled?: boolean }) {
+export function Interruptor({ on, onChange, label, textos = ["Activa", "Inactiva"], compacto, textoAntes, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; textos?: [string, string]; /** Sin texto en celular. */ compacto?: boolean; /** Texto a la izquierda, para alinear el interruptor al borde derecho. */ textoAntes?: boolean; disabled?: boolean }) {
   return (
     <button
       type="button"
@@ -23,7 +23,7 @@ export function Interruptor({ on, onChange, label, textos = ["Activa", "Apagada"
 }
 
 /** Avisa antes de salir con cambios pendientes, sea por un enlace del panel o al cerrar la página. */
-export function useAvisoSalir(cambios: boolean, texto = "Tienes cambios sin guardar. ¿Salir sin guardarlos?") {
+export function useAvisoSalir(cambios: boolean, texto = "Hay cambios sin guardar. ¿Deseas salir sin guardarlos?") {
   useEffect(() => {
     if (!cambios) return;
     const cerrar = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -52,7 +52,7 @@ export function BarraGuardar({ cambios, pending, msg, falta = null, guardar, des
   return (
     <div className="sticky bottom-3 z-20 mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border-2 border-navy bg-white px-5 py-3.5 shadow-lg">
       <p role="status" className={`min-w-0 flex-1 basis-56 text-[14.5px] font-semibold ${msg ? (msg.ok ? "text-[#15803d]" : "text-[#be123c]") : falta ? "text-[#be123c]" : "text-navy"}`}>
-        {msg ? msg.text : (falta ?? "Tienes cambios sin guardar.")}
+        {msg ? msg.text : (falta ?? "Hay cambios sin guardar.")}
       </p>
       {cambios && (
         <div className="flex gap-2">

@@ -23,11 +23,11 @@ export default async function Recuperar({ searchParams }: { searchParams: Promis
         text={`Si ese correo tiene una cuenta, te enviamos un enlace para crear una contraseña nueva. Vence en ${RESET_MINUTES} minutos.`}
       >
         <div className="rounded-2xl border-2 border-line bg-white p-6 text-[0.95rem] leading-relaxed text-ink">
-          <p className="font-semibold text-navy">¿No te llegó?</p>
+          <p className="font-semibold text-navy">¿No recibiste el correo?</p>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             <li>Busca en la carpeta de spam.</li>
-            <li>Confirma que escribiste el correo con el que entras al panel.</li>
-            <li>Si sigue sin llegar, pide a un administrador que restablezca tu contraseña.</li>
+            <li>Confirma que escribiste el correo con el que inicias sesión.</li>
+            <li>Si aún no lo recibes, solicita a un administrador que restablezca tu contraseña.</li>
           </ul>
         </div>
         <Link href="/admin/login" className="btn-primary mt-4 h-11 w-full justify-center">
@@ -41,7 +41,7 @@ export default async function Recuperar({ searchParams }: { searchParams: Promis
   }
 
   return (
-    <AccesoCard icon={KeyRound} title="Recupera tu contraseña" text="Escribe el correo con el que entras al panel y te enviamos un enlace para crear una nueva.">
+    <AccesoCard icon={KeyRound} title="Recupera tu contraseña" text="Escribe el correo con el que inicias sesión. Recibirás un enlace para crear una contraseña nueva.">
       <form action={requestPasswordReset} className="rounded-2xl border-2 border-line bg-white p-6 shadow-card-sm sm:p-7">
         <label htmlFor="email" className={labelClass}>
           Correo

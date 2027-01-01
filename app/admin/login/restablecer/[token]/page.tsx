@@ -26,7 +26,7 @@ export default async function Restablecer({
 
   if (!u) {
     return (
-      <AccesoCard icon={KeyRound} title="Este enlace ya no es válido" text="Venció o ya se usó. Solicita uno nuevo y ábrelo desde el correo más reciente.">
+      <AccesoCard icon={KeyRound} title="Este enlace ya no es válido" text="El enlace venció o ya fue utilizado. Solicita uno nuevo y ábrelo desde el correo más reciente.">
         <Link href="/admin/login/recuperar" className="btn-primary h-11 w-full justify-center">
           Solicitar otro enlace
         </Link>
@@ -45,7 +45,7 @@ export default async function Restablecer({
         </>
       }>
       <form action={resetPassword.bind(null, token)} className="rounded-2xl border-2 border-line bg-white p-6 shadow-card-sm sm:p-7">
-        <PasswordRequirements submitLabel="Guardar y entrar" temporal={false} email={u.email} />
+        <PasswordRequirements submitLabel="Guardar e iniciar sesión" temporal={false} email={u.email} />
         {error && (
           <p role="alert" className="mt-2.5 text-[0.88rem] text-red-700">
             No se guardó. Revisa que tenga al menos 8 caracteres; si acabas de intentarlo varias veces, espera unos minutos.

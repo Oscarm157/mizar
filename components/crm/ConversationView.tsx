@@ -46,7 +46,7 @@ export function EstadoPill({ s }: { s: Session }) {
   // Dejó nombre y contacto pero no quedó como lead: es la que conviene atender.
   if (medio && s.contact?.name) return <span className={`${base} bg-accent`}>Por registrar</span>;
   if (medio || s.contact?.name)
-    return <span className={`${base} bg-slate-700`}>{s.contact?.name ? "Falta el contacto" : "Falta el nombre"}</span>;
+    return <span className={`${base} bg-slate-700`}>{s.contact?.name ? "Contacto pendiente" : "Nombre pendiente"}</span>;
   return <span className={`${base} bg-slate-500`}>No dejó datos</span>;
 }
 
@@ -84,7 +84,7 @@ export function ChatMessages({ messages }: { messages: ChatSessionMessage[] }) {
                   )}
                   {m.properties && m.properties.length > 0 && (
                     <div className="mt-2">
-                      <p className="text-[12px] font-semibold text-ink">Propiedades que le mostró</p>
+                      <p className="text-[12px] font-semibold text-ink">Propiedades presentadas</p>
                       <ul className="mt-1.5 grid gap-2 sm:grid-cols-2">
                         {m.properties.map((c) => (
                           <li key={c.slug}>
@@ -188,7 +188,7 @@ export function ConversationInfo({ s, franja = false }: { s: Session; franja?: b
       <p className="text-[13px] leading-relaxed text-ink">
         {!name && !phone && !email
           ? "El visitante no dejó datos de contacto."
-          : "No se registró como lead porque faltó el nombre o un medio de contacto."}
+          : "No se registró como lead por no contar con nombre o medio de contacto."}
       </p>
     ) : null;
 

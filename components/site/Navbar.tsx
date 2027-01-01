@@ -31,7 +31,7 @@ const MEGA: { title: string; items: { label: string; href: string; hint: string 
     items: [
       { label: "Terrenos", href: "/terrenos", hint: "Lotes, terrenos y desarrollos, varios con pago a mensualidades." },
       { label: "Cesiones de derechos", href: "/cesiones", hint: "Propiedades de remate hipotecario, de contado y ante notario." },
-      { label: "Propiedades por estado", href: "/estados", hint: "Elige tu estado y ve lo que hay disponible ahí." },
+      { label: "Propiedades por estado", href: "/estados", hint: "Consulta las propiedades disponibles en cada estado." },
     ],
   },
 ];

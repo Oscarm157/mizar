@@ -56,8 +56,7 @@ export default async function AdminLogin({
             </Reveal>
             <Reveal immediate variant="up" delay={0.18}>
               <h2 className="mt-4 font-display text-[2.1rem] font-semibold leading-[1.12] tracking-tight text-white">
-                Aquí se administran las propiedades, leads y contenido de
-                Mizar.
+                Administración de propiedades, leads y contenido de Mizar.
               </h2>
             </Reveal>
             <Reveal immediate variant="up" delay={0.26}>
@@ -146,13 +145,13 @@ export default async function AdminLogin({
                 </p>
               )}
 
-              <BotonEnviar ocupado="Entrando…" className="mt-1">
-                Entrar
+              <BotonEnviar ocupado="Iniciando sesión…" className="mt-1">
+                Iniciar sesión
               </BotonEnviar>
             </form>
 
             <p className="mt-8 border-t border-line pt-5 text-[0.78rem] text-ink/70">
-              Solo para el equipo de Mizar.
+              Uso exclusivo del equipo de Mizar.
             </p>
           </Reveal>
         </div>

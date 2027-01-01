@@ -164,7 +164,7 @@ function ExplorerInner({ items, label }: { items: Property[]; label: string }) {
             Aún no tenemos {label.toLowerCase()} publicadas{estado ? ` en ${stateName(estado)}` : ""}.
           </p>
           <p className="mx-auto mt-2 max-w-md text-ink">
-            Hay inventario que todavía no subimos. Déjanos tus datos y te avisamos primero.
+            Parte del inventario aún no está publicado. Déjanos tus datos y te avisaremos.
           </p>
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
             <button
@@ -172,13 +172,13 @@ function ExplorerInner({ items, label }: { items: Property[]; label: string }) {
               className="btn-accent"
               onClick={() =>
                 openLead({
-                  title: "Avísame cuando haya opciones",
+                  title: "Aviso de nuevas opciones",
                   interes: label,
                   mensaje: estado ? `Busco ${label.toLowerCase()} en ${stateName(estado)}` : undefined,
                 })
               }
             >
-              Avísame primero
+              Recibir aviso
             </button>
             <button
               type="button"
@@ -226,9 +226,9 @@ function MasInventario({ label, linea = false }: { label: string; linea?: boolea
       <button
         type="button"
         className="btn-accent"
-        onClick={() => openLead({ title: "Avísame de nuevas opciones", interes: label })}
+        onClick={() => openLead({ title: "Aviso de nuevas opciones", interes: label })}
       >
-        Avísame primero
+        Recibir aviso
       </button>
       <button type="button" className="btn-outline" onClick={() => openChat(`Busco ${label.toLowerCase()}`)}>
         Preguntar
@@ -239,8 +239,8 @@ function MasInventario({ label, linea = false }: { label: string; linea?: boolea
     return (
       <div className="mt-6 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-xl text-[0.98rem] leading-relaxed text-ink">
-          <strong className="text-navy">Estamos subiendo más {label.toLowerCase()}.</strong> Dinos qué buscas y te
-          mandamos opciones antes de publicarlas.
+          <strong className="text-navy">Próximamente más opciones {label.toLowerCase()}.</strong> Indícanos qué buscas y te
+          enviaremos opciones antes de publicarlas.
         </p>
         {botones}
       </div>
@@ -250,10 +250,10 @@ function MasInventario({ label, linea = false }: { label: string; linea?: boolea
     <div className="flex flex-col justify-between gap-6 rounded-2xl border border-line bg-canvas p-6 sm:p-7">
       <div>
         <p className="font-display text-[1.25rem] font-bold leading-snug text-navy">
-          Estamos subiendo más {label.toLowerCase()}
+          Próximamente más opciones {label.toLowerCase()}
         </p>
         <p className="mt-2 text-[0.95rem] leading-relaxed text-ink">
-          Parte del inventario todavía no está publicado. Dinos qué buscas y te mandamos opciones antes que a nadie.
+          Parte del inventario aún no está publicado. Indícanos qué buscas y te enviaremos opciones antes de publicarlas.
         </p>
       </div>
       {botones}

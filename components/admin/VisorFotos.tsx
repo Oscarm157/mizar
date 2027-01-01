@@ -133,7 +133,7 @@ export default function VisorFotos({ photos, actual, onVer, onPortada, onCerrar,
           }`}
         >
           <Star className={`size-5 ${foto.isCover ? "fill-current" : ""}`} />
-          {foto.isCover ? "Esta es la portada" : "Elegir como portada"}
+          {foto.isCover ? "Portada actual" : "Elegir como portada"}
         </button>
         <label className="inline-flex items-center gap-2.5 text-[16px] font-semibold">
           Logo

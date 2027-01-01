@@ -29,7 +29,7 @@ export default async function ConfiguracionLeads() {
     <main className="container-v py-6">
       <PageHeader
         title="Configuración de leads"
-        description="Quién atiende cada lead y qué hace el CRM solo cuando llega uno. Apaga lo que no usen; se puede volver a encender cuando quieran."
+        description="Define quién atiende cada lead y qué acciones realiza el CRM automáticamente al recibirlo. Cada regla puede activarse o desactivarse en cualquier momento."
       />
       <ConfigForm
         inicial={cfg}

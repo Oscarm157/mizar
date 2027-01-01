@@ -101,7 +101,7 @@ function Cesion() {
 
 function Financiamiento() {
   return (
-    <Frame title="Así pagas un lote en Los Venados" note="Ejemplo con un lote de 160 m² a 250 USD por m². Un asesor confirma precio y disponibilidad.">
+    <Frame title="Plan de pago de un lote en Los Venados" note="Ejemplo con un lote de 160 m² a 250 USD por m². Un asesor confirma precio y disponibilidad.">
       <div className="flex items-baseline justify-between">
         <span className="text-[0.78rem] font-semibold text-ink">Precio del lote</span>
         <span className="text-[1.15rem] font-bold tabular-nums text-navy">40,000 USD</span>
@@ -155,7 +155,7 @@ function Plusvalia() {
   const vals = años.map((a) => base * Math.pow(1.04, a));
   const max = vals[vals.length - 1];
   return (
-    <Frame title="Plusvalía: lo que sube de valor tu terreno" note="Ejemplo con 4% al año. Es una estimación, no una garantía.">
+    <Frame title="Plusvalía: el aumento de valor de tu terreno" note="Ejemplo con 4% al año. Es una estimación, no una garantía.">
       <div className="flex h-24 items-end gap-1.5" aria-hidden>
         {vals.map((v, i) => (
           <span

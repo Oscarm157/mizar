@@ -25,7 +25,7 @@ async function protegido(me: CurrentUser, userId: string): Promise<boolean> {
   const [t] = await db.select({ dev: users.isDeveloper }).from(users).where(eq(users.id, userId));
   return Boolean(t?.dev);
 }
-const SOLO_DEV = "Esta cuenta es del desarrollador y no se puede modificar desde aquí.";
+const SOLO_DEV = "Esta cuenta es del desarrollador y no se puede modificar desde esta pantalla.";
 
 const ROLES = ["admin", "agent", "viewer"] as const;
 

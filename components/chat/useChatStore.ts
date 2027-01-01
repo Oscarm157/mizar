@@ -191,7 +191,7 @@ export const useChatStore = create<ChatState>()(
             }
             if (!done && buf.trim()) handle(buf);
             if (leadJustCompleted && !/asesor/i.test(acc)) {
-              acc += `${acc.trim() ? "\n\n" : ""}Listo, quedaron tus datos. Un asesor de Mizar te contacta en horario hábil, normalmente el mismo día.`;
+              acc += `${acc.trim() ? "\n\n" : ""}Gracias, tus datos quedaron registrados. Un asesor de Mizar te contactará en horario hábil, normalmente el mismo día.`;
             }
           } finally {
             clearInterval(timer);
@@ -229,7 +229,7 @@ export const useChatStore = create<ChatState>()(
                     {
                       id: uid(),
                       role: "assistant" as const,
-                      content: "En este momento no puedo responderte por aquí. Escríbenos por WhatsApp o déjanos tus datos y un asesor te contacta hoy mismo.",
+                      content: "En este momento el chat no está disponible. Escríbenos por WhatsApp o déjanos tus datos y un asesor te contactará hoy mismo.",
                       fallback: true,
                     },
                   ]),

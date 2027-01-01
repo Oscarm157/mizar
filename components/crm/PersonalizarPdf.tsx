@@ -24,7 +24,7 @@ function Seccion({ titulo, on, onChange, abierta, onAbrir, apagada, editable, ch
       <div className="flex items-center gap-3 bg-[#dde4f0] py-2 pl-4 pr-3">
         <h3 className="min-w-0 flex-1 text-[14.5px] font-semibold leading-tight text-navy">
           {titulo}
-          <span className={`mt-0.5 block text-[13px] sm:hidden ${on ? "text-[#15803d]" : "text-ink"}`}>{on ? "Activa" : "Apagada"}</span>
+          <span className={`mt-0.5 block text-[13px] sm:hidden ${on ? "text-[#15803d]" : "text-ink"}`}>{on ? "Activa" : "Inactiva"}</span>
         </h3>
         {(on || editable) && (
           <button type="button" onClick={onAbrir} aria-expanded={abierta} aria-label={`Editar ${titulo}`} className={`${secundario} shrink-0`}>
@@ -128,7 +128,7 @@ export function PersonalizarPdf({ cfg, setCfg, base, setBase, excede, setExcede,
   }
 
   async function guardar() {
-    if (!window.confirm("Todas las cotizaciones nuevas abrirán con este diseño, para todo el equipo. ¿Usarlo?")) return;
+    if (!window.confirm("Este diseño se aplicará a todas las cotizaciones nuevas del equipo. ¿Deseas continuar?")) return;
     setOcupado("guardar");
     setMsg(null);
     try {
@@ -142,7 +142,7 @@ export function PersonalizarPdf({ cfg, setCfg, base, setBase, excede, setExcede,
       const limpio = await guardarPdfPredeterminado({ ...cfg, foto: { ...cfg.foto, url } });
       setBase(limpio);
       setCfg(() => limpio);
-      setMsg({ ok: true, text: "Guardado. Así abrirá el cotizador para todo el equipo." });
+      setMsg({ ok: true, text: "Diseño guardado como predeterminado para todo el equipo." });
     } catch {
       setMsg({ ok: false, text: "No se pudo guardar. Revisa tu conexión e intenta de nuevo." });
     }
@@ -150,7 +150,7 @@ export function PersonalizarPdf({ cfg, setCfg, base, setBase, excede, setExcede,
   }
 
   const cambiado = !igual(cfg, base);
-  useAvisoSalir(cambiado && impresa !== cfg, "Los cambios del PDF se perderán. ¿Salir?");
+  useAvisoSalir(cambiado && impresa !== cfg, "Los cambios del PDF no se conservarán. ¿Deseas salir?");
   useEffect(() => {
     const listo = () => setImpresa(cfg);
     window.addEventListener("afterprint", listo);
@@ -166,18 +166,18 @@ export function PersonalizarPdf({ cfg, setCfg, base, setBase, excede, setExcede,
       document.body.style.overflow = "";
     };
   }, [ampliada]);
-  const noCabe = excede && <p role="alert" className="mt-3 text-[14px] font-semibold leading-snug text-[#be123c]">No cabe en una hoja y saldrá en dos. Quita una ventaja o acorta los textos.</p>;
+  const noCabe = excede && <p role="alert" className="mt-3 text-[14px] font-semibold leading-snug text-[#be123c]">El contenido excede una hoja y se imprimirá en dos. Elimina una ventaja o reduce los textos.</p>;
   const fotos = [...FOTOS_PDF, ...(propia ? [{ url: propia.url, nombre: "Tu foto" }] : [])];
 
   return (
     <div className="mt-8">
-      <h2 className="font-display text-[1.25rem] font-semibold text-navy">Personaliza el PDF</h2>
+      <h2 className="font-display text-[1.25rem] font-semibold text-navy">Personalizar el PDF</h2>
       <p className="mt-1 max-w-3xl text-[14.5px] leading-snug text-ink">
-        Enciende, apaga o edita cada sección. Los cambios siguen puestos mientras no salgas de esta pantalla. El lote, la mensualidad, la leyenda legal y el contacto salen siempre.
+        Activa, desactiva o edita cada sección. Los cambios se conservan mientras permanezcas en esta pantalla. El lote, la mensualidad, la leyenda legal y el contacto se incluyen siempre.
       </p>
       <div className="mt-4 grid gap-5 lg:grid-cols-2 lg:items-start">
         <div className="space-y-3">
-          <Seccion titulo="Foto y encabezado" editable apagada="La hoja sale sin foto. El nombre y la ubicación siguen saliendo." {...seccion("foto")}>
+          <Seccion titulo="Foto y encabezado" editable apagada="La hoja no incluirá la foto. El nombre y la ubicación se conservan." {...seccion("foto")}>
             {cfg.foto.activa && (<>
             <div>
               <p className={etiqueta}>Foto</p>
@@ -210,7 +210,7 @@ export function PersonalizarPdf({ cfg, setCfg, base, setBase, excede, setExcede,
               />
             </div>
             <div>
-              <p className={etiqueta}>Parte de la foto que se ve</p>
+              <p className={etiqueta}>Encuadre de la foto</p>
               <div className="flex gap-2">
                 {(["arriba", "centro", "abajo"] as Encuadre[]).map((x) => (
                   <button key={x} type="button" aria-pressed={cfg.foto.encuadre === x} onClick={() => poner("foto", { encuadre: x })} className={`flex-1 ${pill(cfg.foto.encuadre === x)}`}>
@@ -230,18 +230,18 @@ export function PersonalizarPdf({ cfg, setCfg, base, setBase, excede, setExcede,
             </label>
           </Seccion>
 
-          <Seccion titulo="Ventajas" apagada="La hoja sale sin la lista de ventajas." {...seccion("ventajas")}>
+          <Seccion titulo="Ventajas" apagada="La hoja no incluirá la lista de ventajas." {...seccion("ventajas")}>
             <label className="block">
               <span className={etiqueta}>Título de la sección</span>
               <input className="vt-input h-11" maxLength={L.titulo} placeholder={`Si se deja vacío: ${PDF_ORIGINAL.ventajas.titulo}`} value={cfg.ventajas.titulo} onChange={(e) => poner("ventajas", { titulo: e.target.value })} />
             </label>
-            {!cfg.ventajas.puntos.some((p) => p.titulo.trim() || p.texto.trim()) && <p className="text-[13.5px] text-ink">Sin ventajas escritas, la sección no sale en la hoja.</p>}
+            {!cfg.ventajas.puntos.some((p) => p.titulo.trim() || p.texto.trim()) && <p className="text-[13.5px] text-ink">Si no se registran ventajas, la sección no se incluye en la hoja.</p>}
             <ul className="space-y-3">
               {cfg.ventajas.puntos.map((p, i) => (
                 <li key={i} className="rounded-xl border-2 border-line p-3">
                   <div className="flex items-center gap-2">
                     <input aria-label={`Ventaja ${i + 1}`} placeholder="Ventaja. Ej.: Escrituras en orden" className="vt-input h-11 font-semibold" maxLength={L.puntoTitulo} value={p.titulo} onChange={(e) => punto(i, { titulo: e.target.value })} />
-                    <button type="button" aria-label={`Quitar ventaja ${i + 1}`} title="Quitar" onClick={() => poner("ventajas", { puntos: cfg.ventajas.puntos.filter((_, j) => j !== i) })} className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border-2 border-line text-[#be123c] hover:border-[#be123c]">
+                    <button type="button" aria-label={`Eliminar ventaja ${i + 1}`} title="Eliminar" onClick={() => poner("ventajas", { puntos: cfg.ventajas.puntos.filter((_, j) => j !== i) })} className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border-2 border-line text-[#be123c] hover:border-[#be123c]">
                       <Trash2 className="size-4" />
                     </button>
                   </div>
@@ -254,11 +254,11 @@ export function PersonalizarPdf({ cfg, setCfg, base, setBase, excede, setExcede,
                 <Plus className="size-4" /> Agregar ventaja
               </button>
             ) : (
-              <p className="text-[13.5px] text-ink">Máximo {L.puntos} ventajas, para que quepan en una hoja.</p>
+              <p className="text-[13.5px] text-ink">Máximo {L.puntos} ventajas, para conservar el formato de una hoja.</p>
             )}
           </Seccion>
 
-          <Seccion titulo="Plusvalía proyectada" apagada="La cotización sale sin el valor estimado a futuro." {...seccion("plusvalia")}>
+          <Seccion titulo="Plusvalía proyectada" apagada="La cotización no incluirá el valor estimado a futuro." {...seccion("plusvalia")}>
             <label className="flex items-center justify-between gap-4">
               <span className="text-[14px] font-semibold text-navy">Aumento de valor al año</span>
               <span className="relative w-28 shrink-0">
@@ -268,10 +268,10 @@ export function PersonalizarPdf({ cfg, setCfg, base, setBase, excede, setExcede,
             </label>
             <p className={`text-[13.5px] leading-snug ${cfg.plusvalia.pct > PDF_ORIGINAL.plusvalia.pct ? "font-semibold text-[#be123c]" : "text-ink"}`}>
               {cfg.plusvalia.pct > PDF_ORIGINAL.plusvalia.pct
-                ? `Estás usando ${cfg.plusvalia.pct}%. El sitio público muestra 4%: ten a la mano en qué te basas.`
+                ? `Estás usando ${cfg.plusvalia.pct}%. El sitio público muestra 4%: conviene contar con el sustento de este dato.`
                 : cfg.plusvalia.pct > 0
                   ? "El sitio usa 4%, una estimación conservadora. La hoja siempre aclara que no es una garantía."
-                  : "Con 0% la sección no sale en la hoja."}
+                  : "Con 0% la sección no se incluye en la hoja."}
             </p>
             <label className="block">
               <span className={etiqueta}>Explicación</span>
@@ -280,13 +280,13 @@ export function PersonalizarPdf({ cfg, setCfg, base, setBase, excede, setExcede,
           </Seccion>
 
           <div className="rounded-2xl border-2 border-line bg-white p-4">
-            <p className="text-[14.5px] font-semibold text-navy">{cambiado ? "El PDF tiene cambios propios" : "Estás usando el diseño predeterminado"}</p>
+            <p className="text-[14.5px] font-semibold text-navy">{cambiado ? "El PDF tiene cambios propios" : "Diseño predeterminado en uso"}</p>
             <p className="mt-1 text-[13.5px] leading-snug text-ink">
               {!cambiado
-                ? "Es el que ve todo el equipo al abrir el cotizador. Lo que cambies aquí no lo modifica."
+                ? "Es el diseño que todo el equipo ve al abrir el cotizador. Los cambios de esta sección no lo modifican."
                 : esAdmin
-                  ? "Para esta cotización ya están puestos: solo imprime. Se pierden al salir."
-                  : "Se pierden al salir. La próxima vez abre el diseño predeterminado del equipo."}
+                  ? "Los cambios ya están aplicados a esta cotización y no se conservan al salir."
+                  : "Los cambios no se conservan al salir. El cotizador abrirá con el diseño predeterminado del equipo."}
             </p>
             {(cambiado || (esAdmin && !igual(cfg, PDF_ORIGINAL))) && (
               <div className="mt-3 flex flex-wrap gap-2">
@@ -315,11 +315,11 @@ export function PersonalizarPdf({ cfg, setCfg, base, setBase, excede, setExcede,
 
         {/* Celular: la hoja se abre en grande desde cualquier punto mientras se edita. */}
         <button type="button" onClick={() => setAmpliada(true)} className="btn-primary sticky bottom-3 z-10 w-full shadow-lg lg:hidden">
-          <Eye className="size-4" /> Ver cómo va la hoja
+          <Eye className="size-4" /> Ver vista previa
         </button>
 
         <div className="hidden rounded-2xl border-2 border-navy bg-white p-4 lg:sticky lg:top-4 lg:block">
-          <p className="mb-3 text-[14.5px] font-semibold text-navy">Así saldrá la hoja</p>
+          <p className="mb-3 text-[14.5px] font-semibold text-navy">Vista previa de la hoja</p>
           <VistaPrevia d={datos} cfg={cfg} />
           {noCabe}
           <button type="button" onClick={() => window.print()} className="btn-primary mt-3 w-full">
@@ -340,7 +340,7 @@ export function PersonalizarPdf({ cfg, setCfg, base, setBase, excede, setExcede,
               <X className="size-5" />
             </button>
           </div>
-          {excede && <p role="alert" className="bg-white px-4 pb-2.5 text-[14px] font-semibold leading-snug text-[#be123c]">No cabe en una hoja y saldrá en dos.</p>}
+          {excede && <p role="alert" className="bg-white px-4 pb-2.5 text-[14px] font-semibold leading-snug text-[#be123c]">El contenido excede una hoja y se imprimirá en dos.</p>}
           <div className="flex-1 overflow-auto p-3">
             <div className="mx-auto w-[640px]" onClick={(e) => e.stopPropagation()}>
               <VistaPrevia d={datos} cfg={cfg} />

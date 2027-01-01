@@ -18,7 +18,7 @@ export default async function MenuCrm() {
     <main className="container-v py-6">
       <PageHeader
         title="Orden del menú"
-        description="Pon primero lo que más usan y oculta lo que no necesiten. Aplica al menú de todo el equipo; ocultar una sección no borra su información."
+        description="Define el orden de las secciones y oculta las que no se utilicen. El cambio aplica para todo el equipo; ocultar una sección no elimina su información."
       />
       <MenuForm inicial={cfg.menu} tareaAuto={cfg.tareaAuto.activa} />
     </main>

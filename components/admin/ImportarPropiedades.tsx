@@ -286,7 +286,7 @@ export default function ImportarPropiedades({ tipos }: { tipos: TipoPropio[] }) 
 
   return (
     <div className="container-v py-6">
-      <PageHeader title="Subir propiedades desde Excel" description="Da de alta varias a la vez. Antes de guardar revisas cómo quedó cada una." />
+      <PageHeader title="Subir propiedades desde Excel" description="Registra varias propiedades a la vez. Antes de guardarlas podrás revisar cada una." />
 
       {res ? (
         <div className="mt-5 grid divide-y-2 divide-line rounded-2xl border-2 border-line bg-white lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.3fr)] lg:divide-x-2 lg:divide-y-0">
@@ -305,10 +305,10 @@ export default function ImportarPropiedades({ tipos }: { tipos: TipoPropio[] }) 
           </Receptor>
           <Receptor clase={(e) => `${celda(e)} justify-between max-sm:hidden`} alSoltar={(d) => void leerArrastre(d.items).then(agregarFotos)}>
             <p className="text-[0.92rem] font-semibold text-navy">
-              {abriendo ? "Abriendo fotos…" : fotos.length ? `${repartidas} de ${cuenta(fotos.length, "foto acomodada", "fotos acomodadas")}` : "Sin fotos todavía"}
+              {abriendo ? "Abriendo fotos…" : fotos.length ? `${repartidas} de ${cuenta(fotos.length, "foto asignada", "fotos asignadas")}` : "Sin fotos asignadas"}
             </p>
             <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              {fotos.length > 0 && <button type="button" disabled={guardando} onClick={() => setFotos([])} className={enlace}>Quitar</button>}
+              {fotos.length > 0 && <button type="button" disabled={guardando} onClick={() => setFotos([])} className={enlace}>Eliminar</button>}
               <button type="button" disabled={guardando || abriendo} onClick={() => fotosRef.current?.click()} className={enlace}>Fotos sueltas</button>
               <button type="button" disabled={guardando || abriendo} onClick={() => carpetaRef.current?.click()} className={`${SECUNDARIO} px-3!`}>
                 <FolderOpen className="h-4 w-4" /> Elegir carpeta
@@ -320,7 +320,7 @@ export default function ImportarPropiedades({ tipos }: { tipos: TipoPropio[] }) 
         <div className="mt-5 grid divide-y-2 divide-line overflow-hidden rounded-2xl border-2 border-line bg-white lg:grid-cols-3 lg:divide-x-2 lg:divide-y-0">
           <Paso n={1} titulo="Descarga la plantilla">
             <p className="mt-2 text-[0.92rem] leading-relaxed text-ink">
-              Un renglón por propiedad. Lo obligatorio va en naranja; lo demás puede quedar vacío:
+              Registra una propiedad por renglón. Las columnas obligatorias están en naranja; las demás son opcionales:
             </p>
             <p className="mt-2 text-[0.92rem] font-semibold leading-relaxed text-navy">Título, sección del sitio, tipo de inmueble, estado y ciudad.</p>
             <div className="mt-auto pt-4">
@@ -330,8 +330,8 @@ export default function ImportarPropiedades({ tipos }: { tipos: TipoPropio[] }) 
             </div>
           </Paso>
 
-          <Paso n={2} titulo="Sube el Excel lleno">
-            <p className="mt-2 text-[0.92rem] leading-relaxed text-ink">Todavía no se guarda nada: primero ves cómo quedó cada una.</p>
+          <Paso n={2} titulo="Sube el archivo completado">
+            <p className="mt-2 text-[0.92rem] leading-relaxed text-ink">El archivo se revisa primero; las propiedades se guardan cuando lo confirmes.</p>
             <Receptor clase={zona} alSoltar={(d) => void abrirExcel(d.files[0])}>
               <button type="button" disabled={leyendo} onClick={() => excelRef.current?.click()} className={`${PRIMARIO} w-full max-w-60`}>
                 {leyendo ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />}
@@ -343,7 +343,7 @@ export default function ImportarPropiedades({ tipos }: { tipos: TipoPropio[] }) 
 
           <Paso n={3} titulo="Agrega las fotos" extra="Opcional">
             <p className="mt-2 text-[0.92rem] leading-relaxed text-ink max-sm:hidden">
-              Una carpeta por propiedad, con el mismo nombre que pusiste en <strong className="text-navy">Clave de fotos</strong>. Se acomodan solas.
+              Una carpeta por propiedad, con el mismo nombre registrado en <strong className="text-navy">Clave de fotos</strong>. Se asignan automáticamente.
             </p>
             <p className="mt-2 text-[0.92rem] leading-relaxed text-ink sm:hidden">
               Desde el celular, agrégalas con el botón Fotos de cada propiedad después de subir el Excel.
@@ -402,15 +402,15 @@ export default function ImportarPropiedades({ tipos }: { tipos: TipoPropio[] }) 
                 </h2>
                 {conError > 0 && (
                   <p className="mt-1 text-[0.95rem] text-ink">
-                    {conError === 1 ? "Falta 1 por corregir" : `Faltan ${conError} por corregir`} en tu Excel. Al volver a subirlo, las que ya guardaste no se duplican.
+                    {conError === 1 ? "Falta 1 por corregir" : `Faltan ${conError} por corregir`} en tu Excel. Al subirlo de nuevo, las propiedades guardadas no se duplican.
                   </p>
                 )}
               </>
             ) : (
               <>
                 <h2 className="text-[1.15rem] font-bold text-navy">Revisa antes de guardar</h2>
-                {conError > 0 && <p className="mt-0.5 text-[0.95rem] text-ink">Lo que está por corregir se cambia en tu Excel y se vuelve a subir. Las demás ya se pueden guardar.</p>}
-                {res.sobrantes > 0 && <p className="mt-1 text-[0.95rem] font-semibold text-red-800">El archivo trae {res.sobrantes} propiedades de más. Súbelas en otro archivo: el máximo es de 300.</p>}
+                {conError > 0 && <p className="mt-0.5 text-[0.95rem] text-ink">Las propiedades por corregir se modifican en el archivo de Excel y se suben de nuevo. Las demás pueden guardarse.</p>}
+                {res.sobrantes > 0 && <p className="mt-1 text-[0.95rem] font-semibold text-red-800">El archivo contiene {res.sobrantes} propiedades adicionales al máximo permitido de 300. Súbelas en otro archivo.</p>}
                 {res.ignoradas.length > 0 && <p className="mt-1 text-[0.95rem] text-ink">Columnas que no se usan: {res.ignoradas.join(", ")}.</p>}
                 {reparto.sinPropiedad.length > 0 && (
                   <p className="mt-1 text-[0.95rem] text-ink">
@@ -485,7 +485,7 @@ export default function ImportarPropiedades({ tipos }: { tipos: TipoPropio[] }) 
                         </p>
                         {datos && <p className="text-[0.9rem] text-ink">{datos}</p>}
                         {f.errores.map((e) => <p key={e} className="mt-0.5 text-[0.92rem] font-semibold text-red-800">{e}</p>)}
-                        {!hecha && f.existe && <p className="mt-0.5 text-[0.92rem] text-ink">Hay una con el mismo título y ciudad. Márcala solo si es otra distinta.</p>}
+                        {!hecha && f.existe && <p className="mt-0.5 text-[0.92rem] text-ink">Existe una propiedad con el mismo título y ciudad. Selecciónala únicamente si se trata de otra.</p>}
                         {!hecha && f.avisos.map((e) => <p key={e} className="mt-0.5 text-[0.92rem] font-semibold text-[#b4541f]">{e}</p>)}
                         {!hecha && f.notas.map((e) => <p key={e} className="mt-0.5 text-[0.9rem] text-ink">{e}</p>)}
                         {a?.texto && <p className={`mt-0.5 text-[0.92rem] font-semibold ${a.estado === "guardando" ? "text-ink" : "text-red-800"}`}>{a.texto}</p>}
@@ -523,7 +523,7 @@ export default function ImportarPropiedades({ tipos }: { tipos: TipoPropio[] }) 
                           <button
                             type="button"
                             disabled={guardando}
-                            aria-label={`Quitar ${x.file.name}`}
+                            aria-label={`Eliminar ${x.file.name}`}
                             onClick={() => setQuitadas((cur) => new Set(cur).add(x.id))}
                             className="absolute right-1 top-1 grid h-8 w-8 cursor-pointer place-items-center rounded-full bg-white text-navy shadow"
                           >
@@ -554,7 +554,7 @@ export default function ImportarPropiedades({ tipos }: { tipos: TipoPropio[] }) 
                 <legend className="sr-only">Cómo se guardan</legend>
                 <label className="inline-flex cursor-pointer items-center gap-2">
                   <input type="radio" name="modo" checked={!publicar} onChange={() => setPublicar(false)} className="h-5 w-5 accent-navy" />
-                  <span><strong>Borrador</strong>, solo las ve el equipo</span>
+                  <span><strong>Borrador</strong>, visibles únicamente para el equipo</span>
                 </label>
                 <label className="inline-flex cursor-pointer items-center gap-2">
                   <input type="radio" name="modo" checked={publicar} onChange={() => setPublicar(true)} className="h-5 w-5 accent-navy" />
@@ -562,7 +562,7 @@ export default function ImportarPropiedades({ tipos }: { tipos: TipoPropio[] }) 
                 </label>
                 {retenidas > 0 && (
                   <p className="w-full text-[0.92rem] font-semibold text-[#b4541f]">
-                    {retenidas === 1 ? "1 cesión no se publica" : `${retenidas} cesiones no se publican`}: quita la dirección del título o guárdala como borrador.
+                    {retenidas === 1 ? "1 cesión no se publica" : `${retenidas} cesiones no se publican`}: elimina la dirección del título o guárdala como borrador.
                   </p>
                 )}
               </fieldset>

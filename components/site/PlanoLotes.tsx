@@ -132,7 +132,7 @@ export default function PlanoLotes({ precioHab = 250, precioCom = 350 }: { preci
         onPointerUp={onUp}
         onPointerCancel={onUp}
         role="application"
-        aria-label="Plano de lotificación de Los Venados. Toca para acercar y elegir un lote."
+        aria-label="Plano de lotificación de Los Venados. Selecciónalo para acercarlo y elegir un lote."
         className="relative aspect-[10550/5600] w-full select-none overflow-hidden rounded-2xl border-2 border-line bg-white"
         style={{ touchAction: v.k > 1 ? "none" : "pan-y", cursor: v.k > 1 ? "grab" : "zoom-in" }}
       >
@@ -179,7 +179,7 @@ export default function PlanoLotes({ precioHab = 250, precioCom = 350 }: { preci
 
         {v.k === 1 && (
           <p className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-lg bg-navy/90 px-3 py-1.5 text-[0.8rem] font-medium text-white">
-            Toca el plano para acercar
+            Selecciona el plano para acercarlo
           </p>
         )}
       </div>
@@ -225,7 +225,7 @@ export default function PlanoLotes({ precioHab = 250, precioCom = 350 }: { preci
           </div>
         ) : (
           <p className="text-[0.95rem] leading-relaxed text-ink">
-            <strong className="text-navy">Acerca el plano y toca un lote</strong> para ver su tamaño, precio y mensualidad. La
+            <strong className="text-navy">Acerca el plano y selecciona un lote</strong> para ver su tamaño, precio y mensualidad. La
             disponibilidad la confirma un asesor.
           </p>
         )}

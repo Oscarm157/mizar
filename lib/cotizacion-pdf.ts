@@ -31,14 +31,14 @@ export const PDF_ORIGINAL: PdfConfig = {
     puntos: [
       { titulo: "Terreno con escritura", texto: "Propiedad privada, no es ejido." },
       { titulo: "Financiamiento directo", texto: "Sin banco y sin revisión de buró." },
-      { titulo: "Mensualidades fijas sin intereses", texto: "Pagas lo mismo cada mes, hasta en 120 meses." },
-      { titulo: "Apartas desde 10% de enganche", texto: "El resto se reparte en el plazo que elijas." },
+      { titulo: "Mensualidades fijas sin intereses", texto: "Pago mensual fijo, hasta en 120 meses." },
+      { titulo: "Apartas desde 10% de enganche", texto: "El saldo se distribuye en el plazo elegido." },
     ],
   },
   plusvalia: {
     activa: true,
     pct: 4,
-    texto: "La plusvalía es lo que sube de valor un terreno con los años. Así se vería el valor de tu lote:",
+    texto: "La plusvalía es el aumento de valor de un terreno con los años. Proyección del valor de tu lote:",
   },
 };
 

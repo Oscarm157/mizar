@@ -81,7 +81,7 @@ export default function EditLayer({ children }: { children: React.ReactNode }) {
             className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[0.82rem] font-semibold text-navy transition-colors hover:bg-brand hover:text-white"
           >
             <Check className="h-3.5 w-3.5" />
-            Listo
+            Finalizar
           </button>
         </div>
       )}

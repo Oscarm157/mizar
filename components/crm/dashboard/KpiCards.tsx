@@ -50,7 +50,7 @@ export function KpiCards({ totals }: { totals: DashboardMetrics["totals"] }) {
       display: "money",
       empty: totals.pipelineValue === 0,
       context:
-        totals.pipelineValue === 0 ? "Sin oportunidades abiertas" : "Etapas abiertas, snapshot actual",
+        totals.pipelineValue === 0 ? "Sin oportunidades abiertas" : "Etapas abiertas a la fecha",
     },
     {
       key: "won",

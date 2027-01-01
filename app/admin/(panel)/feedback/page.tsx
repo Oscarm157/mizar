@@ -49,7 +49,7 @@ export default async function FeedbackPage() {
       <PageHeader
         eyebrow="Sitio público"
         title="Comentarios del sitio"
-        description="Crea un enlace para que un cliente comente directo sobre el sitio en vivo. Aquí llegan sus notas con la página y la parte exacta a la que se refieren."
+        description="Crea un enlace para que un cliente comente directo sobre el sitio en vivo. Cada nota indica la página y la sección a la que se refiere."
       />
       <FeedbackBoard
         links={links.map((l) => ({ ...l, createdAt: l.createdAt ? l.createdAt.toISOString() : null }))}
