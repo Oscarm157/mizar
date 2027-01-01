@@ -127,7 +127,7 @@ export function fmtDiaMes(d: Date | string | null | undefined): string {
 }
 
 /** Cuándo toca una tarea, con palabras: "Hoy a las 6:00 p.m.", "Venció hace 2 días". */
-export function fmtVence(d: Date | string): string {
+export function fmtVence(d: Date | string, corto = false): string {
   const f = new Date(d);
   const ahora = new Date();
   const p = mxParts(f);
@@ -137,14 +137,16 @@ export function fmtVence(d: Date | string): string {
   const h12 = p.hour % 12 || 12;
   // Espacio duro para que la hora no se parta en dos renglones.
   const reloj = `${h12}:${String(p.minute).padStart(2, "0")}\u00a0${p.hour < 12 ? "a.m." : "p.m."}`;
-  const hora = `${h12 === 1 ? "a la" : "a las"} ${reloj}`;
+  const hora = corto ? reloj : `${h12 === 1 ? "a la" : "a las"} ${reloj}`;
+  const sep = corto ? ", " : " ";
   if (f.getTime() < ahora.getTime()) {
+    if (corto && faltan !== -1) return faltan === 0 ? "Venció hoy" : `Venció el ${fmtDiaMes(f)}`;
     if (faltan === 0) return `Venció hoy, ${reloj}`;
     return faltan === -1 ? "Venció ayer" : `Venció hace ${-faltan} días`;
   }
-  if (faltan === 0) return `Hoy ${hora}`;
-  if (faltan === 1) return `Mañana ${hora}`;
-  if (faltan < 7) return `${DIAS[new Date(dia).getUTCDay()]} ${hora}`;
+  if (faltan === 0) return `Hoy${sep}${hora}`;
+  if (faltan === 1) return `Mañana${sep}${hora}`;
+  if (faltan < 7) return `${DIAS[new Date(dia).getUTCDay()]}${sep}${hora}`;
   // El año solo hace falta si la fecha está lejos.
-  return `El ${faltan < 300 ? fmtDiaMes(f).replace(/ \d{4}$/, "") : fmtDiaMes(f)} ${hora}`;
+  return `${corto ? "" : "El "}${faltan < 300 ? fmtDiaMes(f).replace(/ \d{4}$/, "") : fmtDiaMes(f)}${sep}${hora}`;
 }

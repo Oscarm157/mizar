@@ -52,6 +52,7 @@ export default async function KanbanPage() {
             accion: t.type === "tarea_pendiente" && t.note ? t.note : ACTIVITY_TYPE_LABELS[t.type].toLowerCase(),
             nota: t.note,
             cuando: fmtVence(t.dueAt),
+            corto: fmtVence(t.dueAt, true),
             estado: dueState(t.dueAt),
           }
         : null,

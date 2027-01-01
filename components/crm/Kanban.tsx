@@ -24,7 +24,7 @@ export type KanbanLead = {
   creado: string;
   cerrado: string | null;
   editable: boolean;
-  tarea: { accion: string; nota: string | null; cuando: string; estado: "vencida" | "hoy" | "proxima" } | null;
+  tarea: { accion: string; nota: string | null; cuando: string; corto: string; estado: "vencida" | "hoy" | "proxima" } | null;
 };
 type Asesor = { id: string; name: string };
 type Cambio = { id: string } & Partial<Pick<KanbanLead, "status" | "assignedTo" | "ownerName">>;
@@ -35,54 +35,72 @@ const plano = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\
 const campo = "h-11 rounded-lg border-2 border-line bg-white text-[16px] text-navy outline-none focus:border-navy lg:text-[14px]";
 const boton = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 px-3 text-[14px] font-semibold transition-colors";
 
-function Tarea({ lead, completa = false }: { lead: KanbanLead; completa?: boolean }) {
+/** Tarea y fecha límite en un mismo fondo suave: azul si falta, naranja si es hoy, rojo si venció. */
+const FONDO = {
+  vencida: { caja: "bg-[#fde3e8]", fecha: "font-semibold text-[#b01037]" },
+  hoy: { caja: "bg-[#fdebdc]", fecha: "font-semibold text-[#9a3f0b]" },
+  otra: { caja: "bg-[#e6ecf7]", fecha: "font-medium text-navy" },
+};
+const tono = (estado: string) => (estado === "vencida" || estado === "hoy" ? FONDO[estado] : FONDO.otra);
+
+/** En el panel: la tarea completa, con su nota. */
+function Tarea({ lead }: { lead: KanbanLead }) {
   const t = lead.tarea;
-  // Un lead cerrado muestra su cierre; si le quedó una tarea, se ve en el panel.
-  if (!t || (cerrada(lead.status) && !completa)) {
-    return (
-      <>
-        <span className={`block truncate ${cerrada(lead.status) ? "font-semibold text-navy" : ""}`}>
-          {cerrada(lead.status) ? STATUS_LABELS[lead.status] : "Sin tarea programada"}
-        </span>
-        {cerrada(lead.status) && lead.cerrado && <span className="block leading-6">Se cerró el {lead.cerrado}</span>}
-      </>
-    );
+  if (!t) {
+    return cerrada(lead.status) && lead.cerrado ? <>Se cerró el {lead.cerrado}</> : <>Sin tarea programada</>;
   }
-  // Tarea y fecha límite en un mismo fondo suave: azul si falta, naranja si es hoy, rojo si venció.
-  const fondo = t.estado === "vencida" ? "bg-[#fde3e8]" : t.estado === "hoy" ? "bg-[#fdebdc]" : "bg-[#e6ecf7]";
   return (
-    <span className={`-mx-1.5 block rounded-lg px-1.5 py-1 leading-[22px] ${fondo}`}>
-      <span className={`block font-semibold text-navy ${completa ? "" : "truncate"}`}>Tarea: {t.accion}</span>
-      {completa && t.nota && t.nota !== t.accion && <span className="block">{t.nota}</span>}
-      <span
-        className={
-          t.estado === "vencida"
-            ? "block truncate font-semibold text-[#b01037]"
-            : `block truncate ${t.estado === "hoy" ? "font-semibold text-[#9a3f0b]" : "font-medium text-navy"}`
-        }
-      >
-        {t.cuando}
-      </span>
+    <span className={`-mx-1.5 block rounded-lg px-1.5 py-1 leading-[22px] ${tono(t.estado).caja}`}>
+      <span className="block font-semibold text-navy">Tarea: {t.accion}</span>
+      {t.nota && t.nota !== t.accion && <span className="block">{t.nota}</span>}
+      <span className={`block ${tono(t.estado).fecha}`}>{t.cuando}</span>
     </span>
   );
 }
 
-/** Contenido de la tarjeta: cuatro bloques de altura fija para que todas midan lo mismo. */
+/**
+ * En la tarjeta: la franja siempre va llena. Si la columna es ancha, tarea y fecha caben en un renglón;
+ * si es angosta, van en dos. La altura no cambia de una tarjeta a otra.
+ */
+function Franja({ lead }: { lead: KanbanLead }) {
+  // Un lead cerrado muestra su cierre; si le quedó una tarea, se ve en el panel.
+  const cerro = cerrada(lead.status);
+  const t = cerro ? null : lead.tarea;
+  const caja = t ? tono(t.estado).caja : "bg-surface";
+  return (
+    <span className={`-mx-1.5 mt-1.5 flex h-[52px] flex-col justify-center rounded-lg px-1.5 text-[14px] leading-[22px] @[290px]:h-8 @[290px]:flex-row @[290px]:items-center @[290px]:justify-between @[290px]:gap-2 ${caja}`}>
+      {t ? (
+        <>
+          <span className="min-w-0 truncate font-semibold text-navy">Tarea: {t.accion}</span>
+          <span className={`truncate @[290px]:hidden ${tono(t.estado).fecha}`}>{t.cuando}</span>
+          <span className={`hidden shrink-0 @[290px]:block ${tono(t.estado).fecha}`}>{t.corto}</span>
+        </>
+      ) : cerro ? (
+        <>
+          <span className="font-semibold text-navy">{STATUS_LABELS[lead.status]}</span>
+          {lead.cerrado && <span className="truncate">Se cerró el {lead.cerrado}</span>}
+        </>
+      ) : (
+        <span>Sin tarea programada</span>
+      )}
+    </span>
+  );
+}
+
+/** Contenido de la tarjeta: bloques de altura fija para que todas midan lo mismo. */
 function Tarjeta({ lead }: { lead: KanbanLead }) {
   return (
-    <>
+    <span className="@container block">
       <span className="block truncate text-[15.5px] font-semibold leading-5 text-navy">{lead.name}</span>
       <span className="block h-5 truncate text-[14px] leading-5">{lead.busca ?? "Sin propiedad definida"}</span>
-      <span className="mt-1.5 block h-[52px] text-[14px] leading-[22px]">
-        <Tarea lead={lead} />
-      </span>
+      <Franja lead={lead} />
       <span className="mt-1.5 flex justify-between gap-2 text-[14px] leading-5">
         <span className="shrink-0">Creado el {lead.creado}</span>
         <span className="truncate font-semibold text-navy" title={lead.ownerName ?? undefined}>
           {lead.ownerName?.split(" ")[0] ?? "Sin asignar"}
         </span>
       </span>
-    </>
+    </span>
   );
 }
 
@@ -179,7 +197,7 @@ function Panel({
           )}
 
           <div className="mt-4 text-[15px]">
-            <Tarea lead={lead} completa />
+            <Tarea lead={lead} />
           </div>
 
           <h3 className={titulo}>Etapa</h3>
@@ -504,29 +522,31 @@ export function Kanban({
                       type="button"
                       onClick={() => setAbierta(s)}
                       aria-label={`Abrir ${STATUS_LABELS[s]}: ${lista.length}`}
-                      style={destino ? { background: color, borderColor: color, color: "#fff" } : undefined}
-                      className="hidden flex-1 flex-col items-center gap-3 rounded-xl border-2 border-line bg-white pb-3.5 pt-1 text-[15px] font-semibold text-navy transition-colors hover:border-navy lg:flex"
+                      style={destino ? { background: color, borderColor: color } : undefined}
+                      className="hidden flex-1 flex-col overflow-hidden rounded-xl border-2 border-line bg-white transition-colors hover:border-navy lg:flex"
                     >
-                      <span className="grid h-7 w-8 place-items-center rounded-md bg-navy text-white">
+                      <span style={{ background: color }} className="flex w-full flex-col items-center gap-3 pb-3.5 pt-1 text-[15px] font-semibold text-white">
+                      <span style={{ color }} className="grid h-7 w-8 place-items-center rounded-md bg-white">
                         <ChevronsLeft className="size-5" strokeWidth={2.4} />
                       </span>
                       <span className="rotate-180 [writing-mode:vertical-rl]">{STATUS_LABELS[s]}</span>
                       <span className="tabular-nums">{lista.length}</span>
+                      </span>
                     </button>
                   ) : (
-                    <h2 style={{ borderColor: color }} className="hidden h-9 shrink-0 items-center gap-2 border-b-4 px-1 text-[15.5px] font-semibold text-navy lg:flex">
+                    <h2 style={{ background: color }} className={`hidden h-10 shrink-0 items-center gap-2 rounded-xl pl-3.5 text-[15.5px] font-semibold text-white lg:flex ${cerrada(s) ? "pr-1.5" : "pr-3.5"}`}>
                       {STATUS_LABELS[s]}
-                      <span className="ml-auto tabular-nums text-ink">{lista.length}</span>
+                      <span className="ml-auto tabular-nums">{lista.length}</span>
                       {cerrada(s) && (
-                        <button type="button" onClick={() => setAbierta(null)} aria-label={`Contraer ${STATUS_LABELS[s]}`} title={`Contraer ${STATUS_LABELS[s]}`} className="grid h-7 w-8 place-items-center rounded-md bg-navy text-white transition-colors hover:bg-[#0a2f7a]">
+                        <button type="button" onClick={() => setAbierta(null)} aria-label={`Contraer ${STATUS_LABELS[s]}`} title={`Contraer ${STATUS_LABELS[s]}`} style={{ color }} className="grid h-7 w-8 place-items-center rounded-lg bg-white">
                           <ChevronsRight className="size-5" strokeWidth={2.4} />
                         </button>
                       )}
                     </h2>
                   )}
                   <ul
-                    style={destino && !riel ? { background: `${color}1f` } : undefined}
-                    className={`space-y-2 pb-5 pt-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:rounded-b-xl lg:pb-4 lg:pt-2 lg:[scrollbar-width:none] ${riel ? "lg:hidden" : ""}`}
+                    style={destino && !riel ? { background: `${color}26` } : undefined}
+                    className={`space-y-2 pb-5 pt-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:rounded-xl lg:pb-4 lg:pt-2 lg:[scrollbar-width:none] ${riel ? "lg:hidden" : ""}`}
                   >
                     {lista.map((l) => (
                       <li key={l.id}>

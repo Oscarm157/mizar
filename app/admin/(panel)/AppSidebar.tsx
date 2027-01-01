@@ -126,6 +126,16 @@ export function AppSidebar({
         >
           <X className="h-5 w-5" />
         </button>
+        {/* A un clic; también está en "Más opciones" con su nombre. */}
+        <button
+          type="button"
+          onClick={() => alternar(true)}
+          title="Ocultar menú"
+          aria-label="Ocultar menú"
+          className="-mr-2 hidden h-10 w-10 place-items-center rounded-lg bg-white/10 text-white transition-colors hover:bg-white/20 lg:grid"
+        >
+          <PanelLeftClose className="h-[22px] w-[22px]" strokeWidth={1.9} />
+        </button>
       </div>
 
       <nav aria-label="Secciones del CRM" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2.5 py-2">
