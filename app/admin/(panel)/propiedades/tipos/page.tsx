@@ -19,7 +19,7 @@ export default async function Tipos() {
 
   return (
     <main className="container-v py-6">
-      <PageHeader title="Tipos de propiedad" description="Agrega los que necesites. Aparecen al capturar una propiedad, en la plantilla de Excel y, cuando haya una publicada, en el buscador del sitio." />
+      <PageHeader title="Tipos de propiedad" description="Indican qué es cada propiedad: casa, departamento, terreno. Se eligen al registrarla y sirven para buscar en el sitio." />
       <TiposPropiedad inicial={tipos} usos={usos} />
     </main>
   );

@@ -89,11 +89,11 @@ export default function Cotizador({ asesor: asesorSesion, pdf, esAdmin }: { ases
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
               <span className={campo}>Cliente (opcional)</span>
-              <input className="vt-input h-11" value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Nombre del cliente" />
+              <input className="vt-input h-11" value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Ej.: Juan Pérez" />
             </label>
             <label className="block">
               <span className={campo}>Asesor que cotiza</span>
-              <input className="vt-input h-11" value={asesor} onChange={(e) => setAsesor(e.target.value)} placeholder="Nombre del asesor" />
+              <input className="vt-input h-11" value={asesor} onChange={(e) => setAsesor(e.target.value)} placeholder="Ej.: Ana López" />
             </label>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">

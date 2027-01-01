@@ -402,7 +402,7 @@ export default function BlogContent({ articles }: { articles: ArticleRow[] }) {
                       required
                       name="correo"
                       type="email"
-                      placeholder="tu@correo.com"
+                      placeholder="Ej.: tu@correo.com"
                       className="w-full rounded-lg border border-white/15 bg-white/10 px-4 py-3 text-[0.92rem] text-white outline-none placeholder:text-white/50 focus:border-brand"
                     />
                     <button

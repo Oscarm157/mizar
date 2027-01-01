@@ -182,7 +182,7 @@ export function LeadDetailsForm({
                 name="valueAmount"
                 inputMode="numeric"
                 defaultValue={lead.valueAmount != null ? String(lead.valueAmount) : ""}
-                placeholder="$ 0"
+                placeholder="Ej.: 500000"
                 className={`${inputCls} tabular-nums`}
               />
             </div>

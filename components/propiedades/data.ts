@@ -95,11 +95,11 @@ export const TIPOS: { value: TipoInmueble; label: string }[] = [
 /** Tipo creado por el equipo en Propiedades, Tipos de propiedad. */
 export type TipoPropio = { value: TipoInmueble; label: string };
 
-export const CLASES_TIPO: { value: ClaseTipo; label: string; datos: string; ejemplo: string }[] = [
-  { value: "vivienda", label: "Vivienda", datos: "Recámaras, baños, construcción y estacionamientos.", ejemplo: "Villa, penthouse" },
-  { value: "hospedaje", label: "Hospedaje", datos: "Habitaciones, baños, construcción y estacionamientos.", ejemplo: "Hostal, cabañas" },
-  { value: "comercial", label: "Comercial", datos: "Construcción y estacionamientos.", ejemplo: "Bodega, oficina" },
-  { value: "suelo", label: "Terreno", datos: "Desarrollo, manzana y lote.", ejemplo: "Rancho, parcela" },
+export const CLASES_TIPO: { value: ClaseTipo; label: string; como: string; ejemplo: string; datos: string[] }[] = [
+  { value: "vivienda", label: "Vivienda", como: "Para vivir, como una casa", ejemplo: "villa, penthouse, dúplex", datos: ["recámaras", "baños", "m² de construcción", "estacionamientos", "m² de terreno"] },
+  { value: "hospedaje", label: "Hospedaje", como: "Para recibir huéspedes, como un hotel", ejemplo: "hostal, cabañas, motel", datos: ["habitaciones", "baños", "m² de construcción", "estacionamientos", "m² de terreno"] },
+  { value: "comercial", label: "Comercial", como: "Para negocio, como un local", ejemplo: "bodega, oficina, plaza", datos: ["m² de construcción", "estacionamientos", "m² de terreno"] },
+  { value: "suelo", label: "Terreno", como: "Solo el terreno, sin construcción", ejemplo: "rancho, parcela, huerto", datos: ["m² de terreno", "desarrollo", "manzana", "lote"] },
 ];
 
 const CLASE_BASE: Record<string, ClaseTipo> = {

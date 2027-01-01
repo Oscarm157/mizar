@@ -46,7 +46,7 @@ export default async function Recuperar({ searchParams }: { searchParams: Promis
         <label htmlFor="email" className={labelClass}>
           Correo
         </label>
-        <input id="email" name="email" type="email" required autoFocus autoComplete="username" placeholder="nombre@correo.com" className={inputClass} />
+        <input id="email" name="email" type="email" required autoFocus autoComplete="username" placeholder="Ej.: nombre@correo.com" className={inputClass} />
         {error && (
           <p role="alert" className="mt-2.5 text-[0.88rem] text-red-700">
             Escribe un correo válido.

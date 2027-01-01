@@ -233,7 +233,7 @@ function EstadoCard({
             rows={2}
             value={draft.intro ?? ""}
             onChange={(ev) => setDraft({ ...draft, intro: ev.target.value })}
-            placeholder={`Propiedades en ${draft.name}…`}
+            placeholder={`Ej.: Casas y terrenos disponibles en ${draft.name}.`}
             className="mt-1 w-full resize-y rounded-lg border-2 border-line bg-surface px-3 py-2 text-[0.85rem] text-navy outline-none focus:border-brand focus:bg-white"
           />
         </label>

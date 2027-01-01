@@ -54,7 +54,7 @@ export function NewLeadModal() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               className={inputCls}
-              placeholder="Nombre completo"
+              placeholder="Ej.: Ana López"
             />
           </div>
           <div>
@@ -68,7 +68,7 @@ export function NewLeadModal() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className={inputCls}
-              placeholder="nombre@empresa.com"
+              placeholder="Ej.: nombre@correo.com"
             />
           </div>
           <div>
@@ -81,7 +81,7 @@ export function NewLeadModal() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className={inputCls}
-              placeholder="+52 33 0000 0000"
+              placeholder="Ej.: 664 123 4567"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -109,7 +109,7 @@ export function NewLeadModal() {
                 <label className={labelCls} htmlFor="nl-lona">
                   Número de lona
                 </label>
-                <input id="nl-lona" name="lona" className={inputCls} placeholder="07" />
+                <input id="nl-lona" name="lona" className={inputCls} placeholder="Ej.: 07" />
               </div>
             ) : (
               <div>

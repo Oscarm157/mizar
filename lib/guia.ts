@@ -117,7 +117,7 @@ export const GUIA: GuiaTema[] = [
       { titulo: "Avanza por secciones", texto: "Toca una para ir directo a ella. El punto cambia de color cuando la sección está completa." },
       { titulo: "Pon el título", texto: "Es el nombre que verá el cliente. En cesiones de derechos no incluyas la dirección exacta." },
       { titulo: "Elige en qué pestaña aparece", texto: "Entregas inmediatas, Desarrollos, Terrenos, Compra-venta o Cesiones de derechos." },
-      { titulo: "Sube las fotos", texto: "Arrástralas o haz clic. La primera será la portada." },
+      { titulo: "Sube las fotos", texto: "Arrástralas o haz clic. La primera será la portada. Para cambiarla, haz clic en una foto: se abre en grande y ahí pulsas Elegir como portada." },
       { titulo: "Guarda o publica", texto: "Un borrador solo lo ve el equipo. Al publicar aparece en el sitio. Los botones se activan cuando están los datos obligatorios; arriba se indica cuáles faltan." },
     ],
   },

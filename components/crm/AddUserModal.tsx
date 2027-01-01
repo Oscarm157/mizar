@@ -193,15 +193,15 @@ export function AddUserModal() {
           >
             <div>
               <label className={labelCls} htmlFor="u-name">Nombre</label>
-              <input id="u-name" name="name" required autoFocus className={inputCls} placeholder="Nombre completo" />
+              <input id="u-name" name="name" required autoFocus className={inputCls} placeholder="Ej.: Ana López" />
             </div>
             <div>
               <label className={labelCls} htmlFor="u-email">Correo</label>
-              <input id="u-email" name="email" type="email" required className={inputCls} placeholder="nombre@mizar.mx" />
+              <input id="u-email" name="email" type="email" required className={inputCls} placeholder="Ej.: nombre@mizar.mx" />
             </div>
             <div>
               <label className={labelCls} htmlFor="u-phone">WhatsApp (opcional)</label>
-              <input id="u-phone" name="phone" type="tel" inputMode="tel" className={inputCls} placeholder="664 123 4567" />
+              <input id="u-phone" name="phone" type="tel" inputMode="tel" className={inputCls} placeholder="Ej.: 664 123 4567" />
               <p className="mt-1 text-[0.78rem] text-ink">Se muestra en las propiedades donde sea el asesor.</p>
             </div>
             <p className="rounded-lg border-2 border-line bg-surface px-3 py-2 text-[0.8rem] text-ink">

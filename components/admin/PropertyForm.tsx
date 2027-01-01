@@ -81,7 +81,7 @@ function Field({
           type={type}
           inputMode={type === "number" ? "decimal" : undefined}
           min={type === "number" ? 0 : undefined}
-          className={`${inputClass} ${suffix ? "pr-14" : ""}`}
+          className={`${inputClass} ${suffix ? (suffix.length > 2 ? "pr-14" : "pr-9") : ""}`}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
@@ -292,10 +292,10 @@ export default function PropertyForm({
                 label="Título"
                 value={draft.title}
                 onChange={(v) => set({ title: v })}
-                placeholder="Ej. Lote residencial en Los Venados"
+                placeholder="Ej.: Lote residencial en Los Venados"
               />
               <div>
-                <span className={labelClass}>¿En qué pestaña aparece?</span>
+                <span className={labelClass}>Pestaña del sitio donde aparece</span>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
                   {CATEGORIAS.map((c) => {
                     const active = draft.categoria === c.value;
@@ -330,7 +330,7 @@ export default function PropertyForm({
                     </option>
                   ))}
                 </Select>
-                <p className="mt-1.5 text-[14px] text-ink">¿Falta uno? Guarda primero esta propiedad y agrégalo en Propiedades, Tipos de propiedad.</p>
+                <p className="mt-1.5 text-[14px] text-ink">Si el tipo no está en la lista, guarda esta propiedad y agrégalo en Propiedades, Tipos de propiedad.</p>
               </div>
             </div>
           </AccordionSection>
@@ -353,12 +353,12 @@ export default function PropertyForm({
                   ))}
                 </Select>
               </div>
-              <Field label="Ciudad" value={draft.city} onChange={(v) => set({ city: v })} placeholder="Ej. Tijuana" />
+              <Field label="Ciudad" value={draft.city} onChange={(v) => set({ city: v })} placeholder="Ej.: Tijuana" />
               <Field
                 label="Colonia o zona (opcional)"
                 value={draft.zona}
                 onChange={(v) => set({ zona: v })}
-                placeholder="Ej. Rancho Casián"
+                placeholder="Ej.: Rancho Casián"
               />
               <div>
                 <label className={labelClass} htmlFor="pf-mapmode">
@@ -400,7 +400,7 @@ export default function PropertyForm({
                     onChange={(v) => set({ mapUrl: v })}
                     placeholder={
                       (draft.mapMode || defaultMapMode(draft.categoria)) === "zona"
-                        ? "Ej. 25.7905, -108.9859"
+                        ? "Ej.: 25.7905, -108.9859"
                         : "Si se deja vacío se usa colonia y ciudad"
                     }
                   />
@@ -418,24 +418,24 @@ export default function PropertyForm({
           {/* 3. Medidas */}
           <AccordionSection title="Medidas" step={3} complete={complete.medidas} open={open.has(3)} onToggle={() => toggle(3)}>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              <Field label="Terreno" type="number" suffix="m²" value={draft.terrenoM2} onChange={(v) => set({ terrenoM2: v })} placeholder="160" />
+              <Field label="Terreno" type="number" suffix="m²" value={draft.terrenoM2} onChange={(v) => set({ terrenoM2: v })} placeholder="Ej.: 160" />
               {g.construccion && (
-                <Field label="Construcción" type="number" suffix="m²" value={draft.construccionM2} onChange={(v) => set({ construccionM2: v })} placeholder="90" />
+                <Field label="Construcción" type="number" suffix="m²" value={draft.construccionM2} onChange={(v) => set({ construccionM2: v })} placeholder="Ej.: 90" />
               )}
               {g.recamaras && (
                 <>
-                  <Field label={cuartosLabel(draft.tipo).largo} type="number" value={draft.recamaras} onChange={(v) => set({ recamaras: v })} />
-                  <Field label="Baños" value={draft.banos} onChange={(v) => set({ banos: v })} placeholder="2.5" />
+                  <Field label={cuartosLabel(draft.tipo).largo} type="number" value={draft.recamaras} onChange={(v) => set({ recamaras: v })} placeholder="Ej.: 3" />
+                  <Field label="Baños" value={draft.banos} onChange={(v) => set({ banos: v })} placeholder="Ej.: 2.5" />
                 </>
               )}
               {g.construccion && (
-                <Field label="Estacionamientos" type="number" value={draft.estacionamientos} onChange={(v) => set({ estacionamientos: v })} />
+                <Field label="Estacionamientos" type="number" value={draft.estacionamientos} onChange={(v) => set({ estacionamientos: v })} placeholder="Ej.: 2" />
               )}
               {g.lotificacion && (
                 <>
-                  <Field label="Desarrollo" value={draft.desarrollo} onChange={(v) => set({ desarrollo: v })} placeholder="Los Venados" />
-                  <Field label="Manzana" value={draft.manzana} onChange={(v) => set({ manzana: v })} placeholder="1" />
-                  <Field label="Lote" value={draft.lote} onChange={(v) => set({ lote: v })} placeholder="12" />
+                  <Field label="Desarrollo" value={draft.desarrollo} onChange={(v) => set({ desarrollo: v })} placeholder="Ej.: Los Venados" />
+                  <Field label="Manzana" value={draft.manzana} onChange={(v) => set({ manzana: v })} placeholder="Ej.: 1" />
+                  <Field label="Lote" value={draft.lote} onChange={(v) => set({ lote: v })} placeholder="Ej.: 12" />
                 </>
               )}
             </div>
@@ -469,6 +469,7 @@ export default function PropertyForm({
                   suffix={draft.moneda}
                   value={draft.precio}
                   onChange={(v) => set({ precio: v })}
+                  placeholder="Ej.: 1450000"
                   hint="Déjalo vacío si se calcula por m²."
                 />
                 {(g.lotificacion || draft.precioM2) && (
@@ -478,6 +479,7 @@ export default function PropertyForm({
                     suffix={draft.moneda}
                     value={draft.precioM2}
                     onChange={(v) => set({ precioM2: v })}
+                    placeholder="Ej.: 4500"
                     hint="Total = m² del terreno × precio por m²."
                   />
                 )}
@@ -489,6 +491,7 @@ export default function PropertyForm({
                       suffix={draft.moneda}
                       value={draft.valorEstimado}
                       onChange={(v) => set({ valorEstimado: v })}
+                      placeholder="Ej.: 1800000"
                       hint="Se muestra tachado junto al precio."
                     />
                     <Field
@@ -497,8 +500,8 @@ export default function PropertyForm({
                       suffix="%"
                       value={draft.descuentoPct}
                       onChange={(v) => set({ descuentoPct: v })}
-                      placeholder={sugDesc ? String(sugDesc) : ""}
-                      hint={sugDesc ? `Calculado: ${sugDesc}%. Déjalo vacío para usarlo.` : undefined}
+                      placeholder={sugDesc ? `Calculado: ${sugDesc}` : ""}
+                      hint={sugDesc ? "Déjalo vacío para usar el calculado." : undefined}
                     />
                   </>
                 )}
@@ -511,15 +514,15 @@ export default function PropertyForm({
               />
               {draft.financiamiento && (
                 <div className="grid gap-5 sm:grid-cols-3">
-                  <Field label="Enganche" type="number" suffix="%" value={draft.enganchePct} onChange={(v) => set({ enganchePct: v })} />
-                  <Field label="Plazo" type="number" suffix="meses" value={draft.plazoMeses} onChange={(v) => set({ plazoMeses: v })} />
+                  <Field label="Enganche" type="number" suffix="%" value={draft.enganchePct} onChange={(v) => set({ enganchePct: v })} placeholder="Ej.: 10" />
+                  <Field label="Plazo" type="number" suffix="meses" value={draft.plazoMeses} onChange={(v) => set({ plazoMeses: v })} placeholder="Ej.: 120" />
                   <Field
                     label="Plusvalía anual"
                     type="number"
                     suffix="%"
                     value={draft.plusvaliaPct}
                     onChange={(v) => set({ plusvaliaPct: v })}
-                    placeholder="8"
+                    placeholder="Ej.: 8"
                     hint="Solo para la proyección."
                   />
                 </div>
@@ -569,7 +572,7 @@ export default function PropertyForm({
                 />
               </div>
               <div>
-                <label className={labelClass}>Bullets (lo que incluye)</label>
+                <label className={labelClass}>Características (lo que incluye)</label>
                 <div className="mt-1.5 flex gap-2">
                   <input
                     className={inputClass.replace("mt-1.5 ", "")}
@@ -581,7 +584,7 @@ export default function PropertyForm({
                         addFeature();
                       }
                     }}
-                    placeholder="Ej. Escrituras en orden"
+                    placeholder="Ej.: Escrituras en orden"
                   />
                   <button
                     type="button"
@@ -617,7 +620,7 @@ export default function PropertyForm({
                 type="url"
                 value={draft.videoUrl}
                 onChange={(v) => set({ videoUrl: v })}
-                placeholder="https://youtu.be/..."
+                placeholder="Ej.: https://youtu.be/..."
               />
               <div>
                 <label className={labelClass}>Ficha o plano (PDF)</label>

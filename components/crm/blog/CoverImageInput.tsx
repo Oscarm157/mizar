@@ -157,7 +157,7 @@ export function CoverImageInput({ defaultUrl = "", defaultPathname = "" }: Props
               type="url"
               value={url}
               onChange={(e) => { setUrl(e.target.value); setPathname(""); }}
-              placeholder="https://…"
+              placeholder="Ej.: https://…"
               className="vt-input"
             />
           </motion.div>

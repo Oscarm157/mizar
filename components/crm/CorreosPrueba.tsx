@@ -129,7 +129,7 @@ export function CorreosPrueba({ correos, inicial, destino, reglas }: { correos: 
                 setPara(e.target.value);
                 setMsg(null);
               }}
-              placeholder="nombre@gmail.com"
+              placeholder="Ej.: nombre@gmail.com"
               className="mt-1.5 h-11 w-full rounded-lg border-2 border-line bg-white px-3 text-[16px] text-navy outline-none focus:border-navy"
             />
             <button type="submit" disabled={pending || !para.trim()} className="btn-primary mt-3 w-full whitespace-nowrap px-3 disabled:opacity-60">

@@ -3,7 +3,8 @@
 import { reducirFoto } from "@/lib/reducir-foto";
 import { useEffect, useRef, useState, useLayoutEffect } from "react";
 import Image from "next/image";
-import { UploadCloud, Star, X, GripVertical, Loader2 } from "lucide-react";
+import { UploadCloud, Star, X, GripVertical, Loader2, Maximize2 } from "lucide-react";
+import VisorFotos from "./VisorFotos";
 import type { DraftPhoto } from "./propertyDraft";
 
 type Props = {
@@ -22,6 +23,7 @@ function genId() {
 export default function PhotoUploader({ photos, onChange }: Props) {
   const [dragOver, setDragOver] = useState(false);
   const [uploading, setUploading] = useState<Set<string>>(new Set());
+  const [viendo, setViendo] = useState<string | null>(null);
   const dragIndex = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -140,7 +142,7 @@ export default function PhotoUploader({ photos, onChange }: Props) {
         <p className="text-[0.9rem] font-semibold text-navy">
           Arrastra fotos aquí o haz clic para subir
         </p>
-        <p className="text-[0.78rem] text-ink">JPG o PNG. La primera será la portada.</p>
+        <p className="text-[0.78rem] text-ink">JPG o PNG. La primera será la portada; después puedes elegir otra.</p>
         <input
           ref={inputRef}
           type="file"
@@ -168,9 +170,26 @@ export default function PhotoUploader({ photos, onChange }: Props) {
                 className="group relative overflow-hidden rounded-lg border-2 border-line bg-white"
               >
                 <div className="relative aspect-[4/3]">
-                  <Image src={p.src} alt={p.caption || "Foto"} fill sizes="200px" className="object-cover" unoptimized />
+                  {/* No es <button> para que la foto se pueda seguir arrastrando en todos los navegadores. */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Ver en grande la foto ${i + 1}`}
+                    onClick={() => setViendo(p.id)}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter" && e.key !== " ") return;
+                      e.preventDefault();
+                      setViendo(p.id);
+                    }}
+                    className="absolute inset-0 cursor-zoom-in"
+                  >
+                    <Image src={p.src} alt={p.caption || "Foto"} fill sizes="200px" className="object-cover" unoptimized />
+                    <span className="absolute bottom-1.5 right-1.5 inline-flex h-7 items-center gap-1.5 rounded-md bg-white/90 px-2 text-[0.75rem] font-semibold text-navy">
+                      <Maximize2 className="h-3.5 w-3.5" /> Ver
+                    </span>
+                  </div>
                   {p.isCover && (
-                    <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-brand px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider text-white">
+                    <span className="pointer-events-none absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-brand px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider text-white">
                       <Star className="h-3 w-3 fill-current" />
                       Portada
                     </span>
@@ -207,13 +226,17 @@ export default function PhotoUploader({ photos, onChange }: Props) {
                 <input
                   value={p.caption}
                   onChange={(e) => setCaption(p.id, e.target.value)}
-                  placeholder="Título de la foto"
-                  className="w-full border-t border-line bg-white px-2.5 py-2 text-[0.78rem] text-navy outline-none placeholder:text-ink/40 focus:bg-surface"
+                  aria-label={`Título de la foto ${i + 1}`}
+                  placeholder="Título. Ej.: Fachada"
+                  className="w-full border-t border-line bg-white px-2.5 py-2 text-[0.78rem] text-navy text-ellipsis outline-none placeholder:text-ink/40 focus:bg-surface"
                 />
               </li>
             );
           })}
         </ul>
+      )}
+      {viendo && photos.some((p) => p.id === viendo) && (
+        <VisorFotos photos={photos} actual={viendo} onVer={setViendo} onPortada={setCover} onCerrar={() => setViendo(null)} />
       )}
     </div>
   );

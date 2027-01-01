@@ -32,7 +32,7 @@ const TEMAS = [
     p.locator('article button[title*="TOP"]').first(), p.locator('article a[title="Ver en el sitio"]').first(),
     p.locator('button:has-text("Agregar propiedad"), a:has-text("Agregar propiedad")').first()]],
   ["nueva", "/admin/propiedades/nueva", null, { ...PANEL, height: 940 }, (p) => [
-    [p.locator('nav button:has-text("Básicos")'), p.locator('nav button:has-text("Visibilidad")')], p.locator('input[placeholder^="Ej. Lote"]'),
+    [p.locator('nav button:has-text("Básicos")'), p.locator('nav button:has-text("Visibilidad")')], p.locator('input[placeholder^="Ej.: Lote"]'),
     [p.locator('button:has-text("Entregas inmediatas")').first(), p.locator('button:has-text("Lotes urbanizados")').first(), p.locator('button:has-text("Cesiones de derechos")').first()],
     p.locator(':text("Arrastra fotos aquí")').locator("xpath=.."),
     [p.locator('button:has-text("Guardar borrador")'), p.locator('button:has-text("Publicar")')]]],
@@ -47,7 +47,7 @@ const TEMAS = [
     [p.locator('h2:has-text("Revisa antes")'), p.locator("ul.divide-y-2 li").last()],
     p.locator('button:has-text("Guardar ")').last()]],
   ["cotizador", "/admin/cotizador", null, PANEL, (p) => [
-    p.locator('input[placeholder="Nombre del cliente"]'), [p.locator("select").nth(0), p.locator("select").nth(1)],
+    p.locator('input[placeholder="Ej.: Juan Pérez"]'), [p.locator("select").nth(0), p.locator("select").nth(1)],
     [p.locator(':text("Enganche (%)")').first(), p.locator('[aria-label="Plazo en meses"]')],
     [p.locator(':text("Precio total")').first(), p.locator(':text("mensualidades sin intereses") + *').first(), p.locator(':text("Saldo a mensualidades") + *').first()],
     [p.locator('button:has-text("Copiar para WhatsApp")'), p.locator('button:has-text("Imprimir")').first()]]],
@@ -63,7 +63,7 @@ const TEMAS = [
     [p.locator('label:has-text("Todo a una persona")').first(), p.locator('label:has-text("Luis Torres")')], p.locator('button:has-text("Agregar regla por zona")'),
     p.locator('li:has(button[aria-label="Regla: tarea de primer contacto"])'), p.locator('button:has-text("Guardar cambios")')]],
   ["usuarios", "/admin/usuarios", async (p) => { await p.click('button:has-text("Agregar usuario")'); await p.waitForTimeout(500); }, { x: 232, y: 0, width: 1024, height: 800 }, (p) => [
-    [p.locator('input[placeholder="Nombre completo"]'), p.locator('input[placeholder^="nombre@"]')], p.locator('input[placeholder^="664"]'),
+    [p.locator('input[placeholder="Ej.: Ana López"]'), p.locator('input[placeholder*="nombre@"]')], p.locator('input[placeholder*="664"]'),
     [p.locator('label:has-text("Asesor de ventas"), button:has-text("Asesor de ventas")').first(), p.locator('label:has-text("Solo"), label:has-text("Lector"), button:has-text("Lector")').last()],
     p.locator('button:has-text("Crear usuario e invitar")')]],
   ["sitio", "/admin", async (p) => {

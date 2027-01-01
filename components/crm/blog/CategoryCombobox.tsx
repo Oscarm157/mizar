@@ -74,7 +74,7 @@ export function CategoryCombobox({ name = "category", defaultValue = "", categor
         aria-controls={listId}
         aria-autocomplete="list"
         autoComplete="off"
-        placeholder="Terrenos, Inversión…"
+        placeholder="Ej.: Terrenos, Inversión…"
         className="vt-input"
         onChange={(e) => {
           setValue(e.target.value);

@@ -105,7 +105,7 @@ export function FeedbackBoard({
             name="label"
             required
             maxLength={120}
-            placeholder="Nombre del enlace (ej. Cliente Pérez · ronda 1)"
+            placeholder="Nombre del enlace (ej.: Cliente Pérez · ronda 1)"
             className="min-w-[260px] flex-1 rounded-lg border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2 text-[13px] text-[var(--color-navy)] placeholder:text-[var(--color-ink)] focus:border-[var(--color-brand)] focus:outline-none"
           />
           <button

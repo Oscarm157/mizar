@@ -172,7 +172,7 @@ export function ArticleEditor({
                   id="author"
                   name="author"
                   defaultValue={article.author ?? ""}
-                  placeholder="Equipo Mizar"
+                  placeholder="Ej.: Equipo Mizar"
                   className="vt-input"
                 />
               </div>
@@ -184,7 +184,7 @@ export function ArticleEditor({
                   type="number"
                   min="1"
                   defaultValue={article.readMin ?? ""}
-                  placeholder="5"
+                  placeholder="Ej.: 5"
                   className="vt-input"
                 />
               </div>

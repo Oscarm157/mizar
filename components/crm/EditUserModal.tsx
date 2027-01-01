@@ -54,15 +54,15 @@ export function EditUserModal({ user }: { user: EditUser }) {
         >
           <div>
             <label className={labelCls} htmlFor="e-name">Nombre</label>
-            <input id="e-name" name="name" required defaultValue={user.name} className={inputCls} placeholder="Nombre completo" />
+            <input id="e-name" name="name" required defaultValue={user.name} className={inputCls} placeholder="Ej.: Ana López" />
           </div>
           <div>
             <label className={labelCls} htmlFor="e-email">Correo</label>
-            <input id="e-email" name="email" type="email" required defaultValue={user.email} className={inputCls} placeholder="nombre@mizar.mx" />
+            <input id="e-email" name="email" type="email" required defaultValue={user.email} className={inputCls} placeholder="Ej.: nombre@mizar.mx" />
           </div>
           <div>
             <label className={labelCls} htmlFor="e-phone">WhatsApp (opcional)</label>
-            <input id="e-phone" name="phone" type="tel" inputMode="tel" defaultValue={user.phone ?? ""} className={inputCls} placeholder="664 123 4567" />
+            <input id="e-phone" name="phone" type="tel" inputMode="tel" defaultValue={user.phone ?? ""} className={inputCls} placeholder="Ej.: 664 123 4567" />
           </div>
 
           <RolePicker role={role} setRole={setRole} />

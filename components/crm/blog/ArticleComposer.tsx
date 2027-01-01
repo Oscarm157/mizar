@@ -143,7 +143,7 @@ export function ArticleComposer({ categories }: Props) {
                   type="url"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
-                  placeholder="https://…"
+                  placeholder="Ej.: https://…"
                   className="vt-input"
                 />
                 <p className="mt-3 text-[13px] leading-relaxed text-ink/60">

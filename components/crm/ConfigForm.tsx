@@ -225,7 +225,7 @@ export function ConfigForm({ inicial, equipo }: { inicial: CrmConfig; equipo: Pe
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-[14px] font-semibold text-navy">
                   Zona
-                  <input value={z.texto} onChange={(e) => zona(i, { texto: e.target.value })} placeholder="Ej. Cancún, Quintana Roo" className={`${sel} mt-1.5 w-full font-normal`} />
+                  <input value={z.texto} onChange={(e) => zona(i, { texto: e.target.value })} placeholder="Ej.: Cancún, Quintana Roo" className={`${sel} mt-1.5 w-full font-normal`} />
                 </label>
                 <label className="block text-[14px] font-semibold text-navy">
                   Asesor

@@ -110,7 +110,7 @@ export default async function AdminLogin({
                   autoFocus
                   autoComplete="username"
                   className={inputClass}
-                  placeholder="nombre@correo.com"
+                  placeholder="Ej.: nombre@correo.com"
                 />
               </div>
 
@@ -133,7 +133,7 @@ export default async function AdminLogin({
                   required
                   autoComplete="current-password"
                   className={inputClass}
-                  placeholder="••••••••"
+                  placeholder="Escribe tu contraseña"
                 />
               </div>
 

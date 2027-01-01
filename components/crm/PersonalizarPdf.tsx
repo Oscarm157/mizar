@@ -222,7 +222,7 @@ export function PersonalizarPdf({ cfg, setCfg, base, setBase, excede, setExcede,
             </>)}
             <label className="block">
               <span className={etiqueta}>Nombre del desarrollo</span>
-              <input className="vt-input h-11" maxLength={L.titulo} placeholder={PDF_ORIGINAL.foto.titulo} value={cfg.foto.titulo} onChange={(e) => poner("foto", { titulo: e.target.value })} />
+              <input className="vt-input h-11" maxLength={L.titulo} placeholder={`Si se deja vacío: ${PDF_ORIGINAL.foto.titulo}`} value={cfg.foto.titulo} onChange={(e) => poner("foto", { titulo: e.target.value })} />
             </label>
             <label className="block">
               <span className={etiqueta}>Ubicación</span>
@@ -233,19 +233,19 @@ export function PersonalizarPdf({ cfg, setCfg, base, setBase, excede, setExcede,
           <Seccion titulo="Ventajas" apagada="La hoja sale sin la lista de ventajas." {...seccion("ventajas")}>
             <label className="block">
               <span className={etiqueta}>Título de la sección</span>
-              <input className="vt-input h-11" maxLength={L.titulo} placeholder={PDF_ORIGINAL.ventajas.titulo} value={cfg.ventajas.titulo} onChange={(e) => poner("ventajas", { titulo: e.target.value })} />
+              <input className="vt-input h-11" maxLength={L.titulo} placeholder={`Si se deja vacío: ${PDF_ORIGINAL.ventajas.titulo}`} value={cfg.ventajas.titulo} onChange={(e) => poner("ventajas", { titulo: e.target.value })} />
             </label>
             {!cfg.ventajas.puntos.some((p) => p.titulo.trim() || p.texto.trim()) && <p className="text-[13.5px] text-ink">Sin ventajas escritas, la sección no sale en la hoja.</p>}
             <ul className="space-y-3">
               {cfg.ventajas.puntos.map((p, i) => (
                 <li key={i} className="rounded-xl border-2 border-line p-3">
                   <div className="flex items-center gap-2">
-                    <input aria-label={`Ventaja ${i + 1}`} placeholder="Ventaja" className="vt-input h-11 font-semibold" maxLength={L.puntoTitulo} value={p.titulo} onChange={(e) => punto(i, { titulo: e.target.value })} />
+                    <input aria-label={`Ventaja ${i + 1}`} placeholder="Ventaja. Ej.: Escrituras en orden" className="vt-input h-11 font-semibold" maxLength={L.puntoTitulo} value={p.titulo} onChange={(e) => punto(i, { titulo: e.target.value })} />
                     <button type="button" aria-label={`Quitar ventaja ${i + 1}`} title="Quitar" onClick={() => poner("ventajas", { puntos: cfg.ventajas.puntos.filter((_, j) => j !== i) })} className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border-2 border-line text-[#be123c] hover:border-[#be123c]">
                       <Trash2 className="size-4" />
                     </button>
                   </div>
-                  <input aria-label={`Explicación de la ventaja ${i + 1}`} placeholder="Explicación breve" className="vt-input mt-2 h-11" maxLength={L.puntoTexto} value={p.texto} onChange={(e) => punto(i, { texto: e.target.value })} />
+                  <input aria-label={`Explicación de la ventaja ${i + 1}`} placeholder="Explicación. Ej.: Cada lote se entrega con su escritura" className="vt-input mt-2 h-11" maxLength={L.puntoTexto} value={p.texto} onChange={(e) => punto(i, { texto: e.target.value })} />
                 </li>
               ))}
             </ul>
