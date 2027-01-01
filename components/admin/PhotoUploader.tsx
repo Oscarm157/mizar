@@ -4,7 +4,7 @@ import { cambiarLogo, selloDe, subirFotoPropiedad, type Sello } from "@/lib/marc
 import LogoFotos, { useLogoFotos } from "./LogoFotos";
 import { useEffect, useRef, useState, useLayoutEffect } from "react";
 import Image from "next/image";
-import { UploadCloud, Star, X, GripVertical, Loader2, Maximize2 } from "lucide-react";
+import { UploadCloud, Star, X, GripVertical, Loader2 } from "lucide-react";
 import VisorFotos from "./VisorFotos";
 import type { DraftPhoto } from "./propertyDraft";
 
@@ -230,13 +230,10 @@ export default function PhotoUploader({ photos, onChange }: Props) {
                     className="group/foto absolute inset-0 cursor-zoom-in"
                   >
                     <Image src={p.src} alt={p.caption || "Foto"} fill sizes="200px" className="object-cover" style={{ objectPosition: encuadre(selloDe(p.src)) }} unoptimized />
-                    <span className="absolute inset-0 bg-navy/0 transition-colors group-hover/foto:bg-navy/35" />
-                    <span className="absolute bottom-1.5 left-1/2 inline-flex h-7 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-2 text-[0.78rem] font-semibold text-navy shadow">
-                      <Maximize2 className="h-3.5 w-3.5" /> Ver
-                    </span>
+                    <span className="absolute inset-0 bg-navy/0 transition-colors group-hover/foto:bg-navy/20" />
                   </div>
                   {p.isCover && (
-                    <span className={`pointer-events-none absolute left-1.5 inline-flex items-center gap-1 rounded-md bg-brand px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider text-white ${selloDe(p.src).startsWith("ai") ? "bottom-10" : "top-1.5"}`}>
+                    <span className={`pointer-events-none absolute left-1.5 inline-flex items-center gap-1 rounded-md bg-brand px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider text-white ${selloDe(p.src).startsWith("ai") ? "bottom-1.5" : "top-1.5"}`}>
                       <Star className="h-3 w-3 fill-current" />
                       Portada
                     </span>

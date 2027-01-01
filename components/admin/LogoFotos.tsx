@@ -120,7 +120,7 @@ export default function LogoFotos({ logo, disabled, marco, ayuda, children }: { 
                 onClick={() => elegir(s.value, icono)}
                 className={`flex flex-col gap-1.5 p-1.5 text-center text-[14px] leading-tight ${s.value === "centro" ? "max-@md:col-span-2" : ""} ${opcion(posicion === s.value)}`}
               >
-                <span className={`relative block w-full ${s.value === "centro" ? "aspect-[3/1] @md:aspect-[3/2]" : "aspect-[3/2]"} overflow-hidden rounded bg-gradient-to-b from-[#4f7fb8] from-60% to-[#6b6a4c] to-60% text-white`}>
+                <span className={`relative block w-full ${s.value === "centro" ? "aspect-[3/1] @md:aspect-[3/2]" : "aspect-[3/2]"} overflow-hidden rounded bg-[url(/img/ejemplo-logo.webp)] bg-cover bg-center text-white`}>
                   <Mini icono={icono} className={`absolute ${LUGAR[s.value]} ${s.value === "centro" ? "text-[17px]" : "text-[10px]"}`} />
                 </span>
                 <span className="grid flex-1 place-items-center">{s.label}</span>
